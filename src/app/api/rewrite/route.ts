@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { requireIdentity } from "../../../../cursor/identity";
 import { anonymizeText } from "@/lib/anonymize";
 import type { RewriteResult } from "@/lib/cringe";
 import { isDemoMode, rewriteWithLlm } from "@/lib/llm";
@@ -10,21 +11,30 @@ import {
   type Direction,
   type ModeId,
 } from "@/lib/modes";
-import { allowRequest, clientKey } from "@/lib/rate-limit";
+import { allowRequest } from "@/lib/rate-limit";
 
-export async function GET() {
+const PRIVATE_HEADERS = { "cache-control": "private, no-store" };
+
+export async function GET(request: Request) {
   await connection();
-  return Response.json({
-    demo: isDemoMode(),
-  });
+  const identity = await requireIdentity(request);
+  if (identity instanceof Response) return identity;
+  return Response.json(
+    {
+      demo: isDemoMode(),
+    },
+    { headers: PRIVATE_HEADERS },
+  );
 }
 
 export async function POST(request: Request) {
   await connection();
-  if (!allowRequest(clientKey(request))) {
+  const identity = await requireIdentity(request);
+  if (identity instanceof Response) return identity;
+  if (!allowRequest(identity.sub)) {
     return Response.json(
       { error: "Too many rewrites. Wait a minute and try again." },
-      { status: 429 },
+      { status: 429, headers: PRIVATE_HEADERS },
     );
   }
 
@@ -32,11 +42,11 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "Send a JSON body." }, { status: 400 });
+    return Response.json({ error: "Send a JSON body." }, { status: 400, headers: PRIVATE_HEADERS });
   }
 
   if (!body || typeof body !== "object") {
-    return Response.json({ error: "Send a JSON body." }, { status: 400 });
+    return Response.json({ error: "Send a JSON body." }, { status: 400, headers: PRIVATE_HEADERS });
   }
 
   const { message, mode, direction } = body as {
@@ -46,24 +56,24 @@ export async function POST(request: Request) {
   };
 
   if (typeof message !== "string") {
-    return Response.json({ error: "Message is required." }, { status: 400 });
+    return Response.json({ error: "Message is required." }, { status: 400, headers: PRIVATE_HEADERS });
   }
 
   const trimmed = message.trim();
   if (!trimmed) {
-    return Response.json({ error: "Type something you want to say." }, { status: 400 });
+    return Response.json({ error: "Type something you want to say." }, { status: 400, headers: PRIVATE_HEADERS });
   }
   if (trimmed.length > MAX_MESSAGE_LENGTH) {
     return Response.json(
       { error: `Keep it under ${MAX_MESSAGE_LENGTH} characters.` },
-      { status: 400 },
+      { status: 400, headers: PRIVATE_HEADERS },
     );
   }
   if (!isModeId(mode)) {
-    return Response.json({ error: "Pick a valid mode." }, { status: 400 });
+    return Response.json({ error: "Pick a valid mode." }, { status: 400, headers: PRIVATE_HEADERS });
   }
   if (direction !== undefined && !isDirection(direction)) {
-    return Response.json({ error: "Pick a valid direction." }, { status: 400 });
+    return Response.json({ error: "Pick a valid direction." }, { status: 400, headers: PRIVATE_HEADERS });
   }
 
   const selectedMode: ModeId = mode;
@@ -84,6 +94,7 @@ export async function POST(request: Request) {
       );
       return Response.json(
         publicRewrite(trimmed, result, false, selectedMode, selectedDirection),
+        { headers: PRIVATE_HEADERS },
       );
     } catch {
       // Live model failed. Fall through to the local library.
@@ -98,6 +109,7 @@ export async function POST(request: Request) {
       selectedMode,
       selectedDirection,
     ),
+    { headers: PRIVATE_HEADERS },
   );
 }
 
