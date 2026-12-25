@@ -8,6 +8,7 @@ export type ShareCardInput = {
   sourceLabel?: string;
   translatedLabel?: string;
   meterLabel?: string;
+  hideOriginal?: boolean;
   showWatermark?: boolean;
 };
 
@@ -171,25 +172,29 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
   ctx.fillStyle = "#FFFFFF";
   ctx.fillText(modeLabel, modeX + 22, 144);
 
-  ctx.fillStyle = "#3D4452";
-  ctx.font = `800 24px ${display}`;
-  ctx.fillText(input.sourceLabel ?? "PARENT SAID", 112, 214);
+  const hideOriginal = Boolean(input.hideOriginal);
+  let translatedTop = 214;
+  if (!hideOriginal) {
+    ctx.fillStyle = "#3D4452";
+    ctx.font = `800 24px ${display}`;
+    ctx.fillText(input.sourceLabel ?? "PARENT SAID", 112, 214);
 
-  ctx.font = `700 38px ${sans}`;
-  const parentLines = wrapLines(ctx, input.parentSaid, 780, 3);
-  const parentBoxH = Math.max(132, 56 + parentLines.length * 50);
-  ctx.fillStyle = "#F4F6FA";
-  roundRect(ctx, 112, 236, 844, parentBoxH, 28);
-  ctx.fill();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = "#111318";
-  ctx.stroke();
-  ctx.fillStyle = "#111318";
-  parentLines.forEach((line, index) => {
-    ctx.fillText(line, 144, 300 + index * 50);
-  });
+    ctx.font = `700 38px ${sans}`;
+    const parentLines = wrapLines(ctx, input.parentSaid, 780, 3);
+    const parentBoxH = Math.max(132, 56 + parentLines.length * 50);
+    ctx.fillStyle = "#F4F6FA";
+    roundRect(ctx, 112, 236, 844, parentBoxH, 28);
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#111318";
+    ctx.stroke();
+    ctx.fillStyle = "#111318";
+    parentLines.forEach((line, index) => {
+      ctx.fillText(line, 144, 300 + index * 50);
+    });
 
-  const translatedTop = 236 + parentBoxH + 48;
+    translatedTop = 236 + parentBoxH + 48;
+  }
   ctx.fillStyle = input.modeColor;
   ctx.font = `800 24px ${display}`;
   ctx.fillText(input.translatedLabel ?? "BROMER TRANSLATED", 112, translatedTop);

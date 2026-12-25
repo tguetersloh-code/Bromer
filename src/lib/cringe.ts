@@ -4,6 +4,8 @@ export type RewriteResult = {
   text: string;
   cringeScore: number;
   cringeVerdict: string;
+  anonymizedOriginal?: string;
+  anonymizedRewrite?: string;
 };
 
 const VERDICTS = {
@@ -75,6 +77,8 @@ export function parseRewritePayload(
     text?: unknown;
     cringeScore?: unknown;
     cringeVerdict?: unknown;
+    anonymizedOriginal?: unknown;
+    anonymizedRewrite?: unknown;
   };
   const rewrite =
     typeof record.rewrite === "string"
@@ -87,10 +91,21 @@ export function parseRewritePayload(
   const score = clampCringeScore(record.cringeScore);
   if (score === null) return null;
 
+  const anonymizedOriginal =
+    typeof record.anonymizedOriginal === "string"
+      ? record.anonymizedOriginal.trim()
+      : undefined;
+  const anonymizedRewrite =
+    typeof record.anonymizedRewrite === "string"
+      ? record.anonymizedRewrite.trim()
+      : undefined;
+
   return {
     text: rewrite.replace(/^["'\s]+|["'\s]+$/g, ""),
     cringeScore: score,
     cringeVerdict: sanitizeVerdict(record.cringeVerdict, score, mode),
+    anonymizedOriginal: anonymizedOriginal || undefined,
+    anonymizedRewrite: anonymizedRewrite || undefined,
   };
 }
 

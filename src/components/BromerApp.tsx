@@ -32,6 +32,7 @@ import {
   subscribeBroilerPass,
   subscribePro,
 } from "@/lib/monetization";
+import { anonymizeText } from "@/lib/anonymize";
 import type { ShareCardInput } from "@/lib/share-card";
 import { MODE_THEME, TEEN_TO_PARENT_BLURB } from "@/lib/theme";
 
@@ -39,6 +40,8 @@ type RewriteResponse = {
   text?: string;
   cringeScore?: number;
   cringeVerdict?: string;
+  anonymizedOriginal?: string;
+  anonymizedRewrite?: string;
   demo?: boolean;
   error?: string;
 };
@@ -56,6 +59,8 @@ export function BromerApp() {
   const [spice, setSpice] = useState<SpiceLevel>("standard");
   const [output, setOutput] = useState("");
   const [outputSource, setOutputSource] = useState("");
+  const [anonymizedOriginal, setAnonymizedOriginal] = useState("");
+  const [anonymizedRewrite, setAnonymizedRewrite] = useState("");
   const [outputMode, setOutputMode] = useState<ModeId>("full-send");
   const [outputDirection, setOutputDirection] = useState<Direction>("parent-to-teen");
   const [cringeScore, setCringeScore] = useState<number | null>(null);
@@ -131,6 +136,8 @@ export function BromerApp() {
   function clearResult() {
     setOutput("");
     setOutputSource("");
+    setAnonymizedOriginal("");
+    setAnonymizedRewrite("");
     setCringeScore(null);
     setCringeVerdict("");
     setCopied(false);
@@ -207,6 +214,8 @@ export function BromerApp() {
       }
       setOutput(data.text);
       setOutputSource(trimmed);
+      setAnonymizedOriginal(anonymizeText(data.anonymizedOriginal || trimmed));
+      setAnonymizedRewrite(anonymizeText(data.anonymizedRewrite || data.text));
       setOutputMode(mode);
       setOutputDirection(direction);
       if (mode === "broiler" && !pro) {
@@ -306,21 +315,32 @@ export function BromerApp() {
     }
   }
 
-  const shareCard: ShareCardInput | null =
-    output && cringeScore !== null
-      ? {
-          parentSaid: outputSource || message.trim(),
-          translated: output,
-          modeName: outputDefinition.name,
-          modeColor: outputTheme.solid,
-          cringeScore,
-          cringeVerdict,
-          sourceLabel: outputTeenToParent ? "TEEN SAID" : "PARENT SAID",
-          translatedLabel: outputTeenToParent ? "PLAIN ENGLISH" : "BROMER TRANSLATED",
-          meterLabel: outputTeenToParent ? "DRAMA METER" : "CRINGE METER",
-          showWatermark: true,
-        }
-      : null;
+  const shareCard: ShareCardInput | null = useMemo(() => {
+    if (!output || cringeScore === null) return null;
+    return {
+      parentSaid: anonymizedOriginal || anonymizeText(outputSource || message.trim()),
+      translated: anonymizedRewrite || anonymizeText(output),
+      modeName: outputDefinition.name,
+      modeColor: outputTheme.solid,
+      cringeScore,
+      cringeVerdict,
+      sourceLabel: outputTeenToParent ? "TEEN SAID" : "PARENT SAID",
+      translatedLabel: outputTeenToParent ? "PLAIN ENGLISH" : "BROMER TRANSLATED",
+      meterLabel: outputTeenToParent ? "DRAMA METER" : "CRINGE METER",
+      showWatermark: true,
+    };
+  }, [
+    anonymizedOriginal,
+    anonymizedRewrite,
+    cringeScore,
+    cringeVerdict,
+    message,
+    output,
+    outputDefinition.name,
+    outputSource,
+    outputTeenToParent,
+    outputTheme.solid,
+  ]);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -452,6 +472,9 @@ export function BromerApp() {
                   );
                 })}
               </div>
+              <p className="mt-2 text-[11px] font-semibold leading-4 text-ink-soft">
+                Texts aren&apos;t saved · Share cards auto-anonymize
+              </p>
             </section>
 
             <section className="mt-3">
@@ -614,6 +637,7 @@ export function BromerApp() {
         </div>
 
         <footer className="mt-6 space-y-3 pb-2 text-xs leading-5 text-ink-soft">
+          <p>Texts aren&apos;t saved · Share cards auto-anonymize</p>
           <p>Preview unlock: test Free and Pro before store billing is connected.</p>
           <div className="flex gap-2">
             <button

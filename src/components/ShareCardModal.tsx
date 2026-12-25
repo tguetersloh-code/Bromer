@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   downloadShareCard,
   renderShareCard,
@@ -18,12 +18,17 @@ export function ShareCardModal({ open, card, onClose }: ShareCardModalProps) {
   const [blob, setBlob] = useState<Blob | null>(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(true);
+  const [hideOriginal, setHideOriginal] = useState(false);
+  const renderCard = useMemo(
+    () => (card ? { ...card, hideOriginal } : null),
+    [card, hideOriginal],
+  );
 
   useEffect(() => {
-    if (!open || !card) return;
+    if (!open || !renderCard) return;
     let cancelled = false;
     let objectUrl = "";
-    renderShareCard(card)
+    renderShareCard(renderCard)
       .then((nextBlob) => {
         if (cancelled) return;
         objectUrl = URL.createObjectURL(nextBlob);
@@ -42,7 +47,7 @@ export function ShareCardModal({ open, card, onClose }: ShareCardModalProps) {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [open, card]);
+  }, [open, renderCard]);
 
   if (!open || !card) return null;
 
@@ -54,7 +59,7 @@ export function ShareCardModal({ open, card, onClose }: ShareCardModalProps) {
         await navigator.share({
           files: [file],
           title: "Bromer",
-          text: card?.translated,
+          text: renderCard?.translated,
         });
         setStatus("Shared");
         return;
@@ -96,6 +101,9 @@ export function ShareCardModal({ open, card, onClose }: ShareCardModalProps) {
             <h2 id="share-card-title" className="font-display text-2xl font-extrabold tracking-[-0.04em]">
               Share Card
             </h2>
+            <p className="mt-1 inline-flex rounded-full border-2 border-ink bg-[#DBEAFE] px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#1E3A8A]">
+              Anonymized for sharing
+            </p>
           </div>
           <button
             type="button"
@@ -119,7 +127,17 @@ export function ShareCardModal({ open, card, onClose }: ShareCardModalProps) {
               {busy ? "Rendering card…" : status || "Preparing card…"}
             </p>
           )}
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setHideOriginal((value) => !value)}
+            aria-pressed={hideOriginal}
+            className={`sticker-sm pressable mt-4 flex h-11 w-full items-center justify-center rounded-2xl font-display text-sm font-extrabold ${
+              hideOriginal ? "bg-blue text-white" : "bg-paper-tint text-ink"
+            }`}
+          >
+            {hideOriginal ? "Showing translation only" : "Hide original text"}
+          </button>
+          <div className="mt-3 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={shareImage}

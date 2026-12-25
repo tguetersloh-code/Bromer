@@ -99,7 +99,7 @@ export async function rewriteWithLlm(
       body: JSON.stringify({
         model: provider.model,
         temperature,
-        max_tokens: direction === "teen-to-parent" ? 420 : 320,
+        max_tokens: direction === "teen-to-parent" ? 640 : 560,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: buildSystemPrompt(mode, spice, direction) },

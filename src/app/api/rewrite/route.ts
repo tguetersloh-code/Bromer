@@ -1,4 +1,6 @@
 import { connection } from "next/server";
+import { anonymizeText } from "@/lib/anonymize";
+import type { RewriteResult } from "@/lib/cringe";
 import { demoRewrite } from "@/lib/demo";
 import { isDemoMode, rewriteWithLlm } from "@/lib/llm";
 import {
@@ -75,17 +77,18 @@ export async function POST(request: Request) {
 
   // Broiler is a product gate in the UI. A real store should also verify
   // Pro on the server (PAYWALL_HOOK) before spending LLM tokens on Broiler.
+  // Texts are processed in memory only. Do not log, store, or persist them.
 
   if (isDemoMode()) {
-    const result = demoRewrite(trimmed, selectedMode, spiceLevel, selectedDirection);
-    return Response.json({
-      text: result.text,
-      cringeScore: result.cringeScore,
-      cringeVerdict: result.cringeVerdict,
-      demo: true,
-      mode: selectedMode,
-      direction: selectedDirection,
-    });
+    return Response.json(
+      publicRewrite(
+        trimmed,
+        demoRewrite(trimmed, selectedMode, spiceLevel, selectedDirection),
+        true,
+        selectedMode,
+        selectedDirection,
+      ),
+    );
   }
 
   try {
@@ -95,18 +98,32 @@ export async function POST(request: Request) {
       spiceLevel,
       selectedDirection,
     );
-    return Response.json({
-      text: result.text,
-      cringeScore: result.cringeScore,
-      cringeVerdict: result.cringeVerdict,
-      demo: false,
-      mode: selectedMode,
-      direction: selectedDirection,
-    });
+    return Response.json(
+      publicRewrite(trimmed, result, false, selectedMode, selectedDirection),
+    );
   } catch {
     return Response.json(
       { error: "The rewrite didn't land. Try again in a moment." },
       { status: 502 },
     );
   }
+}
+
+function publicRewrite(
+  original: string,
+  result: RewriteResult,
+  demo: boolean,
+  mode: ModeId,
+  direction: Direction,
+) {
+  return {
+    text: result.text,
+    cringeScore: result.cringeScore,
+    cringeVerdict: result.cringeVerdict,
+    anonymizedOriginal: anonymizeText(result.anonymizedOriginal || original),
+    anonymizedRewrite: anonymizeText(result.anonymizedRewrite || result.text),
+    demo,
+    mode,
+    direction,
+  };
 }

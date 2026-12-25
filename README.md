@@ -106,7 +106,13 @@ Look for `REWARDED_AD_HOOK` in [`src/lib/monetization.ts`](src/lib/monetization.
 
 ## Share card
 
-[`src/lib/share-card.ts`](src/lib/share-card.ts) draws a 1080×1350 PNG on a canvas. The preview modal can share that file with the Web Share API or download it.
+[`src/lib/share-card.ts`](src/lib/share-card.ts) draws a 1080×1350 PNG on a canvas. The preview modal is required before Share Image or Download PNG. Share cards use anonymized text by default.
+
+## Privacy
+
+Pasted texts and rewrites stay in memory for the current session. They are not written to `localStorage`, `sessionStorage`, or a database, and `/api/rewrite` does not log them. Pro and Broiler-pass flags are the only localStorage values.
+
+[`src/lib/anonymize.ts`](src/lib/anonymize.ts) scrubs handles, phones, emails, titled names, common names, and schools. `/api/rewrite` always runs that scrubber on the original and the rewrite, including demo responses. When an LLM key is set, the model also returns `anonymizedOriginal` and `anonymizedRewrite`, then the local scrubber runs again as a safety net.
 
 ## Capacitor later
 

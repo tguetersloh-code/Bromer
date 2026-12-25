@@ -4,8 +4,10 @@ const SHARED_RULES = `
 You rewrite a parent's message so it can be said to their teen.
 
 Hard rules:
-- Output ONLY valid JSON with this exact shape: {"rewrite":"...","cringeScore":0,"cringeVerdict":"..."}
+- Output ONLY valid JSON with this exact shape: {"rewrite":"...","cringeScore":0,"cringeVerdict":"...","anonymizedOriginal":"...","anonymizedRewrite":"..."}
 - rewrite is the teen-facing message. No extra keys, markdown, or commentary.
+- anonymizedOriginal is the parent input with identifying details replaced: @handles → @[handle], phones → [number], emails → [email], titles+names like Mr. Davis → [teacher], Coach Miller → [coach], person names → [name], schools → [school].
+- anonymizedRewrite is the rewrite with those same details scrubbed. Keep the humor and the ask intact.
 - cringeScore is an integer 0-100: how likely a teen would actually cringe if a parent sent this rewrite.
 - cringeVerdict is a short funny 2-5 word label, such as "Vibe check passed", "Slight dad aura", "Try-hard alert", "Certified Boomer", or "Weaponized cringe".
 - Score the rewrite, not the original parent text. LandIt should usually land low. Lowkey stays subtle. Full Send sits in the fun middle. Broiler scores bold/chaotic.
@@ -35,8 +37,10 @@ const TEEN_TO_PARENT_RULES = `
 You translate a teen's text into plain English a parent can understand.
 
 Hard rules:
-- Output ONLY valid JSON with this exact shape: {"rewrite":"...","cringeScore":0,"cringeVerdict":"..."}
+- Output ONLY valid JSON with this exact shape: {"rewrite":"...","cringeScore":0,"cringeVerdict":"...","anonymizedOriginal":"...","anonymizedRewrite":"..."}
 - rewrite is the parent-facing plain-English translation. No extra keys, markdown, or commentary.
+- anonymizedOriginal is the teen text with identifying details replaced: @handles → @[handle], phones → [number], emails → [email], titles+names like Mr. Davis → [teacher], Coach Miller → [coach], person names → [name], schools → [school].
+- anonymizedRewrite is the plain-English translation with those same details scrubbed. Keep the meaning and humor intact.
 - cringeScore is an integer 0-100: how chaotic, dramatic, slang-heavy, or unhinged the ORIGINAL teen text is. Score the teen text, not your translation.
 - cringeVerdict is a short funny 2-5 word label, such as "Pretty chill", "Mildly dramatic", "Group chat energy", "Crashout incoming", or "Fully unhinged".
 - Decode the slang. Do not leave ngl, fr, ts, pmo, cooked, lowkey, crashing out, acting brand new, or similar unexplained.
@@ -254,7 +258,7 @@ export function buildUserPrompt(
   direction: Direction = "parent-to-teen",
 ): string {
   if (direction === "teen-to-parent") {
-    return `Translate this teen text into plain English for a parent and score how chaotic or dramatic the original teen text is. Return JSON only.\n${message}`;
+    return `Translate this teen text into plain English for a parent, score how chaotic or dramatic the original teen text is, and return anonymized versions of both the original and the translation. Return JSON only.\n${message}`;
   }
-  return `Rewrite this parent message and score how much a teen would cringe at the rewrite. Return JSON only.\n${message}`;
+  return `Rewrite this parent message, score how much a teen would cringe at the rewrite, and return anonymized versions of both the original and the rewrite. Return JSON only.\n${message}`;
 }
