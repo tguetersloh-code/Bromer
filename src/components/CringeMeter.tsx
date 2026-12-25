@@ -7,18 +7,27 @@ type CringeMeterProps = {
   verdict: string;
 };
 
-function meterColor(score: number): string {
-  if (score <= 25) return "#2f9e6b";
-  if (score <= 50) return "#d4a017";
-  if (score <= 75) return "#f08a24";
-  return "#ff4d2e";
+const SEGMENTS = 10;
+
+function heatColor(index: number): string {
+  if (index < 3) return "#1D4ED8";
+  if (index < 5) return "#4338CA";
+  if (index < 7) return "#6D28D9";
+  return "#C2410C";
+}
+
+function verdictTone(score: number): string {
+  if (score <= 25) return "#1D4ED8";
+  if (score <= 50) return "#4338CA";
+  if (score <= 75) return "#6D28D9";
+  return "#C2410C";
 }
 
 export function CringeMeter({ score, verdict }: CringeMeterProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
-  const color = meterColor(clamped);
+  const tone = verdictTone(clamped);
   const [drawn, setDrawn] = useState(0);
-  const gradientWidth = drawn === 0 ? "100%" : `${(100 / drawn) * 100}%`;
+  const lit = drawn === 0 ? 0 : Math.max(1, Math.ceil((drawn / 100) * SEGMENTS));
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -28,23 +37,26 @@ export function CringeMeter({ score, verdict }: CringeMeterProps) {
   }, [clamped]);
 
   return (
-    <div className="mt-4 rounded-2xl border border-line bg-paper px-3 py-3">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-soft">
-          Cringe Meter
-        </p>
+    <div className="mt-4 rounded-[22px] border-2 border-ink bg-[#111318] px-3 py-3 text-white">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="font-display text-[11px] font-extrabold uppercase tracking-[0.18em] text-white/70">
+            Cringe Meter
+          </p>
+          <p className="mt-1 font-display text-4xl font-extrabold leading-none tracking-[-0.06em]">
+            {clamped}
+            <span className="ml-1 text-lg tracking-tight text-white/70">%</span>
+          </p>
+        </div>
         <span
-          className="max-w-[58%] truncate rounded-full px-2 py-0.5 text-[11px] font-semibold"
-          style={{ backgroundColor: `${color}22`, color }}
+          className="max-w-[62%] rounded-2xl border-2 border-white px-2.5 py-1 text-right font-display text-[11px] font-extrabold uppercase leading-4 tracking-wide"
+          style={{ backgroundColor: tone }}
         >
           {verdict}
         </span>
       </div>
-      <p className="mt-2 font-display text-2xl leading-none tracking-tight text-ink">
-        {clamped}% <span className="text-base font-semibold text-ink-soft">Cringe</span>
-      </p>
       <div
-        className="relative mt-3 h-2.5 overflow-hidden rounded-full bg-[#ece7de]"
+        className="mt-3 grid grid-cols-10 gap-1"
         role="meter"
         aria-label="Cringe Meter"
         aria-valuemin={0}
@@ -52,19 +64,19 @@ export function CringeMeter({ score, verdict }: CringeMeterProps) {
         aria-valuenow={clamped}
         aria-valuetext={`${clamped}% cringe, ${verdict}`}
       >
-        <div
-          className="cringe-fill h-full overflow-hidden rounded-full"
-          style={{ width: `${drawn}%` }}
-        >
-          <div
-            className="h-full"
-            style={{
-              width: gradientWidth,
-              background:
-                "linear-gradient(90deg, #2f9e6b 0%, #d4a017 42%, #f08a24 70%, #ff4d2e 100%)",
-            }}
-          />
-        </div>
+        {Array.from({ length: SEGMENTS }, (_, index) => {
+          const on = index < lit;
+          return (
+            <span
+              key={index}
+              className="cringe-seg h-3 rounded-[4px] border border-white/20"
+              style={{
+                backgroundColor: on ? heatColor(index) : "rgba(255,255,255,0.28)",
+                transform: on ? "scaleY(1)" : "scaleY(0.72)",
+              }}
+            />
+          );
+        })}
       </div>
     </div>
   );

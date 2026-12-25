@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AdBanner } from "@/components/AdBanner";
 import { BromerMark } from "@/components/BromerMark";
+import { ModeGlyph } from "@/components/ModeGlyph";
 import { OutputCard } from "@/components/OutputCard";
 import { PaywallModal } from "@/components/PaywallModal";
 import {
-  EXAMPLE_PROMPTS,
+  EXAMPLE_CHIPS,
   MAX_MESSAGE_LENGTH,
   MODES,
   SPICE_LEVELS,
@@ -20,6 +21,7 @@ import {
   setProUnlocked,
   subscribePro,
 } from "@/lib/monetization";
+import { MODE_THEME } from "@/lib/theme";
 
 type RewriteResponse = {
   text?: string;
@@ -29,11 +31,14 @@ type RewriteResponse = {
   error?: string;
 };
 
+const CHIP_COLORS = ["#1D4ED8", "#4338CA", "#6D28D9", "#C2410C", "#1D4ED8"];
+
 export function BromerApp() {
   const [message, setMessage] = useState("");
   const [mode, setMode] = useState<ModeId>("full-send");
   const [spice, setSpice] = useState<SpiceLevel>("standard");
   const [output, setOutput] = useState("");
+  const [outputMode, setOutputMode] = useState<ModeId>("full-send");
   const [cringeScore, setCringeScore] = useState<number | null>(null);
   const [cringeVerdict, setCringeVerdict] = useState("");
   const [error, setError] = useState("");
@@ -44,6 +49,7 @@ export function BromerApp() {
   const [paywallBusy, setPaywallBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState(false);
+  const outputRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetch("/api/rewrite")
@@ -61,6 +67,9 @@ export function BromerApp() {
     () => MODES.find((item) => item.id === mode) ?? MODES[0],
     [mode],
   );
+  const selectedTheme = MODE_THEME[selectedMode.id];
+  const outputDefinition = MODES.find((item) => item.id === outputMode) ?? MODES[0];
+  const outputTheme = MODE_THEME[outputDefinition.id];
 
   function selectMode(next: ModeId) {
     const definition = MODES.find((item) => item.id === next);
@@ -110,9 +119,15 @@ export function BromerApp() {
         return;
       }
       setOutput(data.text);
+      setOutputMode(mode);
       setCringeScore(data.cringeScore);
       setCringeVerdict(data.cringeVerdict);
       if (typeof data.demo === "boolean") setDemo(data.demo);
+      if (window.matchMedia("(max-width: 1023px)").matches) {
+        window.requestAnimationFrame(() => {
+          outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
     } catch {
       setError("Couldn't reach Bromer. Check your connection and try again.");
     } finally {
@@ -183,170 +198,220 @@ export function BromerApp() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <main className={`mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:max-w-xl sm:px-6 ${pro ? "pb-8" : "pb-28"}`}>
+      <main
+        className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-[max(0.9rem,env(safe-area-inset-top))] pb-8 sm:max-w-xl sm:px-6 lg:max-w-6xl lg:px-8"
+      >
         <header className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <BromerMark />
+            <BromerMark className="h-12 w-12 shrink-0" />
             <div>
-              <h1 className="font-display text-3xl leading-none tracking-tight text-ink">
-                Bromer
-              </h1>
-              <p className="mt-1 text-sm text-ink-soft">
-                Parent to teen. Boomer to Bro.
+              <p className="inline-flex rounded-full border-2 border-ink bg-[#FFEDD5] px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#7C2D12]">
+                Bro + Boomer
               </p>
+              <h1 className="mt-1 font-display text-[2.35rem] font-extrabold leading-none tracking-[-0.08em] text-ink lg:text-5xl">
+                BROMER
+              </h1>
             </div>
           </div>
           {pro ? (
-            <span className="rounded-full bg-accent-wash px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+            <span className="sticker-sm shrink-0 whitespace-nowrap rounded-full bg-orange px-2.5 py-1 font-display text-xs font-extrabold uppercase tracking-[0.14em] text-white">
               Pro
             </span>
           ) : (
             <button
               type="button"
               onClick={() => setPaywallOpen(true)}
-              className="rounded-full border border-line bg-paper-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink"
+              className="sticker-sm pressable shrink-0 whitespace-nowrap rounded-full bg-purple px-2.5 py-1 font-display text-xs font-extrabold uppercase tracking-[0.14em] text-white"
             >
               Go Pro
             </button>
           )}
         </header>
 
-        {demo ? (
-          <p className="mt-4 rounded-2xl border border-line bg-paper-2 px-3 py-2 text-xs leading-5 text-ink-soft">
-            Demo mode: built-in rewrites until an API key is added. The whole
-            app still works.
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <p className="font-display text-lg font-extrabold leading-6 tracking-[-0.03em] text-ink lg:text-2xl">
+            Parent draft in. Teen text out.
           </p>
-        ) : null}
-
-        <section className="mt-5 rounded-3xl border border-line bg-paper-2 p-4 shadow-[var(--shadow)]">
-          <label htmlFor="parent-message" className="text-sm font-semibold text-ink">
-            What you want to say
-          </label>
-          <textarea
-            id="parent-message"
-            value={message}
-            maxLength={MAX_MESSAGE_LENGTH}
-            onChange={(event) => setMessage(event.target.value)}
-            placeholder="Clean your room before dinner"
-            rows={4}
-            className="mt-2 w-full resize-none rounded-2xl border border-line bg-paper px-3 py-3 text-base leading-6 text-ink outline-none ring-accent/40 placeholder:text-ink-soft/70 focus:ring-2"
-          />
-          <div className="mt-2 flex items-center justify-between text-xs text-ink-soft">
-            <span>Keep it to one ask if you can.</span>
-            <span aria-live="polite">{remaining} left</span>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {EXAMPLE_PROMPTS.map((example) => (
-              <button
-                key={example}
-                type="button"
-                onClick={() => setMessage(example)}
-                className="rounded-full border border-line bg-paper px-3 py-1.5 text-left text-xs text-ink hover:border-accent"
-              >
-                {example}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-5">
-          <div className="mb-2 flex items-end justify-between">
-            <h2 className="text-sm font-semibold text-ink">Mode</h2>
-            <p className="text-xs text-ink-soft">{selectedMode.tagline}</p>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {MODES.map((item) => {
-              const locked = item.premium && !pro;
-              const active = mode === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => selectMode(item.id)}
-                  className={`rounded-2xl border p-3 text-left transition ${
-                    active
-                      ? "border-ink bg-ink text-paper-2"
-                      : "border-line bg-paper-2 text-ink hover:border-accent"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold">{item.name}</span>
-                    {locked ? (
-                      <span
-                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                          active ? "bg-paper-2/15 text-paper-2" : "bg-accent-wash text-accent-deep"
-                        }`}
-                      >
-                        Lock
-                      </span>
-                    ) : null}
-                  </div>
-                  <p
-                    className={`mt-1 text-xs leading-5 ${
-                      active ? "text-paper-2/80" : "text-ink-soft"
-                    }`}
-                  >
-                    {item.description}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {pro ? (
-          <section className="mt-4 rounded-2xl border border-line bg-paper-2 p-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft">
-              Spice
-            </p>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {SPICE_LEVELS.map((level) => (
-                <button
-                  key={level}
-                  type="button"
-                  onClick={() => setSpice(level)}
-                  className={`rounded-xl px-2 py-2 text-xs font-semibold capitalize ${
-                    spice === level
-                      ? "bg-accent text-paper-2"
-                      : "bg-paper text-ink"
-                  }`}
-                >
-                  {level}
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        <button
-          type="button"
-          onClick={generate}
-          disabled={loading}
-          className="relative mt-5 flex h-12 w-full items-center justify-center overflow-hidden rounded-2xl bg-ink text-sm font-semibold text-paper-2 disabled:opacity-70"
-        >
-          {loading ? (
-            <span className="translate-bar animate-translate absolute inset-y-0 w-24" />
+          {demo ? (
+            <span className="shrink-0 rounded-full border-2 border-ink bg-paper-2 px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
+              Demo
+            </span>
           ) : null}
-          <span className="relative">{loading ? "Translating…" : "Bromer It"}</span>
-        </button>
+        </div>
 
-        {error ? (
-          <p className="mt-3 text-sm text-[var(--danger)]" role="alert">
-            {error}
-          </p>
-        ) : null}
+        <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-8">
+          <div>
+            <section className="sticker rounded-[28px] bg-paper-2 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <label
+                  htmlFor="parent-message"
+                  className="font-display text-sm font-extrabold uppercase tracking-[0.12em] text-ink"
+                >
+                  Your draft
+                </label>
+                <span className="rounded-full bg-paper-tint px-2 py-0.5 text-[11px] font-semibold text-ink-soft" aria-live="polite">
+                  {remaining} left
+                </span>
+              </div>
+              <textarea
+                id="parent-message"
+                value={message}
+                maxLength={MAX_MESSAGE_LENGTH}
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder="Clean your room before dinner"
+                rows={2}
+                className="mt-3 w-full resize-none rounded-[20px] border-2 border-ink bg-paper-tint px-3 py-3 text-base leading-6 text-ink outline-none placeholder:text-ink-soft/80 focus:bg-white"
+              />
+              <div className="mt-3 flex flex-wrap gap-2">
+                {EXAMPLE_CHIPS.map((example, index) => {
+                  const chip = CHIP_COLORS[index] ?? "#1D4ED8";
+                  return (
+                    <button
+                      key={example.text}
+                      type="button"
+                      onClick={() => setMessage(example.text)}
+                      className="sticker-sm pressable shrink-0 rounded-full bg-paper-2 px-3 py-1.5 text-xs font-semibold"
+                      style={{ color: chip }}
+                    >
+                      {example.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
 
-        <OutputCard
-          modeName={selectedMode.name}
-          output={output}
-          loading={loading}
-          copied={copied}
-          shared={shared}
-          cringeScore={cringeScore}
-          cringeVerdict={cringeVerdict}
-          onCopy={copyOutput}
-          onShare={shareOutput}
-        />
+            <section className="mt-4">
+              <div className="mb-2 flex items-end justify-between gap-3">
+                <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.12em] text-ink">
+                  Pick a mode
+                </h2>
+                <p className="text-xs font-semibold" style={{ color: selectedTheme.solid }}>
+                  {selectedMode.tagline}
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {MODES.map((item) => {
+                  const locked = item.premium && !pro;
+                  const active = mode === item.id;
+                  const theme = MODE_THEME[item.id];
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => selectMode(item.id)}
+                      aria-pressed={active}
+                      className="sticker pressable rounded-[24px] p-3 text-left"
+                      style={
+                        active
+                          ? {
+                              backgroundColor: theme.solid,
+                              color: "#FFFFFF",
+                            }
+                          : {
+                              backgroundColor: theme.wash,
+                              color: theme.deep,
+                            }
+                      }
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span
+                          className="flex h-9 w-9 items-center justify-center rounded-2xl border-2 border-ink"
+                          style={{
+                            backgroundColor: active ? "rgba(255,255,255,0.16)" : "#FFFFFF",
+                            color: active ? "#FFFFFF" : theme.solid,
+                          }}
+                        >
+                          <ModeGlyph mode={item.id} className="h-6 w-6" />
+                        </span>
+                        {locked ? (
+                          <span className="rounded-full border-2 border-ink bg-white px-1.5 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-wide text-ink">
+                            Pro
+                          </span>
+                        ) : (
+                          <span
+                            className="rounded-full px-1.5 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-wide"
+                            style={{
+                              backgroundColor: active ? "rgba(255,255,255,0.18)" : "#FFFFFF",
+                              color: active ? "#FFFFFF" : theme.deep,
+                            }}
+                          >
+                            {theme.vibe}
+                          </span>
+                        )}
+                      </div>
+                      <span className="mt-2 block font-display text-lg font-extrabold tracking-[-0.04em]">
+                        {item.name}
+                      </span>
+                      <p
+                        className="mt-1 text-xs leading-5"
+                        style={{ color: active ? "rgba(255,255,255,0.92)" : theme.deep }}
+                      >
+                        {theme.blurb}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {pro ? (
+              <section className="sticker mt-4 rounded-[24px] bg-paper-2 p-3">
+                <p className="font-display text-xs font-extrabold uppercase tracking-[0.14em] text-ink-soft">
+                  Spice
+                </p>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {SPICE_LEVELS.map((level) => (
+                    <button
+                      key={level}
+                      type="button"
+                      onClick={() => setSpice(level)}
+                      className={`sticker-sm pressable rounded-2xl px-2 py-2 font-display text-xs font-extrabold capitalize ${
+                        spice === level ? "bg-orange text-white" : "bg-paper-tint text-ink"
+                      }`}
+                    >
+                      {level}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={generate}
+              disabled={loading}
+              className="cta-gradient sticker pressable relative mt-4 flex h-14 w-full items-center justify-center overflow-hidden rounded-[22px] font-display text-xl font-extrabold tracking-[-0.04em] text-white disabled:opacity-70"
+            >
+              {loading ? (
+                <span className="translate-bar animate-translate absolute inset-y-0 w-24" />
+              ) : null}
+              <span className="relative drop-shadow-[0_1px_0_rgba(0,0,0,0.35)]">
+                {loading ? "Translating…" : "Bromer It"}
+              </span>
+            </button>
+
+            {error ? (
+              <p className="mt-3 text-sm font-semibold text-[var(--danger)]" role="alert">
+                {error}
+              </p>
+            ) : null}
+          </div>
+
+          <div ref={outputRef} className="scroll-mt-4 lg:sticky lg:top-6">
+            <OutputCard
+              modeName={output ? outputDefinition.name : selectedMode.name}
+              modeColor={output ? outputTheme.solid : selectedTheme.solid}
+              output={output}
+              loading={loading}
+              copied={copied}
+              shared={shared}
+              cringeScore={cringeScore}
+              cringeVerdict={cringeVerdict}
+              onCopy={copyOutput}
+              onShare={shareOutput}
+            />
+          </div>
+        </div>
 
         <footer className="mt-6 space-y-3 pb-2 text-xs leading-5 text-ink-soft">
           <p>Preview unlock: test Free and Pro before store billing is connected.</p>
@@ -354,8 +419,8 @@ export function BromerApp() {
             <button
               type="button"
               onClick={() => togglePreview(false)}
-              className={`rounded-full px-3 py-1.5 ${
-                !pro ? "bg-ink text-paper-2" : "border border-line bg-paper-2 text-ink"
+              className={`sticker-sm pressable rounded-full px-3 py-1.5 font-display text-xs font-extrabold ${
+                !pro ? "bg-blue text-white" : "bg-paper-2 text-ink"
               }`}
             >
               Preview Free
@@ -363,8 +428,8 @@ export function BromerApp() {
             <button
               type="button"
               onClick={() => togglePreview(true)}
-              className={`rounded-full px-3 py-1.5 ${
-                pro ? "bg-ink text-paper-2" : "border border-line bg-paper-2 text-ink"
+              className={`sticker-sm pressable rounded-full px-3 py-1.5 font-display text-xs font-extrabold ${
+                pro ? "bg-purple text-white" : "bg-paper-2 text-ink"
               }`}
             >
               Preview Unlocked

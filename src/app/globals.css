@@ -1,29 +1,34 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f3f1ec;
+  --paper: #e8ebf0;
   --paper-2: #ffffff;
-  --ink: #121212;
-  --ink-soft: #5b5b5b;
-  --accent: #ff4d2e;
-  --accent-deep: #d63a1e;
-  --accent-wash: #ffe4de;
-  --line: #e3dfd6;
+  --paper-tint: #f4f6fa;
+  --ink: #111318;
+  --ink-soft: #3d4452;
+  --blue: #1d4ed8;
+  --indigo: #4338ca;
+  --purple: #6d28d9;
+  --orange: #c2410c;
+  --line: #111318;
   --danger: #b42318;
-  --shadow: 0 18px 40px rgba(18, 18, 18, 0.08);
+  --pop: 4px 4px 0 #111318;
+  --pop-sm: 3px 3px 0 #111318;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
+  --color-paper-tint: var(--paper-tint);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
-  --color-accent: var(--accent);
-  --color-accent-deep: var(--accent-deep);
-  --color-accent-wash: var(--accent-wash);
+  --color-blue: var(--blue);
+  --color-indigo: var(--indigo);
+  --color-purple: var(--purple);
+  --color-orange: var(--orange);
   --color-line: var(--line);
   --font-sans: var(--font-outfit);
-  --font-display: var(--font-space);
+  --font-display: var(--font-bricolage);
 }
 
 * {
@@ -33,14 +38,18 @@
 html,
 body {
   min-height: 100%;
+  background-color: #e8ebf0;
 }
 
 body {
   margin: 0;
-  background:
-    radial-gradient(900px 420px at 100% -8%, #ffe8e2 0%, transparent 50%),
-    radial-gradient(800px 380px at 0% 0%, #ffffff 0%, transparent 46%),
-    var(--paper);
+  background-color: #e8ebf0;
+  background-image:
+    radial-gradient(circle at 8% 0%, rgba(29, 78, 216, 0.18), transparent 32%),
+    radial-gradient(circle at 96% 6%, rgba(109, 40, 217, 0.16), transparent 30%),
+    radial-gradient(circle at 88% 100%, rgba(194, 65, 12, 0.14), transparent 28%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--ink);
   font-family: var(--font-outfit), "Segoe UI", sans-serif;
 }
@@ -50,8 +59,35 @@ textarea {
   font: inherit;
 }
 
+.sticker {
+  border: 2px solid var(--ink);
+  box-shadow: var(--pop);
+}
+
+.sticker-sm {
+  border: 2px solid var(--ink);
+  box-shadow: var(--pop-sm);
+}
+
+.pressable {
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.pressable:hover {
+  filter: brightness(1.03);
+}
+
+.pressable:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #111318;
+}
+
+.cta-gradient {
+  background: linear-gradient(100deg, #1d4ed8 0%, #6d28d9 52%, #c2410c 100%);
+}
+
 .translate-bar {
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
 }
 
 @keyframes translate-pulse {
@@ -72,8 +108,8 @@ textarea {
   animation: translate-pulse 0.9s ease-in-out infinite;
 }
 
-.cringe-fill {
-  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+.cringe-seg {
+  transition: background-color 0.25s ease, transform 0.25s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -82,7 +118,8 @@ textarea {
     opacity: 0.35;
   }
 
-  .cringe-fill {
+  .pressable,
+  .cringe-seg {
     transition: none;
   }
 }

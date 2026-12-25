@@ -55,6 +55,14 @@ export const EXAMPLE_PROMPTS = [
   "Finish your homework before you game",
 ] as const;
 
+export const EXAMPLE_CHIPS = [
+  { label: "Clean room", text: EXAMPLE_PROMPTS[0] },
+  { label: "Phone down", text: EXAMPLE_PROMPTS[1] },
+  { label: "Wet towels", text: EXAMPLE_PROMPTS[2] },
+  { label: "Dinner ready", text: EXAMPLE_PROMPTS[3] },
+  { label: "Homework", text: EXAMPLE_PROMPTS[4] },
+] as const;
+
 export function isModeId(value: unknown): value is ModeId {
   return typeof value === "string" && (MODE_IDS as readonly string[]).includes(value);
 }

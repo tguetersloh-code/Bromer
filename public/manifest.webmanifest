@@ -4,8 +4,8 @@
   "description": "Translate parent texts into current teen slang.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f3f1ec",
-  "theme_color": "#f3f1ec",
+  "background_color": "#e8ebf0",
+  "theme_color": "#e8ebf0",
   "icons": [
     {
       "src": "/icon.svg",

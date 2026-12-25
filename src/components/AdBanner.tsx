@@ -3,7 +3,7 @@ export function AdBanner({ visible }: { visible: boolean }) {
 
   return (
     <aside
-      className="sticky bottom-0 z-20 border-t border-line bg-paper-2/95 px-4 py-3 backdrop-blur"
+      className="border-t-2 border-ink bg-paper px-4 py-2"
       aria-label="Advertisement"
     >
       {/*
@@ -31,8 +31,10 @@ export function AdBanner({ visible }: { visible: boolean }) {
 
         Keep the slot non-intrusive: one bottom banner, no interstitials on generate.
       */}
-      <div className="mx-auto flex h-12 max-w-lg items-center justify-between rounded-xl border border-dashed border-line bg-paper px-3 text-xs text-ink-soft">
-        <span className="uppercase tracking-[0.16em]">Ad</span>
+      <div className="sticker-sm mx-auto flex h-10 max-w-5xl items-center justify-between rounded-2xl bg-paper-2 px-3 text-xs text-ink-soft">
+        <span className="font-display text-[11px] font-extrabold uppercase tracking-[0.16em] text-indigo">
+          Ad
+        </span>
         <span>Free users see a banner here</span>
       </div>
     </aside>

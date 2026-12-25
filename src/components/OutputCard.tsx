@@ -4,6 +4,7 @@ import { CringeMeter } from "@/components/CringeMeter";
 
 type OutputCardProps = {
   modeName: string;
+  modeColor: string;
   output: string;
   loading: boolean;
   copied: boolean;
@@ -16,6 +17,7 @@ type OutputCardProps = {
 
 export function OutputCard({
   modeName,
+  modeColor,
   output,
   loading,
   copied,
@@ -26,37 +28,56 @@ export function OutputCard({
   onShare,
 }: OutputCardProps) {
   return (
-    <section className="relative mt-5 min-h-40 overflow-hidden rounded-3xl border border-line bg-paper-2 p-4 shadow-[var(--shadow)]">
+    <section className="sticker relative mt-5 overflow-hidden rounded-[28px] bg-paper-2">
       {loading ? (
-        <span className="translate-bar animate-translate absolute inset-y-6 w-28" />
+        <span className="translate-bar animate-translate absolute inset-y-8 w-28" />
       ) : null}
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-ink">Teen version</h2>
-        <span className="text-xs text-ink-soft">{modeName}</span>
+      <div
+        className="flex items-center justify-between gap-3 border-b-2 border-ink px-4 py-3 text-white"
+        style={{ backgroundColor: modeColor }}
+      >
+        <div>
+          <p className="font-display text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/80">
+            Bromer drop
+          </p>
+          <h2 className="font-display text-xl font-extrabold tracking-[-0.04em]">
+            Teen version
+          </h2>
+        </div>
+        <span className="rounded-full border-2 border-white bg-white/15 px-2.5 py-1 font-display text-[11px] font-extrabold uppercase tracking-wide">
+          {modeName}
+        </span>
       </div>
-      {output && cringeScore !== null ? (
-        <CringeMeter score={cringeScore} verdict={cringeVerdict} />
-      ) : null}
-      <p className="mt-4 min-h-20 text-base leading-7 text-ink">
-        {output || "The rewrite lands here. Copy it, share it, send it."}
-      </p>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={onCopy}
-          disabled={!output}
-          className="h-11 rounded-2xl border border-line bg-paper text-sm font-semibold text-ink disabled:opacity-40"
-        >
-          {copied ? "Copied" : "Copy"}
-        </button>
-        <button
-          type="button"
-          onClick={onShare}
-          disabled={!output}
-          className="h-11 rounded-2xl bg-accent text-sm font-semibold text-paper-2 disabled:opacity-40"
-        >
-          {shared ? "Shared" : "Share"}
-        </button>
+      <div className="p-4">
+        <div className="rounded-[22px] border-2 border-ink bg-paper-tint px-4 py-4">
+          <p className="font-display text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink-soft">
+            Say this
+          </p>
+          <p className="mt-2 min-h-16 text-[17px] font-semibold leading-7 text-ink">
+            {output || "Hit Bromer It. The rewrite lands here like a text you’d actually send."}
+          </p>
+        </div>
+        {output && cringeScore !== null ? (
+          <CringeMeter score={cringeScore} verdict={cringeVerdict} />
+        ) : null}
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={onCopy}
+            disabled={!output}
+            className="sticker-sm pressable h-12 rounded-2xl bg-paper-2 font-display text-sm font-extrabold text-blue disabled:opacity-40"
+          >
+            {copied ? "Copied" : "Copy"}
+          </button>
+          <button
+            type="button"
+            onClick={onShare}
+            disabled={!output}
+            className="sticker-sm pressable h-12 rounded-2xl bg-purple font-display text-sm font-extrabold text-white disabled:opacity-40"
+          >
+            {shared ? "Shared" : "Share"}
+          </button>
+        </div>
       </div>
     </section>
   );
