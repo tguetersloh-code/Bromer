@@ -55,8 +55,13 @@ body {
 }
 
 button,
-textarea {
+textarea,
+select {
   font: inherit;
+}
+
+.mode-select {
+  background-image: none;
 }
 
 .sticker {

@@ -7,10 +7,8 @@ import {
   MAX_MESSAGE_LENGTH,
   isDirection,
   isModeId,
-  isSpiceLevel,
   type Direction,
   type ModeId,
-  type SpiceLevel,
 } from "@/lib/modes";
 import { allowRequest, clientKey } from "@/lib/rate-limit";
 
@@ -41,10 +39,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "Send a JSON body." }, { status: 400 });
   }
 
-  const { message, mode, spice, direction } = body as {
+  const { message, mode, direction } = body as {
     message?: unknown;
     mode?: unknown;
-    spice?: unknown;
     direction?: unknown;
   };
 
@@ -69,7 +66,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "Pick a valid direction." }, { status: 400 });
   }
 
-  const spiceLevel: SpiceLevel = isSpiceLevel(spice) ? spice : "standard";
   const selectedMode: ModeId = mode;
   const selectedDirection: Direction = isDirection(direction)
     ? direction
@@ -83,7 +79,7 @@ export async function POST(request: Request) {
     return Response.json(
       publicRewrite(
         trimmed,
-        demoRewrite(trimmed, selectedMode, spiceLevel, selectedDirection),
+        demoRewrite(trimmed, selectedMode, selectedDirection),
         true,
         selectedMode,
         selectedDirection,
@@ -95,7 +91,6 @@ export async function POST(request: Request) {
     const result = await rewriteWithLlm(
       trimmed,
       selectedMode,
-      spiceLevel,
       selectedDirection,
     );
     return Response.json(

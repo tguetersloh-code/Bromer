@@ -1,6 +1,6 @@
 import { demoCringe, type RewriteResult } from "./cringe";
 import { demoTeenToParent } from "./demo-teen";
-import type { Direction, ModeId, SpiceLevel } from "./modes";
+import type { Direction, ModeId } from "./modes";
 
 type Intent =
   | "clean-room"
@@ -362,44 +362,23 @@ function softenAsk(message: string): string {
     .replace(/^\w/, (char) => char.toLowerCase());
 }
 
-function applySpice(text: string, mode: ModeId, spice: SpiceLevel): string {
-  if (spice === "standard") return text;
-  if (spice === "mild") {
-    return text
-      .replace(/\b(bestie|bestie,)\s*/gi, "")
-      .replace(/\bno because\s+/gi, "")
-      .replace(/\block in\.?\s*/gi, "")
-      .replace(/\s{2,}/g, " ")
-      .trim();
-  }
-  if (mode === "landit") {
-    return text;
-  }
-  if (mode === "broiler") {
-    return `${text} No second warning.`;
-  }
-  return `${text} For real.`;
-}
-
 export function demoRewrite(
   message: string,
   mode: ModeId,
-  spice: SpiceLevel,
   direction: Direction = "parent-to-teen",
 ): RewriteResult {
   if (direction === "teen-to-parent") {
     return {
-      text: demoTeenToParent(message, mode, spice),
-      ...demoCringe(mode, spice, direction, message),
+      text: demoTeenToParent(message, mode),
+      ...demoCringe(mode, direction, message),
     };
   }
 
   const intent = detectIntent(message);
   const ask = softenAsk(message);
   const pool = intent === "generic" ? GENERIC[mode] : LINES[intent][mode];
-  const raw = pick(pool).replaceAll("{ask}", ask);
   return {
-    text: applySpice(raw, mode, spice),
-    ...demoCringe(mode, spice, direction, message),
+    text: pick(pool).replaceAll("{ask}", ask),
+    ...demoCringe(mode, direction, message),
   };
 }

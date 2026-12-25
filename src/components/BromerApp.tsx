@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AdBanner } from "@/components/AdBanner";
 import { BromerMark } from "@/components/BromerMark";
-import { ModeGlyph } from "@/components/ModeGlyph";
 import { OutputCard } from "@/components/OutputCard";
 import { PaywallModal } from "@/components/PaywallModal";
 import { RewardedAdOverlay } from "@/components/RewardedAdOverlay";
@@ -12,29 +11,23 @@ import {
   MAX_MESSAGE_LENGTH,
   MODE_COPY,
   MODES,
-  SPICE_LEVELS,
-  exampleChipsFor,
-  oppositeDirection,
   type Direction,
   type ModeId,
-  type SpiceLevel,
 } from "@/lib/modes";
 import {
-  clearBroilerPass,
   consumeBroilerPass,
   getBroilerPassCount,
   grantBroilerPass,
   isProUnlocked,
   purchasePro,
   restorePurchases,
-  setProUnlocked,
   showRewardedAd,
   subscribeBroilerPass,
   subscribePro,
 } from "@/lib/monetization";
 import { anonymizeText } from "@/lib/anonymize";
 import type { ShareCardInput } from "@/lib/share-card";
-import { MODE_THEME, TEEN_TO_PARENT_BLURB } from "@/lib/theme";
+import { MODE_THEME } from "@/lib/theme";
 
 type RewriteResponse = {
   text?: string;
@@ -46,8 +39,6 @@ type RewriteResponse = {
   error?: string;
 };
 
-const CHIP_COLORS = ["#1D4ED8", "#4338CA", "#6D28D9", "#C2410C", "#1D4ED8"];
-
 export function BromerApp() {
   const [message, setMessage] = useState("");
   const [drafts, setDrafts] = useState<Record<Direction, string>>({
@@ -56,7 +47,6 @@ export function BromerApp() {
   });
   const [direction, setDirection] = useState<Direction>("parent-to-teen");
   const [mode, setMode] = useState<ModeId>("full-send");
-  const [spice, setSpice] = useState<SpiceLevel>("standard");
   const [output, setOutput] = useState("");
   const [outputSource, setOutputSource] = useState("");
   const [anonymizedOriginal, setAnonymizedOriginal] = useState("");
@@ -80,7 +70,6 @@ export function BromerApp() {
   const [adSeconds, setAdSeconds] = useState(3);
   const [shareCardOpen, setShareCardOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [shared, setShared] = useState(false);
   const canUseBroiler = pro || broilerPass > 0;
   const outputRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -112,7 +101,6 @@ export function BromerApp() {
   const selectedTheme = MODE_THEME[selectedMode.id];
   const outputDefinition = MODES.find((item) => item.id === outputMode) ?? MODES[0];
   const outputTheme = MODE_THEME[outputDefinition.id];
-  const exampleChips = exampleChipsFor(direction);
   const teenToParent = direction === "teen-to-parent";
   const outputTeenToParent = outputDirection === "teen-to-parent";
   const meterLabel = (output ? outputTeenToParent : teenToParent)
@@ -141,29 +129,12 @@ export function BromerApp() {
     setCringeScore(null);
     setCringeVerdict("");
     setCopied(false);
-    setShared(false);
   }
 
   function applyDirection(next: Direction) {
     if (next === direction) return;
     setDrafts((prev) => ({ ...prev, [direction]: message }));
     setMessage(drafts[next] ?? "");
-    setDirection(next);
-    clearResult();
-    setError("");
-  }
-
-  function swapDirection() {
-    const next = oppositeDirection(direction);
-    const swapped = output
-      ? output.slice(0, MAX_MESSAGE_LENGTH)
-      : (drafts[next] ?? "");
-    setDrafts((prev) => ({
-      ...prev,
-      [direction]: message,
-      [next]: swapped,
-    }));
-    setMessage(swapped);
     setDirection(next);
     clearResult();
     setError("");
@@ -187,7 +158,6 @@ export function BromerApp() {
     setLoading(true);
     setError("");
     setCopied(false);
-    setShared(false);
     setCringeScore(null);
     setCringeVerdict("");
 
@@ -198,7 +168,6 @@ export function BromerApp() {
         body: JSON.stringify({
           message: trimmed,
           mode,
-          spice: pro ? spice : "standard",
           direction,
         }),
       });
@@ -247,24 +216,6 @@ export function BromerApp() {
     }
   }
 
-  async function shareOutput() {
-    if (!output) return;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "Bromer", text: output });
-        setShared(true);
-        window.setTimeout(() => setShared(false), 1600);
-        return;
-      }
-      await copyOutput();
-    } catch (shareError) {
-      if (shareError instanceof DOMException && shareError.name === "AbortError") {
-        return;
-      }
-      await copyOutput();
-    }
-  }
-
   async function unlockPro() {
     setPaywallBusy(true);
     try {
@@ -307,14 +258,6 @@ export function BromerApp() {
     }
   }
 
-  function togglePreview(unlocked: boolean) {
-    setProUnlocked(unlocked);
-    if (!unlocked) {
-      clearBroilerPass();
-      if (mode === "broiler") setMode("full-send");
-    }
-  }
-
   const shareCard: ShareCardInput | null = useMemo(() => {
     if (!output || cringeScore === null) return null;
     return {
@@ -344,61 +287,36 @@ export function BromerApp() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <main
-        className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-[max(0.7rem,env(safe-area-inset-top))] pb-8 sm:max-w-xl sm:px-6 lg:max-w-6xl lg:px-8"
-      >
-        <header className="flex items-start justify-between gap-3">
+      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-[max(0.85rem,env(safe-area-inset-top))] pb-8 sm:max-w-xl sm:px-6 lg:max-w-5xl lg:px-8">
+        <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <BromerMark className="h-11 w-11 shrink-0" />
+            <BromerMark className="h-10 w-10 shrink-0" />
             <div>
-              <p className="inline-flex rounded-full border-2 border-ink bg-[#FFEDD5] px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#7C2D12]">
-                Bro + Boomer
-              </p>
-              <h1 className="mt-1 font-display text-[2.15rem] font-extrabold leading-none tracking-[-0.08em] text-ink lg:text-[2.75rem]">
+              <h1 className="font-display text-[1.85rem] font-extrabold leading-none tracking-[-0.08em] text-ink lg:text-[2.35rem]">
                 BROMER
               </h1>
+              <p className="mt-1 text-xs font-semibold text-ink-soft">
+                Bro + Boomer
+                {demo ? " · Demo" : ""}
+              </p>
             </div>
           </div>
           {pro ? (
             <span className="sticker-sm shrink-0 whitespace-nowrap rounded-full bg-orange px-2.5 py-1 font-display text-xs font-extrabold uppercase tracking-[0.14em] text-white">
               Pro
             </span>
-          ) : (
-            <div className="flex shrink-0 flex-col items-end gap-1">
-              <button
-                type="button"
-                onClick={() => setPaywallOpen(true)}
-                className="sticker-sm pressable whitespace-nowrap rounded-full bg-purple px-2.5 py-1 font-display text-xs font-extrabold uppercase tracking-[0.14em] text-white"
-              >
-                Go Pro
-              </button>
-              {broilerPass > 0 ? (
-                <span className="rounded-full border-2 border-ink bg-[#FFEDD5] px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#7C2D12]">
-                  1 Broiler Pass
-                </span>
-              ) : null}
-            </div>
-          )}
-        </header>
-
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <p className="font-display text-lg font-extrabold leading-6 tracking-[-0.03em] text-ink lg:text-2xl">
-            {teenToParent
-              ? "Teen chaos in. Blunt truth out."
-              : "Dad draft in. Teen text out."}
-          </p>
-          {demo ? (
-            <span className="shrink-0 rounded-full border-2 border-ink bg-paper-2 px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
-              Demo
+          ) : broilerPass > 0 ? (
+            <span className="rounded-full border-2 border-ink bg-[#FFEDD5] px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#7C2D12]">
+              1 Broiler Pass
             </span>
           ) : null}
-        </div>
+        </header>
 
-        <div className="mt-3 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-8">
+        <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-8">
           <div>
             <section className="sticker rounded-[28px] bg-paper-2 p-3.5">
               <div
-                className="mb-2.5 grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-[20px] border-2 border-ink bg-paper-tint p-1"
+                className="grid grid-cols-2 gap-1 rounded-[20px] border-2 border-ink bg-paper-tint p-1"
                 role="group"
                 aria-label="Translation direction"
               >
@@ -406,7 +324,7 @@ export function BromerApp() {
                   type="button"
                   onClick={() => applyDirection("parent-to-teen")}
                   aria-pressed={!teenToParent}
-                  className={`pressable rounded-2xl px-2 py-1.5 font-display text-[11px] font-extrabold tracking-[-0.02em] sm:text-xs ${
+                  className={`pressable rounded-2xl px-2 py-2 font-display text-xs font-extrabold tracking-[-0.02em] ${
                     teenToParent ? "text-ink-soft" : "bg-blue text-white"
                   }`}
                 >
@@ -414,31 +332,24 @@ export function BromerApp() {
                 </button>
                 <button
                   type="button"
-                  onClick={swapDirection}
-                  aria-label="Swap translation direction"
-                  className="sticker-sm pressable flex h-8 w-8 items-center justify-center rounded-full bg-paper-2 font-display text-base font-extrabold text-ink"
-                >
-                  ⇄
-                </button>
-                <button
-                  type="button"
                   onClick={() => applyDirection("teen-to-parent")}
                   aria-pressed={teenToParent}
-                  className={`pressable rounded-2xl px-2 py-1.5 font-display text-[11px] font-extrabold tracking-[-0.02em] sm:text-xs ${
+                  className={`pressable rounded-2xl px-2 py-2 font-display text-xs font-extrabold tracking-[-0.02em] ${
                     teenToParent ? "bg-purple text-white" : "text-ink-soft"
                   }`}
                 >
                   Teen → Parent
                 </button>
               </div>
-              <div className="flex items-center justify-between gap-3">
+
+              <div className="mt-3 flex items-center justify-between gap-3">
                 <label
                   htmlFor="parent-message"
                   className="font-display text-sm font-extrabold uppercase tracking-[0.12em] text-ink"
                 >
                   {teenToParent ? "Teen text" : "Your draft"}
                 </label>
-                <span className="rounded-full bg-paper-tint px-2 py-0.5 text-[11px] font-semibold text-ink-soft" aria-live="polite">
+                <span className="text-[11px] font-semibold text-ink-soft" aria-live="polite">
                   {remaining} left
                 </span>
               </div>
@@ -450,135 +361,53 @@ export function BromerApp() {
                 onChange={(event) => updateMessage(event.target.value)}
                 placeholder={
                   teenToParent
-                    ? "paste the chaos. we'll translate the damage."
-                    : "Say the thing. Bromer will make it hit."
+                    ? "Paste the teen text."
+                    : "Type what you want to say."
                 }
                 rows={2}
                 className="mt-2 min-h-[4.25rem] w-full resize-none overflow-y-auto rounded-[20px] border-2 border-ink bg-paper-tint px-3 py-2.5 text-base leading-6 text-ink outline-none placeholder:text-ink-soft/80 focus:bg-white"
               />
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {exampleChips.map((example, index) => {
-                  const chip = CHIP_COLORS[index] ?? "#1D4ED8";
-                  return (
-                    <button
-                      key={example.text}
-                      type="button"
-                      onClick={() => updateMessage(example.text)}
-                      className="sticker-sm pressable shrink-0 rounded-full bg-paper-2 px-3 py-1.5 text-xs font-semibold"
-                      style={{ color: chip }}
-                    >
-                      {example.label}
-                    </button>
-                  );
-                })}
+
+              <label
+                htmlFor="mode"
+                className="mt-3 block font-display text-sm font-extrabold uppercase tracking-[0.12em] text-ink"
+              >
+                Mode
+              </label>
+              <div className="relative mt-2">
+                <select
+                  id="mode"
+                  value={mode}
+                  onChange={(event) => selectMode(event.target.value as ModeId)}
+                  className="mode-select sticker-sm w-full appearance-none rounded-[20px] bg-paper-tint px-3 py-3 pr-10 font-display text-base font-extrabold tracking-[-0.03em] text-ink outline-none"
+                  style={{ borderColor: selectedTheme.solid }}
+                >
+                  {MODES.map((item) => {
+                    const locked = item.premium && !canUseBroiler;
+                    const label =
+                      item.id === "broiler"
+                        ? locked
+                          ? "Broiler (Pro) · Locked"
+                          : "Broiler (Pro)"
+                        : item.name;
+                    return (
+                      <option key={item.id} value={item.id}>
+                        {label}
+                      </option>
+                    );
+                  })}
+                </select>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-display text-lg font-extrabold text-ink"
+                >
+                  ▾
+                </span>
               </div>
-              <p className="mt-2 text-[11px] font-semibold leading-4 text-ink-soft">
-                Texts aren&apos;t saved · Share cards auto-anonymize
+              <p className="mt-2 text-xs font-semibold leading-5" style={{ color: selectedTheme.solid }}>
+                {selectedCopy.description}
               </p>
             </section>
-
-            <section className="mt-3">
-              <div className="mb-2 flex items-end justify-between gap-3">
-                <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.12em] text-ink">
-                  Pick a mode
-                </h2>
-                <p className="text-xs font-semibold" style={{ color: selectedTheme.solid }}>
-                  {selectedCopy.tagline}
-                </p>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {MODES.map((item) => {
-                  const locked = item.premium && !canUseBroiler;
-                  const passReady = item.premium && !pro && broilerPass > 0;
-                  const active = mode === item.id;
-                  const theme = MODE_THEME[item.id];
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => selectMode(item.id)}
-                      aria-pressed={active}
-                      className="sticker pressable rounded-[24px] p-2.5 text-left"
-                      style={
-                        active
-                          ? {
-                              backgroundColor: theme.solid,
-                              color: "#FFFFFF",
-                            }
-                          : {
-                              backgroundColor: theme.wash,
-                              color: theme.deep,
-                            }
-                      }
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <span
-                          className="flex h-9 w-9 items-center justify-center rounded-2xl border-2 border-ink"
-                          style={{
-                            backgroundColor: active ? "rgba(255,255,255,0.16)" : "#FFFFFF",
-                            color: active ? "#FFFFFF" : theme.solid,
-                          }}
-                        >
-                          <ModeGlyph mode={item.id} className="h-6 w-6" />
-                        </span>
-                        {locked ? (
-                          <span className="rounded-full border-2 border-ink bg-white px-1.5 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-wide text-ink">
-                            Pro
-                          </span>
-                        ) : passReady ? (
-                          <span className="rounded-full border-2 border-ink bg-white px-1.5 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-wide text-ink">
-                            Pass
-                          </span>
-                        ) : (
-                          <span
-                            className="rounded-full px-1.5 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-wide"
-                            style={{
-                              backgroundColor: active ? "rgba(255,255,255,0.18)" : "#FFFFFF",
-                              color: active ? "#FFFFFF" : theme.deep,
-                            }}
-                          >
-                            {theme.vibe}
-                          </span>
-                        )}
-                      </div>
-                      <span className="mt-2 block font-display text-lg font-extrabold tracking-[-0.04em]">
-                        {item.name}
-                      </span>
-                      <p
-                        className="mt-1 text-xs leading-5"
-                        style={{ color: active ? "rgba(255,255,255,0.92)" : theme.deep }}
-                      >
-                        {direction === "teen-to-parent"
-                          ? TEEN_TO_PARENT_BLURB[item.id]
-                          : theme.blurb}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {pro ? (
-              <section className="sticker mt-4 rounded-[24px] bg-paper-2 p-3">
-                <p className="font-display text-xs font-extrabold uppercase tracking-[0.14em] text-ink-soft">
-                  Spice
-                </p>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {SPICE_LEVELS.map((level) => (
-                    <button
-                      key={level}
-                      type="button"
-                      onClick={() => setSpice(level)}
-                      className={`sticker-sm pressable rounded-2xl px-2 py-2 font-display text-xs font-extrabold capitalize ${
-                        spice === level ? "bg-orange text-white" : "bg-paper-tint text-ink"
-                      }`}
-                    >
-                      {level}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ) : null}
 
             <button
               type="button"
@@ -608,11 +437,9 @@ export function BromerApp() {
               output={output}
               loading={loading}
               copied={copied}
-              shared={shared}
               cringeScore={cringeScore}
               cringeVerdict={cringeVerdict}
               onCopy={copyOutput}
-              onShare={shareOutput}
               onShareCard={() => setShareCardOpen(true)}
               heading={
                 (output ? outputTeenToParent : teenToParent)
@@ -634,30 +461,9 @@ export function BromerApp() {
           </div>
         </div>
 
-        <footer className="mt-6 space-y-3 pb-2 text-xs leading-5 text-ink-soft">
-          <p>Texts aren&apos;t saved · Share cards auto-anonymize</p>
-          <p>Preview unlock: test Free and Pro before store billing is connected.</p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => togglePreview(false)}
-              className={`sticker-sm pressable rounded-full px-3 py-1.5 font-display text-xs font-extrabold ${
-                !pro ? "bg-blue text-white" : "bg-paper-2 text-ink"
-              }`}
-            >
-              Preview Free
-            </button>
-            <button
-              type="button"
-              onClick={() => togglePreview(true)}
-              className={`sticker-sm pressable rounded-full px-3 py-1.5 font-display text-xs font-extrabold ${
-                pro ? "bg-purple text-white" : "bg-paper-2 text-ink"
-              }`}
-            >
-              Preview Unlocked
-            </button>
-          </div>
-        </footer>
+        <p className="mt-5 text-xs leading-5 text-ink-soft">
+          Texts aren&apos;t saved · Share cards auto-anonymize
+        </p>
       </main>
 
       <AdBanner visible={!pro} />
