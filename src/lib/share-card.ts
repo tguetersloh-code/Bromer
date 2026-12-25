@@ -109,6 +109,34 @@ function heatColor(index: number): string {
   return "#C2410C";
 }
 
+function loadShareIcon(): Promise<HTMLImageElement | null> {
+  if (typeof Image === "undefined") return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = "/bromer-icon.png";
+  });
+}
+
+function drawShareIcon(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  x: number,
+  y: number,
+  size: number,
+) {
+  ctx.save();
+  roundRect(ctx, x, y, size, size, 16);
+  ctx.clip();
+  ctx.drawImage(image, x, y, size, size);
+  ctx.restore();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#111318";
+  roundRect(ctx, x, y, size, size, 16);
+  ctx.stroke();
+}
+
 export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
   if (typeof document !== "undefined" && document.fonts?.ready) {
     await document.fonts.ready;
@@ -126,6 +154,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
   const sans = fontFamily("sans");
   const score = Math.max(0, Math.min(100, Math.round(input.cringeScore)));
   const showWatermark = input.showWatermark !== false;
+  const shareIcon = await loadShareIcon();
 
   ctx.fillStyle = "#E8EBF0";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -155,9 +184,15 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
   ctx.strokeStyle = "#111318";
   ctx.stroke();
 
+  const iconSize = 64;
+  const iconX = 112;
+  const iconY = 104;
+  if (shareIcon) {
+    drawShareIcon(ctx, shareIcon, iconX, iconY, iconSize);
+  }
   ctx.fillStyle = "#111318";
   ctx.font = `800 42px ${display}`;
-  ctx.fillText("BROMER", 112, 150);
+  ctx.fillText("BROMER", shareIcon ? iconX + iconSize + 16 : 112, 150);
 
   const modeLabel = input.modeName.toUpperCase();
   ctx.font = `800 26px ${display}`;

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AdBanner } from "@/components/AdBanner";
-import { BromerMark } from "@/components/BromerMark";
 import { OutputCard } from "@/components/OutputCard";
 import { PaywallModal } from "@/components/PaywallModal";
 import { RewardedAdOverlay } from "@/components/RewardedAdOverlay";
@@ -290,7 +289,15 @@ export function BromerApp() {
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-[max(0.85rem,env(safe-area-inset-top))] pb-8 sm:max-w-xl sm:px-6 lg:max-w-5xl lg:px-8">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <BromerMark className="h-10 w-10 shrink-0" />
+            {/* Official Bromer app icon, served from /public. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/bromer-icon.png"
+              alt=""
+              width={40}
+              height={40}
+              className="h-10 w-10 shrink-0 rounded-[14px] border-2 border-ink object-cover shadow-[3px_3px_0_#111318]"
+            />
             <div>
               <h1 className="font-display text-[1.85rem] font-extrabold leading-none tracking-[-0.08em] text-ink lg:text-[2.35rem]">
                 BROMER
