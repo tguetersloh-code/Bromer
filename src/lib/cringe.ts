@@ -1,4 +1,4 @@
-import type { ModeId, SpiceLevel } from "./modes";
+import type { Direction, ModeId, SpiceLevel } from "./modes";
 
 export type RewriteResult = {
   text: string;
@@ -126,10 +126,68 @@ function spiceAdjust(score: number, spice: SpiceLevel, mode: ModeId): number {
   return score;
 }
 
+const TEEN_CHAOS_TOKENS = [
+  "ngl",
+  "fr",
+  "ts",
+  "pmo",
+  "cooked",
+  "lowkey",
+  "crashing out",
+  "crashout",
+  "brand new",
+  "bruh",
+  "idc",
+  "wyd",
+  "rizz",
+  "delulu",
+  "no cap",
+  "it's giving",
+  "its giving",
+  "mid",
+  "ate",
+  "slay",
+  "ghosting",
+  "unhinged",
+];
+
+const TEEN_VERDICTS = [
+  { max: 24, labels: ["Pretty chill", "Low drama", "Easy read"] },
+  { max: 44, labels: ["Mildly dramatic", "Some slang heat", "Feelings online"] },
+  { max: 64, labels: ["Group chat energy", "Feelings loud", "A little chaotic"] },
+  { max: 82, labels: ["Crashout incoming", "High drama", "Unhinged-adjacent"] },
+  { max: 100, labels: ["Fully unhinged", "Certified crashout", "Group chat meltdown"] },
+] as const;
+
+function teenChaosScore(message: string): number {
+  const text = message.toLowerCase();
+  let score = 18;
+  for (const token of TEEN_CHAOS_TOKENS) {
+    if (text.includes(token)) score += 9;
+  }
+  if (/[!?]{2,}/.test(message)) score += 8;
+  if (/\b(i'?m|im) (dead|done|over it|spiraling|crying)\b/.test(text)) score += 10;
+  if (message.length > 90) score += 6;
+  return Math.max(8, Math.min(96, score));
+}
+
+function teenVerdictForScore(score: number): string {
+  const band = TEEN_VERDICTS.find((item) => score <= item.max) ?? TEEN_VERDICTS[TEEN_VERDICTS.length - 1];
+  return band.labels[Math.floor(Math.random() * band.labels.length)] ?? "Group chat energy";
+}
+
 export function demoCringe(
   mode: ModeId,
   spice: SpiceLevel,
+  direction: Direction = "parent-to-teen",
+  message = "",
 ): Pick<RewriteResult, "cringeScore" | "cringeVerdict"> {
+  if (direction === "teen-to-parent") {
+    const jitter = Math.floor(Math.random() * 7) - 3;
+    const cringeScore = Math.max(8, Math.min(96, teenChaosScore(message) + jitter));
+    return { cringeScore, cringeVerdict: teenVerdictForScore(cringeScore) };
+  }
+
   const band = DEMO_BANDS[mode];
   const raw =
     band.min + Math.floor(Math.random() * (band.max - band.min + 1));

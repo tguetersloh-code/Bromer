@@ -43,3 +43,10 @@ export const MODE_THEME: Record<ModeId, ModeTheme> = {
     blurb: "Full roast.",
   },
 };
+
+export const TEEN_TO_PARENT_BLURB: Record<ModeId, string> = {
+  "full-send": "Full context.",
+  landit: "No panic.",
+  lowkey: "Soft landing.",
+  broiler: "The real tea.",
+};

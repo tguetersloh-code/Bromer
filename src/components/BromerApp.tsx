@@ -9,10 +9,13 @@ import { PaywallModal } from "@/components/PaywallModal";
 import { RewardedAdOverlay } from "@/components/RewardedAdOverlay";
 import { ShareCardModal } from "@/components/ShareCardModal";
 import {
-  EXAMPLE_CHIPS,
   MAX_MESSAGE_LENGTH,
+  MODE_COPY,
   MODES,
   SPICE_LEVELS,
+  exampleChipsFor,
+  oppositeDirection,
+  type Direction,
   type ModeId,
   type SpiceLevel,
 } from "@/lib/modes";
@@ -30,7 +33,7 @@ import {
   subscribePro,
 } from "@/lib/monetization";
 import type { ShareCardInput } from "@/lib/share-card";
-import { MODE_THEME } from "@/lib/theme";
+import { MODE_THEME, TEEN_TO_PARENT_BLURB } from "@/lib/theme";
 
 type RewriteResponse = {
   text?: string;
@@ -44,11 +47,17 @@ const CHIP_COLORS = ["#1D4ED8", "#4338CA", "#6D28D9", "#C2410C", "#1D4ED8"];
 
 export function BromerApp() {
   const [message, setMessage] = useState("");
+  const [drafts, setDrafts] = useState<Record<Direction, string>>({
+    "parent-to-teen": "",
+    "teen-to-parent": "",
+  });
+  const [direction, setDirection] = useState<Direction>("parent-to-teen");
   const [mode, setMode] = useState<ModeId>("full-send");
   const [spice, setSpice] = useState<SpiceLevel>("standard");
   const [output, setOutput] = useState("");
   const [outputSource, setOutputSource] = useState("");
   const [outputMode, setOutputMode] = useState<ModeId>("full-send");
+  const [outputDirection, setOutputDirection] = useState<Direction>("parent-to-teen");
   const [cringeScore, setCringeScore] = useState<number | null>(null);
   const [cringeVerdict, setCringeVerdict] = useState("");
   const [error, setError] = useState("");
@@ -69,6 +78,7 @@ export function BromerApp() {
   const [shared, setShared] = useState(false);
   const canUseBroiler = pro || broilerPass > 0;
   const outputRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     fetch("/api/rewrite")
@@ -81,14 +91,28 @@ export function BromerApp() {
       });
   }, []);
 
+  useEffect(() => {
+    const field = inputRef.current;
+    if (!field) return;
+    field.style.height = "auto";
+    field.style.height = `${Math.max(68, Math.min(field.scrollHeight, 168))}px`;
+  }, [message, direction]);
+
   const remaining = MAX_MESSAGE_LENGTH - message.length;
   const selectedMode = useMemo(
     () => MODES.find((item) => item.id === mode) ?? MODES[0],
     [mode],
   );
+  const selectedCopy = MODE_COPY[direction][selectedMode.id];
   const selectedTheme = MODE_THEME[selectedMode.id];
   const outputDefinition = MODES.find((item) => item.id === outputMode) ?? MODES[0];
   const outputTheme = MODE_THEME[outputDefinition.id];
+  const exampleChips = exampleChipsFor(direction);
+  const teenToParent = direction === "teen-to-parent";
+  const outputTeenToParent = outputDirection === "teen-to-parent";
+  const meterLabel = (output ? outputTeenToParent : teenToParent)
+    ? "Drama Meter"
+    : "Cringe Meter";
 
   function selectMode(next: ModeId) {
     const definition = MODES.find((item) => item.id === next);
@@ -99,10 +123,53 @@ export function BromerApp() {
     setMode(next);
   }
 
+  function updateMessage(next: string) {
+    setMessage(next);
+    setDrafts((prev) => ({ ...prev, [direction]: next }));
+  }
+
+  function clearResult() {
+    setOutput("");
+    setOutputSource("");
+    setCringeScore(null);
+    setCringeVerdict("");
+    setCopied(false);
+    setShared(false);
+  }
+
+  function applyDirection(next: Direction) {
+    if (next === direction) return;
+    setDrafts((prev) => ({ ...prev, [direction]: message }));
+    setMessage(drafts[next] ?? "");
+    setDirection(next);
+    clearResult();
+    setError("");
+  }
+
+  function swapDirection() {
+    const next = oppositeDirection(direction);
+    const swapped = output
+      ? output.slice(0, MAX_MESSAGE_LENGTH)
+      : (drafts[next] ?? "");
+    setDrafts((prev) => ({
+      ...prev,
+      [direction]: message,
+      [next]: swapped,
+    }));
+    setMessage(swapped);
+    setDirection(next);
+    clearResult();
+    setError("");
+  }
+
   async function generate() {
     const trimmed = message.trim();
     if (!trimmed) {
-      setError("Type what you want to say first.");
+      setError(
+        teenToParent
+          ? "Paste the teen text first."
+          : "Type what you want to say first.",
+      );
       return;
     }
     if (selectedMode.premium && !canUseBroiler) {
@@ -125,6 +192,7 @@ export function BromerApp() {
           message: trimmed,
           mode,
           spice: pro ? spice : "standard",
+          direction,
         }),
       });
       const data = (await response.json()) as RewriteResponse;
@@ -140,6 +208,7 @@ export function BromerApp() {
       setOutput(data.text);
       setOutputSource(trimmed);
       setOutputMode(mode);
+      setOutputDirection(direction);
       if (mode === "broiler" && !pro) {
         consumeBroilerPass();
       }
@@ -246,6 +315,9 @@ export function BromerApp() {
           modeColor: outputTheme.solid,
           cringeScore,
           cringeVerdict,
+          sourceLabel: outputTeenToParent ? "TEEN SAID" : "PARENT SAID",
+          translatedLabel: outputTeenToParent ? "PLAIN ENGLISH" : "BROMER TRANSLATED",
+          meterLabel: outputTeenToParent ? "DRAMA METER" : "CRINGE METER",
           showWatermark: true,
         }
       : null;
@@ -253,16 +325,16 @@ export function BromerApp() {
   return (
     <div className="flex min-h-dvh flex-col">
       <main
-        className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-[max(0.9rem,env(safe-area-inset-top))] pb-8 sm:max-w-xl sm:px-6 lg:max-w-6xl lg:px-8"
+        className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-[max(0.7rem,env(safe-area-inset-top))] pb-8 sm:max-w-xl sm:px-6 lg:max-w-6xl lg:px-8"
       >
         <header className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <BromerMark className="h-12 w-12 shrink-0" />
+            <BromerMark className="h-11 w-11 shrink-0" />
             <div>
               <p className="inline-flex rounded-full border-2 border-ink bg-[#FFEDD5] px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#7C2D12]">
                 Bro + Boomer
               </p>
-              <h1 className="mt-1 font-display text-[2.35rem] font-extrabold leading-none tracking-[-0.08em] text-ink lg:text-5xl">
+              <h1 className="mt-1 font-display text-[2.15rem] font-extrabold leading-none tracking-[-0.08em] text-ink lg:text-[2.75rem]">
                 BROMER
               </h1>
             </div>
@@ -291,7 +363,9 @@ export function BromerApp() {
 
         <div className="mt-2 flex items-center justify-between gap-3">
           <p className="font-display text-lg font-extrabold leading-6 tracking-[-0.03em] text-ink lg:text-2xl">
-            Parent draft in. Teen text out.
+            {teenToParent
+              ? "Teen text in. Plain English out."
+              : "Parent draft in. Teen text out."}
           </p>
           {demo ? (
             <span className="shrink-0 rounded-full border-2 border-ink bg-paper-2 px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
@@ -300,15 +374,49 @@ export function BromerApp() {
           ) : null}
         </div>
 
-        <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-8">
+        <div className="mt-3 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-8">
           <div>
-            <section className="sticker rounded-[28px] bg-paper-2 p-4">
+            <section className="sticker rounded-[28px] bg-paper-2 p-3.5">
+              <div
+                className="mb-2.5 grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-[20px] border-2 border-ink bg-paper-tint p-1"
+                role="group"
+                aria-label="Translation direction"
+              >
+                <button
+                  type="button"
+                  onClick={() => applyDirection("parent-to-teen")}
+                  aria-pressed={!teenToParent}
+                  className={`pressable rounded-2xl px-2 py-1.5 font-display text-[11px] font-extrabold tracking-[-0.02em] sm:text-xs ${
+                    teenToParent ? "text-ink-soft" : "bg-blue text-white"
+                  }`}
+                >
+                  Parent → Teen
+                </button>
+                <button
+                  type="button"
+                  onClick={swapDirection}
+                  aria-label="Swap translation direction"
+                  className="sticker-sm pressable flex h-8 w-8 items-center justify-center rounded-full bg-paper-2 font-display text-base font-extrabold text-ink"
+                >
+                  ⇄
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyDirection("teen-to-parent")}
+                  aria-pressed={teenToParent}
+                  className={`pressable rounded-2xl px-2 py-1.5 font-display text-[11px] font-extrabold tracking-[-0.02em] sm:text-xs ${
+                    teenToParent ? "bg-purple text-white" : "text-ink-soft"
+                  }`}
+                >
+                  Teen → Parent
+                </button>
+              </div>
               <div className="flex items-center justify-between gap-3">
                 <label
                   htmlFor="parent-message"
                   className="font-display text-sm font-extrabold uppercase tracking-[0.12em] text-ink"
                 >
-                  Your draft
+                  {teenToParent ? "Teen text" : "Your draft"}
                 </label>
                 <span className="rounded-full bg-paper-tint px-2 py-0.5 text-[11px] font-semibold text-ink-soft" aria-live="polite">
                   {remaining} left
@@ -316,21 +424,26 @@ export function BromerApp() {
               </div>
               <textarea
                 id="parent-message"
+                ref={inputRef}
                 value={message}
                 maxLength={MAX_MESSAGE_LENGTH}
-                onChange={(event) => setMessage(event.target.value)}
-                placeholder="Clean your room before dinner"
+                onChange={(event) => updateMessage(event.target.value)}
+                placeholder={
+                  teenToParent
+                    ? "she's lowkey ghosting me and acting brand new with her new group ngl I'm crashing out"
+                    : "Clean your room before dinner"
+                }
                 rows={2}
-                className="mt-3 w-full resize-none rounded-[20px] border-2 border-ink bg-paper-tint px-3 py-3 text-base leading-6 text-ink outline-none placeholder:text-ink-soft/80 focus:bg-white"
+                className="mt-2 min-h-[4.25rem] w-full resize-none overflow-y-auto rounded-[20px] border-2 border-ink bg-paper-tint px-3 py-2.5 text-base leading-6 text-ink outline-none placeholder:text-ink-soft/80 focus:bg-white"
               />
-              <div className="mt-3 flex flex-wrap gap-2">
-                {EXAMPLE_CHIPS.map((example, index) => {
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {exampleChips.map((example, index) => {
                   const chip = CHIP_COLORS[index] ?? "#1D4ED8";
                   return (
                     <button
                       key={example.text}
                       type="button"
-                      onClick={() => setMessage(example.text)}
+                      onClick={() => updateMessage(example.text)}
                       className="sticker-sm pressable shrink-0 rounded-full bg-paper-2 px-3 py-1.5 text-xs font-semibold"
                       style={{ color: chip }}
                     >
@@ -341,13 +454,13 @@ export function BromerApp() {
               </div>
             </section>
 
-            <section className="mt-4">
+            <section className="mt-3">
               <div className="mb-2 flex items-end justify-between gap-3">
                 <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.12em] text-ink">
                   Pick a mode
                 </h2>
                 <p className="text-xs font-semibold" style={{ color: selectedTheme.solid }}>
-                  {selectedMode.tagline}
+                  {selectedCopy.tagline}
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -362,7 +475,7 @@ export function BromerApp() {
                       type="button"
                       onClick={() => selectMode(item.id)}
                       aria-pressed={active}
-                      className="sticker pressable rounded-[24px] p-3 text-left"
+                      className="sticker pressable rounded-[24px] p-2.5 text-left"
                       style={
                         active
                           ? {
@@ -401,7 +514,9 @@ export function BromerApp() {
                               color: active ? "#FFFFFF" : theme.deep,
                             }}
                           >
-                            {theme.vibe}
+                            {direction === "teen-to-parent" && item.id === "landit"
+                              ? "No panic"
+                              : theme.vibe}
                           </span>
                         )}
                       </div>
@@ -412,7 +527,9 @@ export function BromerApp() {
                         className="mt-1 text-xs leading-5"
                         style={{ color: active ? "rgba(255,255,255,0.92)" : theme.deep }}
                       >
-                        {theme.blurb}
+                        {direction === "teen-to-parent"
+                          ? TEEN_TO_PARENT_BLURB[item.id]
+                          : theme.blurb}
                       </p>
                     </button>
                   );
@@ -446,7 +563,7 @@ export function BromerApp() {
               type="button"
               onClick={generate}
               disabled={loading}
-              className="cta-gradient sticker pressable relative mt-4 flex h-14 w-full items-center justify-center overflow-hidden rounded-[22px] font-display text-xl font-extrabold tracking-[-0.04em] text-white disabled:opacity-70"
+              className="cta-gradient sticker pressable relative mt-3 flex h-12 w-full items-center justify-center overflow-hidden rounded-[22px] font-display text-xl font-extrabold tracking-[-0.04em] text-white disabled:opacity-70"
             >
               {loading ? (
                 <span className="translate-bar animate-translate absolute inset-y-0 w-24" />
@@ -476,6 +593,22 @@ export function BromerApp() {
               onCopy={copyOutput}
               onShare={shareOutput}
               onShareCard={() => setShareCardOpen(true)}
+              heading={
+                (output ? outputTeenToParent : teenToParent)
+                  ? "Plain English"
+                  : "Teen version"
+              }
+              resultLabel={
+                (output ? outputTeenToParent : teenToParent)
+                  ? "What they mean"
+                  : "Say this"
+              }
+              emptyHint={
+                teenToParent
+                  ? "Hit Bromer It. The plain-English meaning lands here."
+                  : "Hit Bromer It. The rewrite lands here like a text you’d actually send."
+              }
+              meterLabel={meterLabel}
             />
           </div>
         </div>

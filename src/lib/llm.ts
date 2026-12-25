@@ -1,6 +1,6 @@
 import { parseRewritePayload, type RewriteResult } from "./cringe";
 import { buildSystemPrompt, buildUserPrompt } from "./prompts";
-import type { ModeId, SpiceLevel } from "./modes";
+import type { Direction, ModeId, SpiceLevel } from "./modes";
 
 type ProviderConfig = {
   apiKey: string;
@@ -78,6 +78,7 @@ export async function rewriteWithLlm(
   message: string,
   mode: ModeId,
   spice: SpiceLevel,
+  direction: Direction = "parent-to-teen",
 ): Promise<RewriteResult> {
   const provider = getProviderConfig();
   if (!provider) {
@@ -98,11 +99,11 @@ export async function rewriteWithLlm(
       body: JSON.stringify({
         model: provider.model,
         temperature,
-        max_tokens: 320,
+        max_tokens: direction === "teen-to-parent" ? 420 : 320,
         response_format: { type: "json_object" },
         messages: [
-          { role: "system", content: buildSystemPrompt(mode, spice) },
-          { role: "user", content: buildUserPrompt(message) },
+          { role: "system", content: buildSystemPrompt(mode, spice, direction) },
+          { role: "user", content: buildUserPrompt(message, direction) },
         ],
       }),
       signal: controller.signal,

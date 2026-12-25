@@ -5,6 +5,9 @@ export type ShareCardInput = {
   modeColor: string;
   cringeScore: number;
   cringeVerdict: string;
+  sourceLabel?: string;
+  translatedLabel?: string;
+  meterLabel?: string;
   showWatermark?: boolean;
 };
 
@@ -170,7 +173,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
 
   ctx.fillStyle = "#3D4452";
   ctx.font = `800 24px ${display}`;
-  ctx.fillText("PARENT SAID", 112, 214);
+  ctx.fillText(input.sourceLabel ?? "PARENT SAID", 112, 214);
 
   ctx.font = `700 38px ${sans}`;
   const parentLines = wrapLines(ctx, input.parentSaid, 780, 3);
@@ -189,7 +192,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
   const translatedTop = 236 + parentBoxH + 48;
   ctx.fillStyle = input.modeColor;
   ctx.font = `800 24px ${display}`;
-  ctx.fillText("BROMER TRANSLATED", 112, translatedTop);
+  ctx.fillText(input.translatedLabel ?? "BROMER TRANSLATED", 112, translatedTop);
 
   const translatedSize = input.translated.length > 160 ? 44 : 54;
   const translatedLeading = translatedSize + 14;
@@ -221,7 +224,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
 
   ctx.fillStyle = "rgba(255,255,255,0.72)";
   ctx.font = `800 22px ${display}`;
-  ctx.fillText("CRINGE METER", 144, meterY + 46);
+  ctx.fillText(input.meterLabel ?? "CRINGE METER", 144, meterY + 46);
 
   ctx.fillStyle = "#FFFFFF";
   ctx.font = `800 68px ${display}`;

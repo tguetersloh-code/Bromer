@@ -3,8 +3,10 @@ import { demoRewrite } from "@/lib/demo";
 import { isDemoMode, rewriteWithLlm } from "@/lib/llm";
 import {
   MAX_MESSAGE_LENGTH,
+  isDirection,
   isModeId,
   isSpiceLevel,
+  type Direction,
   type ModeId,
   type SpiceLevel,
 } from "@/lib/modes";
@@ -37,10 +39,11 @@ export async function POST(request: Request) {
     return Response.json({ error: "Send a JSON body." }, { status: 400 });
   }
 
-  const { message, mode, spice } = body as {
+  const { message, mode, spice, direction } = body as {
     message?: unknown;
     mode?: unknown;
     spice?: unknown;
+    direction?: unknown;
   };
 
   if (typeof message !== "string") {
@@ -60,32 +63,45 @@ export async function POST(request: Request) {
   if (!isModeId(mode)) {
     return Response.json({ error: "Pick a valid mode." }, { status: 400 });
   }
+  if (direction !== undefined && !isDirection(direction)) {
+    return Response.json({ error: "Pick a valid direction." }, { status: 400 });
+  }
 
   const spiceLevel: SpiceLevel = isSpiceLevel(spice) ? spice : "standard";
   const selectedMode: ModeId = mode;
+  const selectedDirection: Direction = isDirection(direction)
+    ? direction
+    : "parent-to-teen";
 
   // Broiler is a product gate in the UI. A real store should also verify
   // Pro on the server (PAYWALL_HOOK) before spending LLM tokens on Broiler.
 
   if (isDemoMode()) {
-    const result = demoRewrite(trimmed, selectedMode, spiceLevel);
+    const result = demoRewrite(trimmed, selectedMode, spiceLevel, selectedDirection);
     return Response.json({
       text: result.text,
       cringeScore: result.cringeScore,
       cringeVerdict: result.cringeVerdict,
       demo: true,
       mode: selectedMode,
+      direction: selectedDirection,
     });
   }
 
   try {
-    const result = await rewriteWithLlm(trimmed, selectedMode, spiceLevel);
+    const result = await rewriteWithLlm(
+      trimmed,
+      selectedMode,
+      spiceLevel,
+      selectedDirection,
+    );
     return Response.json({
       text: result.text,
       cringeScore: result.cringeScore,
       cringeVerdict: result.cringeVerdict,
       demo: false,
       mode: selectedMode,
+      direction: selectedDirection,
     });
   } catch {
     return Response.json(

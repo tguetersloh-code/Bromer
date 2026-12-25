@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 type CringeMeterProps = {
   score: number;
   verdict: string;
+  label?: string;
 };
 
 const SEGMENTS = 10;
@@ -23,7 +24,7 @@ function verdictTone(score: number): string {
   return "#C2410C";
 }
 
-export function CringeMeter({ score, verdict }: CringeMeterProps) {
+export function CringeMeter({ score, verdict, label = "Cringe Meter" }: CringeMeterProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
   const tone = verdictTone(clamped);
   const [drawn, setDrawn] = useState(0);
@@ -40,8 +41,8 @@ export function CringeMeter({ score, verdict }: CringeMeterProps) {
     <div className="mt-4 rounded-[22px] border-2 border-ink bg-[#111318] px-3 py-3 text-white">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="font-display text-[11px] font-extrabold uppercase tracking-[0.18em] text-white/70">
-            Cringe Meter
+          <p className="whitespace-nowrap font-display text-[11px] font-extrabold uppercase tracking-[0.18em] text-white/70">
+            {label}
           </p>
           <p className="mt-1 font-display text-4xl font-extrabold leading-none tracking-[-0.06em]">
             {clamped}
@@ -49,7 +50,7 @@ export function CringeMeter({ score, verdict }: CringeMeterProps) {
           </p>
         </div>
         <span
-          className="max-w-[62%] rounded-2xl border-2 border-white px-2.5 py-1 text-right font-display text-[11px] font-extrabold uppercase leading-4 tracking-wide"
+          className="max-w-[58%] rounded-2xl border-2 border-white px-2.5 py-1 text-right font-display text-[11px] font-extrabold uppercase leading-4 tracking-wide"
           style={{ backgroundColor: tone }}
         >
           {verdict}
@@ -58,11 +59,11 @@ export function CringeMeter({ score, verdict }: CringeMeterProps) {
       <div
         className="mt-3 grid grid-cols-10 gap-1"
         role="meter"
-        aria-label="Cringe Meter"
+        aria-label={label}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={clamped}
-        aria-valuetext={`${clamped}% cringe, ${verdict}`}
+        aria-valuetext={`${clamped}% ${label.toLowerCase()}, ${verdict}`}
       >
         {Array.from({ length: SEGMENTS }, (_, index) => {
           const on = index < lit;

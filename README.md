@@ -1,6 +1,6 @@
 # Bromer
 
-Bromer is a generational translator: Bro + Boomer. It rewrites what a parent wants to say to their teen in current slang. The product is personality and shareability: four modes, one tap to copy or share, a free tier with a banner ad, and a $1.99 one-time **Bromer Pro** unlock.
+Bromer is a generational translator: Bro + Boomer. It works both ways: **Parent → Teen** rewrites a parent draft in current slang, and **Teen → Parent** turns chaotic teen texts into plain English. The product is personality and shareability: four flavor modes, one tap to copy or share, a free tier with a banner ad, and a $1.99 one-time **Bromer Pro** unlock.
 
 This is a mobile-first Next.js PWA. It can be wrapped later with Capacitor for iOS and Android. LLM keys stay on the server.
 
@@ -45,18 +45,22 @@ src/lib/modes.ts              Mode metadata and examples
 
 The four system prompts live in [`src/lib/prompts.ts`](src/lib/prompts.ts):
 
-| Mode | Access | Job |
-| --- | --- | --- |
-| Full Send | Free | Main parent-to-teen rewrite. Natural, punchy slang. |
-| LandIt | Free | Makes it land. No lecture, no try-hard. |
-| Lowkey | Free | Light touch. Subtle nudges and gentle corrections. |
-| Broiler | Pro, or 1 rewarded pass | Harsh, funny, slang-heavy roast that still delivers the ask. |
+A direction toggle at the top of the composer switches **Parent → Teen** and **Teen → Parent**. The four modes stay the flavor selector in both directions.
+
+| Mode | Access | Parent → Teen | Teen → Parent |
+| --- | --- | --- | --- |
+| Full Send | Free | Main rewrite. Natural, punchy slang. | Vivid, funny, crystal-clear plain English with full emotional context. |
+| LandIt | Free | Makes it land. No lecture, no try-hard. | Calm, grounded real talk. No panic. |
+| Lowkey | Free | Light touch. Subtle nudges and gentle corrections. | Gentle, reassuring translation. |
+| Broiler | Pro, or 1 rewarded pass | Harsh, funny, slang-heavy roast that still delivers the ask. | Brutally honest, hilariously blunt parent-reality translation. |
+
+`POST /api/rewrite` accepts `direction: "parent-to-teen" | "teen-to-parent"`.
 
 Pro also hides ads and unlocks the Spice toggle (`mild` / `standard` / `extra`). Free users can watch a rewarded-ad preview for **1 Broiler Pass**, which unlocks one Broiler roast and is consumed when that roast lands.
 
-Every rewrite can also export an Instagram-ready **Share Card** PNG: parent line, Bromer translation, Cringe Meter, mode pill, and a `bromer · bro + boomer` footer.
+Every rewrite can also export an Instagram-ready **Share Card** PNG. Parent → Teen uses `PARENT SAID` → `BROMER TRANSLATED`. Teen → Parent uses `TEEN SAID` → `PLAIN ENGLISH`. Both keep the meter, mode pill, and a `bromer · bro + boomer` footer.
 
-Every rewrite also returns a **Cringe Meter**: `cringeScore` (0–100) and a short `cringeVerdict`. LandIt usually scores low, Lowkey stays subtle, Full Send sits in the fun middle, and Broiler scores bold/chaotic. Demo mode invents mode-appropriate scores when no API key is set.
+Every rewrite also returns a meter score: `cringeScore` (0–100) and a short `cringeVerdict`. In Parent → Teen, LandIt usually scores low, Lowkey stays subtle, Full Send sits in the fun middle, and Broiler scores bold/chaotic. In Teen → Parent, the score tracks how chaotic or dramatic the teen text is. Demo mode invents direction-appropriate scores when no API key is set.
 
 ## LLM key
 

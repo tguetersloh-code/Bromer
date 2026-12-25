@@ -16,7 +16,7 @@ const bricolage = Bricolage_Grotesque({
 export const metadata: Metadata = {
   title: "Bromer",
   description:
-    "Translate what you want to say to your teen. Full Send, LandIt, Lowkey, and Broiler.",
+    "Two-way translator for parents and teens. Parent to teen slang, or teen texts into plain English.",
   applicationName: "Bromer",
   appleWebApp: {
     capable: true,

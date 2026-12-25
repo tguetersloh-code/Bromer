@@ -11,6 +11,10 @@ type OutputCardProps = {
   shared: boolean;
   cringeScore: number | null;
   cringeVerdict: string;
+  heading: string;
+  resultLabel: string;
+  emptyHint: string;
+  meterLabel?: string;
   onCopy: () => void;
   onShare: () => void;
   onShareCard: () => void;
@@ -25,12 +29,16 @@ export function OutputCard({
   shared,
   cringeScore,
   cringeVerdict,
+  heading,
+  resultLabel,
+  emptyHint,
+  meterLabel,
   onCopy,
   onShare,
   onShareCard,
 }: OutputCardProps) {
   return (
-    <section className="sticker relative mt-5 overflow-hidden rounded-[28px] bg-paper-2">
+    <section className="sticker relative mt-4 overflow-hidden rounded-[28px] bg-paper-2 lg:mt-0">
       {loading ? (
         <span className="translate-bar animate-translate absolute inset-y-8 w-28" />
       ) : null}
@@ -43,7 +51,7 @@ export function OutputCard({
             Bromer drop
           </p>
           <h2 className="font-display text-xl font-extrabold tracking-[-0.04em]">
-            Teen version
+            {heading}
           </h2>
         </div>
         <span className="rounded-full border-2 border-white bg-white/15 px-2.5 py-1 font-display text-[11px] font-extrabold uppercase tracking-wide">
@@ -53,14 +61,14 @@ export function OutputCard({
       <div className="p-4">
         <div className="rounded-[22px] border-2 border-ink bg-paper-tint px-4 py-4">
           <p className="font-display text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink-soft">
-            Say this
+            {resultLabel}
           </p>
           <p className="mt-2 min-h-16 text-[17px] font-semibold leading-7 text-ink">
-            {output || "Hit Bromer It. The rewrite lands here like a text you’d actually send."}
+            {output || emptyHint}
           </p>
         </div>
         {output && cringeScore !== null ? (
-          <CringeMeter score={cringeScore} verdict={cringeVerdict} />
+          <CringeMeter score={cringeScore} verdict={cringeVerdict} label={meterLabel} />
         ) : null}
         <div className="mt-4 grid grid-cols-3 gap-2">
           <button

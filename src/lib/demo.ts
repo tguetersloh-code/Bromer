@@ -1,5 +1,6 @@
 import { demoCringe, type RewriteResult } from "./cringe";
-import type { ModeId, SpiceLevel } from "./modes";
+import { demoTeenToParent } from "./demo-teen";
+import type { Direction, ModeId, SpiceLevel } from "./modes";
 
 type Intent =
   | "clean-room"
@@ -384,13 +385,21 @@ export function demoRewrite(
   message: string,
   mode: ModeId,
   spice: SpiceLevel,
+  direction: Direction = "parent-to-teen",
 ): RewriteResult {
+  if (direction === "teen-to-parent") {
+    return {
+      text: demoTeenToParent(message, mode, spice),
+      ...demoCringe(mode, spice, direction, message),
+    };
+  }
+
   const intent = detectIntent(message);
   const ask = softenAsk(message);
   const pool = intent === "generic" ? GENERIC[mode] : LINES[intent][mode];
   const raw = pick(pool).replaceAll("{ask}", ask);
   return {
     text: applySpice(raw, mode, spice),
-    ...demoCringe(mode, spice),
+    ...demoCringe(mode, spice, direction, message),
   };
 }
