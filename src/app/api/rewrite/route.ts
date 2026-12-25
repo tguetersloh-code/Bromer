@@ -1,0 +1,91 @@
+import { connection } from "next/server";
+import { demoRewrite } from "@/lib/demo";
+import { isDemoMode, rewriteWithLlm } from "@/lib/llm";
+import {
+  MAX_MESSAGE_LENGTH,
+  isModeId,
+  isSpiceLevel,
+  type ModeId,
+  type SpiceLevel,
+} from "@/lib/modes";
+import { allowRequest, clientKey } from "@/lib/rate-limit";
+
+export async function GET() {
+  await connection();
+  return Response.json({
+    demo: isDemoMode(),
+  });
+}
+
+export async function POST(request: Request) {
+  await connection();
+  if (!allowRequest(clientKey(request))) {
+    return Response.json(
+      { error: "Too many rewrites. Wait a minute and try again." },
+      { status: 429 },
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Send a JSON body." }, { status: 400 });
+  }
+
+  if (!body || typeof body !== "object") {
+    return Response.json({ error: "Send a JSON body." }, { status: 400 });
+  }
+
+  const { message, mode, spice } = body as {
+    message?: unknown;
+    mode?: unknown;
+    spice?: unknown;
+  };
+
+  if (typeof message !== "string") {
+    return Response.json({ error: "Message is required." }, { status: 400 });
+  }
+
+  const trimmed = message.trim();
+  if (!trimmed) {
+    return Response.json({ error: "Type something you want to say." }, { status: 400 });
+  }
+  if (trimmed.length > MAX_MESSAGE_LENGTH) {
+    return Response.json(
+      { error: `Keep it under ${MAX_MESSAGE_LENGTH} characters.` },
+      { status: 400 },
+    );
+  }
+  if (!isModeId(mode)) {
+    return Response.json({ error: "Pick a valid mode." }, { status: 400 });
+  }
+
+  const spiceLevel: SpiceLevel = isSpiceLevel(spice) ? spice : "standard";
+  const selectedMode: ModeId = mode;
+
+  // Broiler is a product gate in the UI. A real store should also verify
+  // Pro on the server (PAYWALL_HOOK) before spending LLM tokens on Broiler.
+
+  if (isDemoMode()) {
+    return Response.json({
+      text: demoRewrite(trimmed, selectedMode, spiceLevel),
+      demo: true,
+      mode: selectedMode,
+    });
+  }
+
+  try {
+    const text = await rewriteWithLlm(trimmed, selectedMode, spiceLevel);
+    return Response.json({
+      text,
+      demo: false,
+      mode: selectedMode,
+    });
+  } catch {
+    return Response.json(
+      { error: "The rewrite didn't land. Try again in a moment." },
+      { status: 502 },
+    );
+  }
+}

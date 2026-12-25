@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f6efe3;
+  --paper-2: #fffaf2;
+  --ink: #2a2724;
+  --ink-soft: #5f574e;
+  --straw: #c4842a;
+  --straw-deep: #9a6418;
+  --straw-wash: #f3e0c0;
+  --line: #e4d5be;
+  --danger: #9b3d2f;
+  --shadow: 0 18px 40px rgba(42, 39, 36, 0.08);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-straw: var(--straw);
+  --color-straw-deep: var(--straw-deep);
+  --color-straw-wash: var(--straw-wash);
+  --color-line: var(--line);
+  --font-sans: var(--font-outfit);
+  --font-display: var(--font-fraunces);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 500px at 50% -10%, #fff7ea 0%, transparent 55%),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--font-outfit), "Segoe UI", sans-serif;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+.broom-stroke {
+  background: linear-gradient(90deg, transparent, var(--straw), transparent);
+}
+
+@keyframes sweep {
+  0% {
+    transform: translateX(-120%) rotate(-10deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(120%) rotate(-10deg);
+    opacity: 0;
+  }
+}
+
+.animate-sweep {
+  animation: sweep 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sweep {
+    animation: none;
+    opacity: 0.35;
+  }
+}

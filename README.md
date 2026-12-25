@@ -1,0 +1,95 @@
+# Broomer
+
+Broomer rewrites what a parent wants to say to their teen in current slang. The product is personality and shareability: four modes, one tap to copy or share, a free tier with a banner ad, and a $1.99 one-time **Broomer Pro** unlock.
+
+This is a mobile-first Next.js PWA. It can be wrapped later with Capacitor for iOS and Android. LLM keys stay on the server.
+
+## Stack
+
+- Next.js App Router, TypeScript, Tailwind CSS
+- `POST /api/rewrite` for generation
+- Built-in demo rewrites when no API key is set
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Without an API key the app runs in demo mode and still generates mode-accurate rewrites.
+
+```bash
+npm run build
+npm start
+```
+
+## Project structure
+
+```
+src/app/page.tsx              Home screen
+src/app/api/rewrite/route.ts  Server rewrite endpoint
+src/components/BroomerApp.tsx Main UI, copy/share, paywall, preview toggle
+src/components/AdBanner.tsx   Free-user banner
+src/components/PaywallModal.tsx
+src/lib/prompts.ts            System prompts for all four modes
+src/lib/demo.ts               Offline/demo generator
+src/lib/llm.ts                OpenAI-compatible LLM client
+src/lib/monetization.ts       Free vs Pro gate
+src/lib/modes.ts              Mode metadata and examples
+```
+
+## Modes and prompts
+
+The four system prompts live in [`src/lib/prompts.ts`](src/lib/prompts.ts):
+
+| Mode | Access | Job |
+| --- | --- | --- |
+| Full Sweep | Free | Main parent-to-teen rewrite. Natural, punchy slang. |
+| LandIt | Free | Makes it land. No lecture, no try-hard. |
+| Dust Off | Free | Light touch. Gentle pokes and nudges. |
+| Broiler | Pro | Harsh, funny, slang-heavy roast that still delivers the ask. |
+
+Pro also hides ads and unlocks the Spice toggle (`mild` / `standard` / `extra`).
+
+## LLM key
+
+Set **one** of these server environment variables. Do not prefix them with `NEXT_PUBLIC_`.
+
+| Variable | Purpose |
+| --- | --- |
+| `XAI_API_KEY` | Preferred. Calls `https://api.x.ai/v1/chat/completions`. |
+| `OPENAI_API_KEY` | Used if `XAI_API_KEY` is unset. Calls OpenAI chat completions. |
+| `LLM_MODEL` | Optional model override. Defaults: `grok-4.7` for xAI, `gpt-4o-mini` for OpenAI. |
+| `XAI_BASE_URL` | Optional xAI base URL override. |
+| `OPENAI_BASE_URL` | Optional OpenAI-compatible base URL override. |
+
+If neither key is set, `/api/rewrite` uses [`src/lib/demo.ts`](src/lib/demo.ts) and the UI shows a demo-mode note.
+
+## Paywall plug-in
+
+[`src/lib/monetization.ts`](src/lib/monetization.ts) is the only unlock path the UI reads.
+
+Look for `PAYWALL_HOOK`. Replace `purchasePro()` and `restorePurchases()` with:
+
+- RevenueCat on Capacitor
+- StoreKit on iOS
+- Google Play Billing on Android
+- Stripe Checkout on the web
+
+The footer **Preview Free / Preview Unlocked** switch is for the owner. Remove it before a store build. A real store should also verify Pro on the server before spending tokens on Broiler.
+
+## Ads plug-in
+
+[`src/components/AdBanner.tsx`](src/components/AdBanner.tsx) renders only for free users.
+
+Look for `AD_SLOT_HOOK`. Drop in:
+
+- AdMob via `@capacitor-community/admob` after the Capacitor wrap
+- AdSense on the hosted web app
+
+Keep a single bottom banner. Hide it when Pro is unlocked.
+
+## Capacitor later
+
+Keep this Next.js app hosted so `/api/rewrite` can hold the LLM key. Point a Capacitor WebView at the deployed URL, or add a small native shell around the same UI. Do not ship the API key in the native bundle.

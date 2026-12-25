@@ -1,0 +1,122 @@
+import { buildSystemPrompt, buildUserPrompt } from "./prompts";
+import type { ModeId, SpiceLevel } from "./modes";
+
+type ProviderConfig = {
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+  name: "xai" | "openai";
+};
+
+function readHttpsBaseUrl(value: string | undefined, fallback: string): string {
+  const candidate = (value || fallback).trim().replace(/\/+$/, "");
+  let parsed: URL;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    return fallback;
+  }
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+    return fallback;
+  }
+  return candidate;
+}
+
+export function getProviderConfig(): ProviderConfig | null {
+  const xaiKey = process.env.XAI_API_KEY?.trim();
+  if (xaiKey) {
+    return {
+      apiKey: xaiKey,
+      baseUrl: readHttpsBaseUrl(process.env.XAI_BASE_URL, "https://api.x.ai/v1"),
+      model: process.env.LLM_MODEL?.trim() || "grok-4.7",
+      name: "xai",
+    };
+  }
+
+  const openaiKey = process.env.OPENAI_API_KEY?.trim();
+  if (openaiKey) {
+    return {
+      apiKey: openaiKey,
+      baseUrl: readHttpsBaseUrl(process.env.OPENAI_BASE_URL, "https://api.openai.com/v1"),
+      model: process.env.LLM_MODEL?.trim() || "gpt-4o-mini",
+      name: "openai",
+    };
+  }
+
+  return null;
+}
+
+export function isDemoMode(): boolean {
+  return getProviderConfig() === null;
+}
+
+function extractText(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const choices = (payload as { choices?: unknown }).choices;
+  if (!Array.isArray(choices) || choices.length === 0) return null;
+  const message = (choices[0] as { message?: { content?: unknown } }).message;
+  const content = message?.content;
+  if (typeof content === "string") return content.trim();
+  if (Array.isArray(content)) {
+    const joined = content
+      .map((part) => {
+        if (typeof part === "string") return part;
+        if (part && typeof part === "object" && "text" in part && typeof part.text === "string") {
+          return part.text;
+        }
+        return "";
+      })
+      .join("")
+      .trim();
+    return joined || null;
+  }
+  return null;
+}
+
+export async function rewriteWithLlm(
+  message: string,
+  mode: ModeId,
+  spice: SpiceLevel,
+): Promise<string> {
+  const provider = getProviderConfig();
+  if (!provider) {
+    throw new Error("No LLM provider configured");
+  }
+
+  const temperature = mode === "broiler" ? 0.95 : mode === "landit" ? 0.55 : 0.8;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20_000);
+
+  try {
+    const response = await fetch(`${provider.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${provider.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: provider.model,
+        temperature,
+        max_tokens: 220,
+        messages: [
+          { role: "system", content: buildSystemPrompt(mode, spice) },
+          { role: "user", content: buildUserPrompt(message) },
+        ],
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`LLM request failed with status ${response.status}`);
+    }
+
+    const payload: unknown = await response.json();
+    const text = extractText(payload);
+    if (!text) {
+      throw new Error("LLM returned an empty rewrite");
+    }
+    return text.replace(/^["'\s]+|["'\s]+$/g, "");
+  } finally {
+    clearTimeout(timeout);
+  }
+}
