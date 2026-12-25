@@ -9,13 +9,13 @@ export type RewriteResult = {
 };
 
 const VERDICTS = {
-  passed: "Vibe check passed",
-  dad: "Slight dad aura",
-  middle: "Fun, not fatal",
-  tryhard: "Try-hard alert",
-  boomer: "Certified Boomer",
-  chaos: "Bold chaos",
-  weaponized: "Weaponized cringe",
+  passed: "Unbothered dad aura",
+  dad: "Deadpan dad energy",
+  middle: "Zero F's given",
+  tryhard: "Lethal dad swagger",
+  boomer: "Emotionally evicted",
+  chaos: "Lethal dad swagger",
+  weaponized: "Call CPS (joking)",
 } as const;
 
 export function clampCringeScore(value: unknown): number | null {
@@ -116,22 +116,22 @@ const DEMO_BANDS: Record<
   landit: {
     min: 8,
     max: 18,
-    verdicts: ["Vibe check passed", "Clean landing", "No cringe detected"],
+    verdicts: ["Unbothered dad aura", "Deadpan and done", "No notes"],
   },
   lowkey: {
     min: 16,
     max: 30,
-    verdicts: ["Slight dad aura", "Soft launch", "Lowkey safe"],
+    verdicts: ["Dad side-eye", "Sly little needle", "Barely tried"],
   },
   "full-send": {
-    min: 38,
-    max: 56,
-    verdicts: ["Fun, not fatal", "Middle of the group chat", "Slang with a pulse"],
+    min: 40,
+    max: 62,
+    verdicts: ["Zero F's given", "Lethal dad swagger", "No debate left"],
   },
   broiler: {
-    min: 68,
-    max: 88,
-    verdicts: ["Bold chaos", "Weaponized cringe", "Roast with receipts"],
+    min: 70,
+    max: 94,
+    verdicts: ["Emotionally evicted", "Call CPS (joking)", "Roast with receipts"],
   },
 };
 
@@ -167,11 +167,11 @@ const TEEN_CHAOS_TOKENS = [
 ];
 
 const TEEN_VERDICTS = [
-  { max: 24, labels: ["Pretty chill", "Low drama", "Easy read"] },
-  { max: 44, labels: ["Mildly dramatic", "Some slang heat", "Feelings online"] },
-  { max: 64, labels: ["Group chat energy", "Feelings loud", "A little chaotic"] },
-  { max: 82, labels: ["Crashout incoming", "High drama", "Unhinged-adjacent"] },
-  { max: 100, labels: ["Fully unhinged", "Certified crashout", "Group chat meltdown"] },
+  { max: 24, labels: ["Unbothered dad aura", "Easy read", "Low drama"] },
+  { max: 44, labels: ["Dad side-eye", "Feelings loud", "Some slang heat"] },
+  { max: 64, labels: ["Zero F's given", "Group chat energy", "A little chaotic"] },
+  { max: 82, labels: ["Emotionally evicted", "Crashout incoming", "High drama"] },
+  { max: 100, labels: ["Call CPS (joking)", "Certified crashout", "Lethal dad swagger"] },
 ] as const;
 
 function teenChaosScore(message: string): number {

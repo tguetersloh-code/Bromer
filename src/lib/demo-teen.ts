@@ -13,112 +13,112 @@ type ModeLines = Record<ModeId, string[]>;
 const LINES: Record<Exclude<TeenIntent, "generic">, ModeLines> = {
   ghosting: {
     "full-send": [
-      "A friend is quietly ignoring your teen and acting like a different person with a new group. Your teen is hurt, left out, and openly spiraling about it.",
-      "Your teen thinks a friend is ghosting them and getting close with a new crowd. They're taking it personally and feeling pretty wrecked.",
+      "Straight version: a friend is icing your teen out and acting brand new with a new group. Your teen is hurt and spiraling. That's the whole text.",
+      "No fog: your teen thinks a friend ghosted them and jumped to a new crowd. They're taking it personally and they're wrecked.",
     ],
     landit: [
-      "Your teen feels ignored by a friend who is spending time with a new group. They're upset. This is hurt, not an emergency.",
-      "A friendship feels colder, and your teen is taking it hard. They want to be understood, not talked out of the feeling.",
+      "A friend is pulling away and hanging with a new group. Your teen is upset. Hurt, not an emergency.",
+      "The friendship feels colder. Your teen is taking it hard. They want to be heard, not talked out of it.",
     ],
     lowkey: [
-      "A friend seems distant and is hanging with new people. Your teen is sad about it and could use a little reassurance.",
-      "Your teen feels left out by a friend. They're having a rough moment and would probably like a calm check-in.",
+      "Friend went quiet and found a new group. Your teen noticed, and they are not taking it well.",
+      "Your teen feels left out. The text is loud because the feeling is.",
     ],
     broiler: [
-      "Translation: a friend is acting like your teen does not exist, the new group is the shiny thing, and your teen is spiraling. They're hurt. They want backup, not a lecture.",
-      "The friend went brand-new with a new crew, your teen noticed, and now the feelings are doing parkour. This is rejection sting, not a five-alarm crisis.",
+      "Your teen just filed a friendship missing-persons report. The friend went brand new with a new crew, and your teen is crashing out in surround sound. They're hurt. They want backup, not a TED talk.",
+      "Translation: the friend hit the eject button, the new group got the invite, and your teen is live-reacting the betrayal like it's a season finale. Hurt, not a five-alarm fire.",
     ],
   },
   "cooked-grade": {
     "full-send": [
-      "Mr. Davis marked the grade down, and your teen thinks it was unfair. They're frustrated and want you to hear that, not immediately take the teacher's side.",
-      "Your teen is mad about a grade from Mr. Davis. In their words, the teacher wrecked it for no reason, and they're genuinely annoyed.",
+      "Mr. Davis marked the grade down. Your teen thinks it was unfair, they're mad, and they want you to hear that before anyone asks if they studied.",
+      "Your teen is heated about a grade from Mr. Davis. Their official position: the teacher wrecked it for no reason.",
     ],
     landit: [
-      "Your teen is upset about a grade from Mr. Davis and believes the mark was unfair. They're frustrated and want to be heard.",
-      "A grade from Mr. Davis landed badly. Your teen thinks it was undeserved and is irritated, not necessarily in trouble.",
+      "Your teen is mad about a grade from Mr. Davis and thinks it was unfair. They want to be heard.",
+      "A grade from Mr. Davis landed badly. Your teen thinks it was undeserved. They're irritated.",
     ],
     lowkey: [
-      "Your teen is bummed about a grade from Mr. Davis and feels it was unfair. A little sympathy will go further than a lecture right now.",
       "Mr. Davis's grade did not go the way your teen hoped. They're annoyed and want you on their side for a minute.",
+      "Grade came back ugly. Your teen says unfair. They're not whispering about it.",
     ],
     broiler: [
-      "Mr. Davis dropped the grade and your teen has entered the \"this is a scam\" era. They're mad, they think it was unfair, and they want you on their side before anyone says \"did you study?\"",
-      "Translation: the grade got cooked, your teen is heated, and the official teen position is that Mr. Davis did them dirty. Hear them out before the homework speech.",
+      "Mr. Davis dropped the grade and your teen has declared the entire grading system a scam. They're mad, they think it was unfair, and they want you on their side before the \"did you study?\" speech starts.",
+      "The grade got cooked and your teen has already held a one-person press conference about it. Official position: Mr. Davis did them dirty. Hear them out before the homework monologue starts.",
     ],
   },
   "going-out": {
     "full-send": [
-      "Your teen wants to go to Maya's tonight because everyone is going. They're pitching it as a casual hangout, not a party, and they really do not want to miss it.",
-      "This is a FOMO ask: friends will be at Maya's, your teen wants in, and they're trying to keep it sounding low-key.",
+      "Your teen wants to go to Maya's tonight because everyone is going. They're calling it not a party, and they do not want to be the one left out.",
+      "FOMO, plain: friends will be at Maya's, your teen wants in, and they're pre-arguing the party question.",
     ],
     landit: [
-      "Your teen is asking to go to Maya's tonight because friends will be there. They're saying it is a hangout, not a party.",
-      "The request is simple: go to Maya's with the group. Your teen wants a yes and is trying to lower the stakes.",
+      "Your teen wants to go to Maya's tonight because friends will be there. They're saying it's a hangout, not a party.",
+      "The ask is simple: go to Maya's with the group. They want a yes.",
     ],
     lowkey: [
-      "Your teen wants to go to Maya's tonight because friends will be there. They're saying it is a casual hangout, not a party.",
-      "Friends are gathering at Maya's, and your teen hopes they can go too. It sounds like a regular hang, from their side.",
+      "Your teen wants to go to Maya's because everyone is going. They're calling it not a party. Classic.",
+      "Friends are gathering at Maya's. Your teen hopes they can go too.",
     ],
     broiler: [
-      "Everyone is going to Maya's, your teen cannot stand being the one left on read by real life, and \"it's not even a party\" is doing a lot of work. They want permission.",
-      "Translation: FOMO is driving, Maya's is the venue, and your teen is pre-arguing the party question. They want to go.",
+      "Everyone is going to Maya's, your teen cannot stand being left on read by real life, and \"it's not even a party\" is doing Olympic-level work. They want permission.",
+      "FOMO is driving, Maya's is the venue, and your teen already wrote the closing argument. They want to go.",
     ],
   },
   dishes: {
     "full-send": [
-      "Your teen is saying they do not care and they are not doing the dishes right now. It's a blunt no, not a mystery.",
-      "The dishes request just got declined. Your teen is digging in and does not want to do them at the moment.",
+      "Your teen is saying they do not care and they are not doing the dishes right now. Blunt no. The sink is still sitting there.",
+      "Dishes just got declined. Your teen is digging in. That's the message.",
     ],
     landit: [
-      "Your teen is refusing the dishes for now. They're being blunt, and the chore is still sitting there.",
-      "This is a no on dishes right now. Your teen is not confused about the ask. They're pushing back.",
+      "Your teen is refusing the dishes for now. The chore is still there.",
+      "This is a no on dishes right now. They're pushing back, not confused.",
     ],
     lowkey: [
-      "Your teen does not want to do the dishes right now. They're being short about it, and a calm reset may work better than a fight.",
-      "Dishes are a no at the moment. Your teen is brushing it off, not asking for a big conversation.",
+      "Dishes are a no at the moment. Your teen is brushing it off.",
+      "Your teen does not want to do the dishes right now. Short answer. Same sink.",
     ],
     broiler: [
-      "Translation: the dishes lost, your teen has left the chat, and \"idc\" is the whole legal defense. The sink is still undefeated.",
-      "Your teen is not doing the dishes right now, and they would like that on the record. The sponge remains unemployed.",
+      "The dishes lost, your teen left the chat, and \"idc\" is the whole legal defense. The sink remains undefeated and frankly smug.",
+      "Your teen declined the dishes like it was a timeshare pitch. The sponge is still unemployed, the plates are thriving, and \"idc\" is doing all the legal work.",
     ],
   },
   pickup: {
     "full-send": [
-      "Your teen wants to know what you're doing later and is asking you to pick them up. This is a ride request with a casual opener.",
+      "Your teen wants to know what you're doing later and is asking you to pick them up. Ride request. Casual opener. Same ask.",
       "They're checking your plans, then asking for a pickup. Practical ask, teen packaging.",
     ],
     landit: [
-      "Your teen is asking what you're doing later and whether you can pick them up.",
-      "This is a ride request. Your teen wants to know if you can come get them.",
+      "Your teen wants to know if you can pick them up later.",
+      "This is a ride request. They want you to come get them.",
     ],
     lowkey: [
-      "Your teen is checking in and hoping you can pick them up later. Pretty straightforward.",
-      "They want a ride later, and they're asking in the most casual way possible.",
+      "Your teen is checking in and hoping you can pick them up later.",
+      "They want a ride later. The casual wording is doing a lot of hiding.",
     ],
     broiler: [
-      "\"Wyd later\" is not small talk. It is the trailer. The movie is: can you come get me.",
-      "Your teen opened with vibes and closed with logistics. They need a pickup.",
+      "\"Wyd later\" is not small talk. It's the trailer. The movie is: can you come get me.",
+      "Your teen opened with vibes and closed with logistics. They need a pickup. The small talk was a decoy.",
     ],
   },
 };
 
 const GENERIC: ModeLines = {
   "full-send": [
-    "Plain English: {gloss} Your teen is saying this with feeling, and the slang is just the packaging.",
-    "Here's the vivid version: {gloss} That's the actual meaning under the teen phrasing.",
+    "Blunt version: {gloss} That's what your teen actually said, minus the fog.",
+    "No sugar: {gloss} The slang was packaging. That's the point.",
   ],
   landit: [
-    "What they mean: {gloss} Take it at face value unless something else is going on.",
-    "Grounded read: {gloss} No need to panic over the slang.",
+    "What they mean: {gloss}",
+    "Grounded read: {gloss}",
   ],
   lowkey: [
-    "Soft translation: {gloss} They're reaching out in teen shorthand.",
-    "Light read: {gloss} A calm reply will land better than a deep dive.",
+    "Short version: {gloss} That's the text, unimpressed.",
+    "{gloss} Teen shorthand. Same ask.",
   ],
   broiler: [
-    "Blunt translation: {gloss} The slang is loud. The meaning is not that mysterious.",
-    "Parent reality: {gloss} Read the drama, then deal with the actual ask.",
+    "Dad translation, no fog machine: {gloss} The slang was doing parkour. The meaning was sitting right there.",
+    "Parent reality check: {gloss} Read the drama, laugh once, then deal with the actual ask.",
   ],
 };
 

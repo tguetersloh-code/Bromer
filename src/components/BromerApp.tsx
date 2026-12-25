@@ -384,8 +384,8 @@ export function BromerApp() {
         <div className="mt-2 flex items-center justify-between gap-3">
           <p className="font-display text-lg font-extrabold leading-6 tracking-[-0.03em] text-ink lg:text-2xl">
             {teenToParent
-              ? "Teen text in. Plain English out."
-              : "Parent draft in. Teen text out."}
+              ? "Teen chaos in. Blunt truth out."
+              : "Dad draft in. Teen text out."}
           </p>
           {demo ? (
             <span className="shrink-0 rounded-full border-2 border-ink bg-paper-2 px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
@@ -450,8 +450,8 @@ export function BromerApp() {
                 onChange={(event) => updateMessage(event.target.value)}
                 placeholder={
                   teenToParent
-                    ? "she's lowkey ghosting me and acting brand new with her new group ngl I'm crashing out"
-                    : "Clean your room before dinner"
+                    ? "paste the chaos. we'll translate the damage."
+                    : "Say the thing. Bromer will make it hit."
                 }
                 rows={2}
                 className="mt-2 min-h-[4.25rem] w-full resize-none overflow-y-auto rounded-[20px] border-2 border-ink bg-paper-tint px-3 py-2.5 text-base leading-6 text-ink outline-none placeholder:text-ink-soft/80 focus:bg-white"
@@ -537,9 +537,7 @@ export function BromerApp() {
                               color: active ? "#FFFFFF" : theme.deep,
                             }}
                           >
-                            {direction === "teen-to-parent" && item.id === "landit"
-                              ? "No panic"
-                              : theme.vibe}
+                            {theme.vibe}
                           </span>
                         )}
                       </div>
@@ -628,8 +626,8 @@ export function BromerApp() {
               }
               emptyHint={
                 teenToParent
-                  ? "Hit Bromer It. The plain-English meaning lands here."
-                  : "Hit Bromer It. The rewrite lands here like a text you’d actually send."
+                  ? "Hit Bromer It. The blunt truth lands here."
+                  : "Hit Bromer It. The swagger lands here."
               }
               meterLabel={meterLabel}
             />

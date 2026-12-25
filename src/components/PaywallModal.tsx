@@ -40,13 +40,13 @@ export function PaywallModal({
             Broiler is locked
           </p>
           <h2 id="paywall-title" className="mt-1 font-display text-3xl font-extrabold tracking-[-0.05em]">
-            Taste the roast
+            Broiler does not do gentle
           </h2>
         </div>
         <div className="p-5">
           <p className="text-sm leading-6 text-ink-soft">
-            Watch a short ad for one free Broiler roast, or unlock Bromer Pro
-            once for unlimited Broiler, spice, and no ads.
+            Watch a short ad for one free off-the-rails roast, or unlock Bromer
+            Pro once for unlimited Broiler, spice, and no ads.
           </p>
           <button
             type="button"
@@ -54,7 +54,7 @@ export function PaywallModal({
             disabled={busy}
             className="sticker-sm pressable mt-4 flex h-12 w-full items-center justify-center rounded-2xl bg-orange font-display text-sm font-extrabold text-white disabled:opacity-60"
           >
-            Watch ad for 1 free Broiler roast
+            Watch ad for 1 free roast
           </button>
           <button
             type="button"
@@ -66,7 +66,7 @@ export function PaywallModal({
           </button>
           <ul className="mt-4 space-y-2 text-sm font-semibold text-ink">
             <li className="rounded-2xl border-2 border-ink bg-[#FFEDD5] px-3 py-2">
-              Unlimited Broiler roasts
+              Unlimited off-the-rails Broiler
             </li>
             <li className="rounded-2xl border-2 border-ink bg-[#DBEAFE] px-3 py-2">
               No banner ads

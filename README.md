@@ -49,10 +49,10 @@ A direction toggle at the top of the composer switches **Parent → Teen** and *
 
 | Mode | Access | Parent → Teen | Teen → Parent |
 | --- | --- | --- | --- |
-| Full Send | Free | Main rewrite. Natural, punchy slang. | Vivid, funny, crystal-clear plain English with full emotional context. |
-| LandIt | Free | Makes it land. No lecture, no try-hard. | Calm, grounded real talk. No panic. |
-| Lowkey | Free | Light touch. Subtle nudges and gentle corrections. | Gentle, reassuring translation. |
-| Broiler | Pro, or 1 rewarded pass | Harsh, funny, slang-heavy roast that still delivers the ask. | Brutally honest, hilariously blunt parent-reality translation. |
+| Full Send | Free | Blunt parent reality in sharp teen slang. Zero room to argue. | Cuts through the excuses and hands the parent the blunt truth. |
+| LandIt | Free | Short, dry, unbothered. Lands without the try-hard. | Dry, grounded read. No panic, no fluff. |
+| Lowkey | Free | Sly dad needle. Barely tries. Still lands. | Sly, short translation with a little dad side-eye. |
+| Broiler | Pro, or 1 rewarded pass | Ruthless off-the-rails roast that still nails the ask. | Savage dad commentary on the teen meltdown. |
 
 `POST /api/rewrite` accepts `direction: "parent-to-teen" | "teen-to-parent"`.
 
