@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Outfit } from "next/font/google";
+import { Outfit, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -7,19 +7,19 @@ const outfit = Outfit({
   subsets: ["latin"],
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Broomer",
+  title: "Bromer",
   description:
-    "Rewrite what you want to say to your teen in current slang. Full Sweep, LandIt, Dust Off, and Broiler.",
-  applicationName: "Broomer",
+    "Translate what you want to say to your teen. Full Send, LandIt, Lowkey, and Broiler.",
+  applicationName: "Bromer",
   appleWebApp: {
     capable: true,
-    title: "Broomer",
+    title: "Bromer",
     statusBarStyle: "default",
   },
   manifest: "/manifest.webmanifest",
@@ -29,17 +29,17 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f6efe3",
+  themeColor: "#f3f1ec",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${outfit.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <head>
-        <meta property="og:title" content="Broomer" />
+        <meta property="og:title" content="Bromer" />
         <meta property="og:image" content="/og.jpg" />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />

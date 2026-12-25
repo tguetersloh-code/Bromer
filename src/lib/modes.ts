@@ -1,4 +1,4 @@
-export const MODE_IDS = ["full-sweep", "landit", "dust-off", "broiler"] as const;
+export const MODE_IDS = ["full-send", "landit", "lowkey", "broiler"] as const;
 
 export type ModeId = (typeof MODE_IDS)[number];
 
@@ -16,8 +16,8 @@ export type ModeDefinition = {
 
 export const MODES: ModeDefinition[] = [
   {
-    id: "full-sweep",
-    name: "Full Sweep",
+    id: "full-send",
+    name: "Full Send",
     tagline: "Main mode",
     description: "Natural, punchy teen slang. The everyday parent-to-teen rewrite.",
     premium: false,
@@ -30,10 +30,10 @@ export const MODES: ModeDefinition[] = [
     premium: false,
   },
   {
-    id: "dust-off",
-    name: "Dust Off",
+    id: "lowkey",
+    name: "Lowkey",
     tagline: "Light touch",
-    description: "Gentle nudges and playful pokes. Low-friction corrections.",
+    description: "Subtle nudges, minor pokes, and gentle corrections.",
     premium: false,
   },
   {

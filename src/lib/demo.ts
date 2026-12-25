@@ -19,8 +19,8 @@ type ModeLines = Record<ModeId, string[]>;
 
 const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
   "clean-room": {
-    "full-sweep": [
-      "yo your room is giving abandoned side quest. sweep it before dinner, I'm not asking the laundry pile for permission.",
+    "full-send": [
+      "yo your room is giving abandoned side quest. clean it before dinner, I'm not asking the laundry pile for permission.",
       "bestie the floor is not a clothing option. clean that room before dinner and we can both pretend this never happened.",
       "your room just failed a vibe check. tidy it before dinner, lock in for like twelve minutes.",
     ],
@@ -29,19 +29,19 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "Room needs a reset before we eat. You've got this.",
       "Quick ask: clean your room before dinner.",
     ],
-    "dust-off": [
-      "Room's looking a little lived-in. Mind giving it a quick sweep before dinner?",
+    "lowkey": [
+      "Room's looking a little lived-in. Mind tidying it before dinner?",
       "Tiny request: un-chaos the room before dinner?",
       "The floor called. It wants to be visible again before dinner.",
     ],
     broiler: [
-      "bestie your room is not a bedroom, it's a landfill with a charger. I opened the door and my soul left. sweep that disaster before dinner — this is not a drill, it's a biohazard with socks.",
+      "bestie your room is not a bedroom, it's a landfill with a charger. I opened the door and my soul left. clean that disaster before dinner — this is not a drill, it's a biohazard with socks.",
       "no because why does your room look like a suitcase exploded and then lost a fight. clean it before dinner. the laundry has started a civilization and I am not paying it rent.",
-      "if a health inspector saw your room we'd be on the news. lock in, sweep the crime scene, dinner is not happening next to that pile.",
+      "if a health inspector saw your room we'd be on the news. lock in, clear the crime scene, dinner is not happening next to that pile.",
     ],
   },
   "phone-sleep": {
-    "full-sweep": [
+    "full-send": [
       "phone down. sleep. tomorrow-you is already side-eyeing tonight-you.",
       "it's late and the phone is not a personality. put it down and go to sleep, for real.",
       "scroll break is over. phone down, lights out, we can argue with the algorithm tomorrow.",
@@ -51,7 +51,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "Hey, time to put the phone down and sleep.",
       "Let's call it. Phone down, lights out.",
     ],
-    "dust-off": [
+    "lowkey": [
       "The phone can survive one night without you. Sleep?",
       "Tiny nudge: phone down, eyes closed, tomorrow can wait.",
       "It's getting late. Park the phone and let your brain clock out.",
@@ -63,7 +63,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
     ],
   },
   "wet-towels": {
-    "full-sweep": [
+    "full-send": [
       "who left wet towels on the couch? the couch is not a drying rack, bestie. come collect your swamp.",
       "the couch is soaked and it's giving crime scene. whoever owns these towels, come get your life.",
       "wet towels on the couch is crazy work. claim them, hang them, restore the furniture.",
@@ -73,7 +73,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "Wet towels ended up on the couch. Please put them where they belong.",
       "The couch has wet towels on it. Let's get those hung up.",
     ],
-    "dust-off": [
+    "lowkey": [
       "The couch is not a drying rack, friends. Wet towels, please relocate.",
       "Tiny mystery: wet towels on the couch. Mind hanging those up?",
       "Couch is feeling a little damp. Towels belong on a hook, not the cushions.",
@@ -85,7 +85,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
     ],
   },
   dinner: {
-    "full-sweep": [
+    "full-send": [
       "dinner's ready. come downstairs before the food gets cold and I start eating your portion out of spite.",
       "food's up. downstairs, please. the plate is not delivering itself.",
       "dinner. downstairs. now-ish. I'm not sending a search party.",
@@ -95,7 +95,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "Food's on the table. Come eat.",
       "Dinner is ready. Please come down.",
     ],
-    "dust-off": [
+    "lowkey": [
       "Dinner's ready whenever you can wander downstairs.",
       "Food's up. Come grab a plate before it gets lonely.",
       "Tiny dinner bell: come downstairs, it's ready.",
@@ -107,7 +107,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
     ],
   },
   homework: {
-    "full-sweep": [
+    "full-send": [
       "homework first, then game. lock in, finish the work, then you can disappear into the lobby.",
       "the game will still be mid after homework. finish the work first.",
       "quick order of operations: homework, then gaming. we can do this the easy way.",
@@ -117,7 +117,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "Homework first, then you can play.",
       "Get the homework done, then the game is fine.",
     ],
-    "dust-off": [
+    "lowkey": [
       "Homework first, then the game hits different. Deal?",
       "Tiny order swap: finish the work, then play.",
       "Game can wait one homework session. Then you're free.",
@@ -129,7 +129,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
     ],
   },
   dishes: {
-    "full-sweep": [
+    "full-send": [
       "those dishes are not going to wash themselves. knock them out, please.",
       "sink's looking crowded. do the dishes and restore peace.",
       "dishes. sink. now-ish. the sponge is ready when you are.",
@@ -139,7 +139,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "The dishes need doing. Thanks for taking care of them.",
       "Please wash the dishes when you have a minute.",
     ],
-    "dust-off": [
+    "lowkey": [
       "Sink's looking a little full. Mind knocking out the dishes?",
       "The dishes are giving a small sigh. Want to clear them?",
       "Tiny kitchen reset: dishes, then you're free.",
@@ -151,7 +151,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
     ],
   },
   trash: {
-    "full-sweep": [
+    "full-send": [
       "trash is full. take it out before it starts making decisions.",
       "bag's ready. trash run, please. future-you will be grateful.",
       "the bin is overflowing. take it out and we can all breathe again.",
@@ -161,7 +161,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "The trash is full. Please take it out.",
       "Trash needs to go out. Thanks.",
     ],
-    "dust-off": [
+    "lowkey": [
       "Trash bag's looking ambitious. Mind taking it out?",
       "Tiny errand: trash out, then you're done.",
       "The bin is full. A quick trash run would be elite.",
@@ -173,7 +173,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
     ],
   },
   volume: {
-    "full-sweep": [
+    "full-send": [
       "volume down, please. the whole house does not need the concert.",
       "love the song, hate the earthquake. turn it down a notch.",
       "music's loud enough to file a noise complaint. bring it down.",
@@ -183,7 +183,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "The music is a bit loud. Please lower it.",
       "Please turn it down so the rest of the house can think.",
     ],
-    "dust-off": [
+    "lowkey": [
       "Love the playlist. Mind dropping the volume a little?",
       "Tiny ask: volume down a notch so the walls can rest.",
       "The bass is visiting every room. Could you ease it down?",
@@ -195,7 +195,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
     ],
   },
   laundry: {
-    "full-sweep": [
+    "full-send": [
       "laundry's waiting. move it along so it doesn't become a floor exhibit.",
       "clothes need a cycle, not a chair. handle the laundry, please.",
       "washer's free. laundry time. let's not let the pile unionize.",
@@ -205,7 +205,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "Your laundry needs doing. Thanks for handling it.",
       "Please move your laundry along.",
     ],
-    "dust-off": [
+    "lowkey": [
       "Laundry's looking ready for a cycle. Mind starting it?",
       "Tiny clothing rescue: laundry, then you're free.",
       "The chair is not a closet. Want to move that laundry along?",
@@ -217,7 +217,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
     ],
   },
   curfew: {
-    "full-sweep": [
+    "full-send": [
       "be home on time. text if anything shifts. that's the whole deal.",
       "curfew still exists. be home when you said, and ping me if you're running late.",
       "have fun, then come home on time. communication if plans change.",
@@ -227,7 +227,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "Have a good time. Be home by curfew, and let me know if you're late.",
       "Be home on time. A quick text if anything changes is enough.",
     ],
-    "dust-off": [
+    "lowkey": [
       "Have fun. Home on time, and a text if anything shifts?",
       "Tiny reminder: curfew still counts. Ping me if you're late.",
       "Enjoy it. Just be home when you said, okay?",
@@ -239,7 +239,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
     ],
   },
   shower: {
-    "full-sweep": [
+    "full-send": [
       "shower time. the day is over and so is the 'I'll do it later' arc.",
       "go shower. you'll feel like a person again, I promise.",
       "quick reset: shower, then you can melt into the evening.",
@@ -249,7 +249,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "Time for a shower when you can.",
       "Go ahead and shower, then you're free.",
     ],
-    "dust-off": [
+    "lowkey": [
       "Shower would be a nice reset. Want to hop in?",
       "Tiny hygiene nudge: shower, then the night is yours.",
       "The day is done. A shower would close it out nicely.",
@@ -261,7 +261,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
     ],
   },
   game: {
-    "full-sweep": [
+    "full-send": [
       "pause the game. I need you for a minute, then you can jump back in.",
       "game can wait one beat. pause it and come here.",
       "hit pause. real life is pinging you.",
@@ -271,7 +271,7 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "Please pause and come here for a second.",
       "Pause the game, I need you for a moment.",
     ],
-    "dust-off": [
+    "lowkey": [
       "Pause when you hit a safe spot? I need you for a minute.",
       "Tiny interrupt: pause the game, then you can jump back in.",
       "The match can wait one minute. Pause and come here?",
@@ -285,9 +285,9 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
 };
 
 const GENERIC: ModeLines = {
-  "full-sweep": [
+  "full-send": [
     "yo, {ask}. that's the ask. no TED talk, just the thing.",
-    "quick sweep: {ask}. lock in and we're good.",
+    "full send: {ask}. lock in and we're good.",
     "{ask}. saying it in a font you'll actually open.",
   ],
   landit: [
@@ -295,7 +295,7 @@ const GENERIC: ModeLines = {
     "{ask}. Appreciate it.",
     "Quick ask: {ask}.",
   ],
-  "dust-off": [
+  "lowkey": [
     "Tiny nudge: {ask}.",
     "Whenever you can: {ask}.",
     "Small request, no drama: {ask}.",

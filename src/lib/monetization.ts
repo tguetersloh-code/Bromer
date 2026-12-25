@@ -1,5 +1,5 @@
 /**
- * Free vs Broomer Pro ($1.99 one-time).
+ * Free vs Bromer Pro ($1.99 one-time).
  *
  * PAYWALL_HOOK
  * ------------
@@ -10,15 +10,15 @@
  * - RevenueCat (recommended for Capacitor):
  *     Purchases.configure({ apiKey })
  *     const { customerInfo } = await Purchases.purchasePackage(pkg)
- *     unlocked = customerInfo.entitlements.active["broomer_pro"] != null
+ *     unlocked = customerInfo.entitlements.active["bromer_pro"] != null
  *
  * - Apple StoreKit 2:
  *     const result = await product.purchase()
- *     unlocked = result is a verified transaction for "broomer.pro"
+ *     unlocked = result is a verified transaction for "bromer.pro"
  *
  * - Google Play Billing:
  *     billingClient.launchBillingFlow(activity, params)
- *     unlock on Purchase.PurchaseState.PURCHASED for sku "broomer_pro"
+ *     unlock on Purchase.PurchaseState.PURCHASED for sku "bromer_pro"
  *
  * - Stripe Checkout (web):
  *     POST /api/checkout -> redirect to session.url
@@ -29,9 +29,9 @@
  */
 
 export const PRO_PRICE_LABEL = "$1.99";
-export const PRO_STORAGE_KEY = "broomer_pro";
-export const PRO_PRODUCT_ID = "broomer_pro";
-export const PRO_CHANGE_EVENT = "broomer-pro";
+export const PRO_STORAGE_KEY = "bromer_pro";
+export const PRO_PRODUCT_ID = "bromer_pro";
+export const PRO_CHANGE_EVENT = "bromer-pro";
 
 let memoryUnlocked = false;
 

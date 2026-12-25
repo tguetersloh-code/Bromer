@@ -9,7 +9,7 @@ export function AdBanner({ visible }: { visible: boolean }) {
       {/*
         AD_SLOT_HOOK
         ------------
-        Free users see this banner. Hide it when Broomer Pro is unlocked.
+        Free users see this banner. Hide it when Bromer Pro is unlocked.
 
         Capacitor + AdMob:
           import { AdMob, BannerAd } from "@capacitor-community/admob";

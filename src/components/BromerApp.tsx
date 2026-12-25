@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AdBanner } from "@/components/AdBanner";
-import { BroomMark } from "@/components/BroomMark";
+import { BromerMark } from "@/components/BromerMark";
 import { PaywallModal } from "@/components/PaywallModal";
 import {
   EXAMPLE_PROMPTS,
@@ -26,9 +26,9 @@ type RewriteResponse = {
   error?: string;
 };
 
-export function BroomerApp() {
+export function BromerApp() {
   const [message, setMessage] = useState("");
-  const [mode, setMode] = useState<ModeId>("full-sweep");
+  const [mode, setMode] = useState<ModeId>("full-send");
   const [spice, setSpice] = useState<SpiceLevel>("standard");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
@@ -100,7 +100,7 @@ export function BroomerApp() {
       setOutput(data.text);
       if (typeof data.demo === "boolean") setDemo(data.demo);
     } catch {
-      setError("Couldn't reach Broomer. Check your connection and try again.");
+      setError("Couldn't reach Bromer. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -121,7 +121,7 @@ export function BroomerApp() {
     if (!output) return;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Broomer", text: output });
+        await navigator.share({ title: "Bromer", text: output });
         setShared(true);
         window.setTimeout(() => setShared(false), 1600);
         return;
@@ -163,7 +163,7 @@ export function BroomerApp() {
   function togglePreview(unlocked: boolean) {
     setProUnlocked(unlocked);
     if (!unlocked && mode === "broiler") {
-      setMode("full-sweep");
+      setMode("full-send");
     }
   }
 
@@ -172,18 +172,18 @@ export function BroomerApp() {
       <main className={`mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:max-w-xl sm:px-6 ${pro ? "pb-8" : "pb-28"}`}>
         <header className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <BroomMark />
+            <BromerMark />
             <div>
               <h1 className="font-display text-3xl leading-none tracking-tight text-ink">
-                Broomer
+                Bromer
               </h1>
               <p className="mt-1 text-sm text-ink-soft">
-                Say it once. Sweep it into teen.
+                Parent to teen. Boomer to Bro.
               </p>
             </div>
           </div>
           {pro ? (
-            <span className="rounded-full bg-straw-wash px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-straw-deep">
+            <span className="rounded-full bg-accent-wash px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
               Pro
             </span>
           ) : (
@@ -215,7 +215,7 @@ export function BroomerApp() {
             onChange={(event) => setMessage(event.target.value)}
             placeholder="Clean your room before dinner"
             rows={4}
-            className="mt-2 w-full resize-none rounded-2xl border border-line bg-paper px-3 py-3 text-base leading-6 text-ink outline-none ring-straw/40 placeholder:text-ink-soft/70 focus:ring-2"
+            className="mt-2 w-full resize-none rounded-2xl border border-line bg-paper px-3 py-3 text-base leading-6 text-ink outline-none ring-accent/40 placeholder:text-ink-soft/70 focus:ring-2"
           />
           <div className="mt-2 flex items-center justify-between text-xs text-ink-soft">
             <span>Keep it to one ask if you can.</span>
@@ -227,7 +227,7 @@ export function BroomerApp() {
                 key={example}
                 type="button"
                 onClick={() => setMessage(example)}
-                className="rounded-full border border-line bg-paper px-3 py-1.5 text-left text-xs text-ink hover:border-straw"
+                className="rounded-full border border-line bg-paper px-3 py-1.5 text-left text-xs text-ink hover:border-accent"
               >
                 {example}
               </button>
@@ -252,7 +252,7 @@ export function BroomerApp() {
                   className={`rounded-2xl border p-3 text-left transition ${
                     active
                       ? "border-ink bg-ink text-paper-2"
-                      : "border-line bg-paper-2 text-ink hover:border-straw"
+                      : "border-line bg-paper-2 text-ink hover:border-accent"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -260,7 +260,7 @@ export function BroomerApp() {
                     {locked ? (
                       <span
                         className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                          active ? "bg-paper-2/15 text-paper-2" : "bg-straw-wash text-straw-deep"
+                          active ? "bg-paper-2/15 text-paper-2" : "bg-accent-wash text-accent-deep"
                         }`}
                       >
                         Lock
@@ -293,7 +293,7 @@ export function BroomerApp() {
                   onClick={() => setSpice(level)}
                   className={`rounded-xl px-2 py-2 text-xs font-semibold capitalize ${
                     spice === level
-                      ? "bg-straw text-paper-2"
+                      ? "bg-accent text-paper-2"
                       : "bg-paper text-ink"
                   }`}
                 >
@@ -311,9 +311,9 @@ export function BroomerApp() {
           className="relative mt-5 flex h-12 w-full items-center justify-center overflow-hidden rounded-2xl bg-ink text-sm font-semibold text-paper-2 disabled:opacity-70"
         >
           {loading ? (
-            <span className="broom-stroke animate-sweep absolute inset-y-0 w-24" />
+            <span className="translate-bar animate-translate absolute inset-y-0 w-24" />
           ) : null}
-          <span className="relative">{loading ? "Sweeping…" : "Sweep it"}</span>
+          <span className="relative">{loading ? "Translating…" : "Bromer It"}</span>
         </button>
 
         {error ? (
@@ -324,7 +324,7 @@ export function BroomerApp() {
 
         <section className="relative mt-5 min-h-40 overflow-hidden rounded-3xl border border-line bg-paper-2 p-4 shadow-[var(--shadow)]">
           {loading ? (
-            <span className="broom-stroke animate-sweep absolute inset-y-6 w-28" />
+            <span className="translate-bar animate-translate absolute inset-y-6 w-28" />
           ) : null}
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-ink">Teen version</h2>
@@ -346,7 +346,7 @@ export function BroomerApp() {
               type="button"
               onClick={shareOutput}
               disabled={!output}
-              className="h-11 rounded-2xl bg-straw text-sm font-semibold text-paper-2 disabled:opacity-40"
+              className="h-11 rounded-2xl bg-accent text-sm font-semibold text-paper-2 disabled:opacity-40"
             >
               {shared ? "Shared" : "Share"}
             </button>

@@ -33,15 +33,15 @@ export function PaywallModal({
         onClick={onClose}
       />
       <div className="relative w-full max-w-md rounded-3xl border border-line bg-paper-2 p-5 shadow-[var(--shadow)]">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-straw-deep">
-          Broomer Pro
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-deep">
+          Bromer Pro
         </p>
         <h2 id="paywall-title" className="mt-2 font-display text-3xl text-ink">
           Unlock Broiler
         </h2>
         <p className="mt-2 text-sm leading-6 text-ink-soft">
-          One-time {PRO_PRICE_LABEL}. Broiler mode, ad-free sweeping, and a spice
-          toggle when the rewrite needs more or less heat.
+          One-time {PRO_PRICE_LABEL}. Broiler mode, an ad-free experience, and a
+          spice toggle when the rewrite needs more or less heat.
         </p>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-ink">
           <li>Broiler — the harsh, slang-heavy roast</li>

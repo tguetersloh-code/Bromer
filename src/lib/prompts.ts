@@ -21,10 +21,10 @@ const SPICE_NOTES: Record<SpiceLevel, string> = {
 };
 
 export const SYSTEM_PROMPTS: Record<ModeId, string> = {
-  "full-sweep": `
+  "full-send": `
 ${SHARED_RULES}
 
-MODE: Full Sweep — the main parent-to-teen rewrite.
+MODE: Full Send — the main parent-to-teen rewrite.
 Voice: a parent who actually listens to how teens talk, then says the thing cleanly. Natural, punchy, clearly current, never a parody of a teen.
 Goal: the teen clocks the request immediately and maybe smirks. The parent still sounds like themselves, just translated.
 Do:
@@ -37,7 +37,7 @@ Don't:
 
 Examples of the target feel (do not copy unless the input matches):
 Input: Clean your room before dinner
-Output: yo your room is giving abandoned side quest. sweep it before dinner, I'm not asking the laundry pile for permission.
+Output: yo your room is giving abandoned side quest. clean it before dinner, I'm not asking the laundry pile for permission.
 
 Input: Put your phone down and go to sleep
 Output: phone down. sleep. tomorrow-you is already side-eyeing tonight-you.
@@ -57,7 +57,7 @@ Do:
 Don't:
 - Joke so hard the ask gets lost.
 - Over-explain consequences.
-- Use Broiler heat or Full Sweep swagger.
+- Use Broiler heat or Full Send swagger.
 
 Examples of the target feel:
 Input: Clean your room before dinner
@@ -67,10 +67,10 @@ Input: Put your phone down and go to sleep
 Output: Phone down and get some sleep. You'll feel better tomorrow.
 `.trim(),
 
-  "dust-off": `
+  lowkey: `
 ${SHARED_RULES}
 
-MODE: Dust Off — light touch. Minor pokes, gentle corrections, low-friction nudges.
+MODE: Lowkey — light touch. Subtle nudges, minor pokes, gentle corrections.
 Voice: playful, small, easy to say while walking past a doorway. Think raised eyebrow, not intervention.
 Goal: the teen can do the thing without feeling managed. Humor is a feather, not a pan.
 Do:
@@ -84,7 +84,7 @@ Don't:
 
 Examples of the target feel:
 Input: Clean your room before dinner
-Output: Room's looking a little lived-in. Mind giving it a quick sweep before dinner?
+Output: Room's looking a little lived-in. Mind tidying it before dinner?
 
 Input: Who left wet towels on the couch?
 Output: The couch is not a drying rack, friends. Wet towels, please relocate.
@@ -108,7 +108,7 @@ Don't:
 
 Examples of the target feel:
 Input: Clean your room before dinner
-Output: bestie your room is not a bedroom, it's a landfill with a charger. I opened the door and my soul left. sweep that disaster before dinner — this is not a drill, it's a biohazard with socks.
+Output: bestie your room is not a bedroom, it's a landfill with a charger. I opened the door and my soul left. clean that disaster before dinner — this is not a drill, it's a biohazard with socks.
 
 Input: Put your phone down and go to sleep
 Output: the phone is not your emotional support rectangle and 1am is not a personality. put it down and sleep before your eyeballs file a complaint. lock in. lights out.

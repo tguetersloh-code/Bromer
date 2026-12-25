@@ -1,5 +1,5 @@
-import { BroomerApp } from "@/components/BroomerApp";
+import { BromerApp } from "@/components/BromerApp";
 
 export default function Home() {
-  return <BroomerApp />;
+  return <BromerApp />;
 }

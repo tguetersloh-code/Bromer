@@ -1,6 +1,6 @@
-# Broomer
+# Bromer
 
-Broomer rewrites what a parent wants to say to their teen in current slang. The product is personality and shareability: four modes, one tap to copy or share, a free tier with a banner ad, and a $1.99 one-time **Broomer Pro** unlock.
+Bromer is a generational translator: Bro + Boomer. It rewrites what a parent wants to say to their teen in current slang. The product is personality and shareability: four modes, one tap to copy or share, a free tier with a banner ad, and a $1.99 one-time **Bromer Pro** unlock.
 
 This is a mobile-first Next.js PWA. It can be wrapped later with Capacitor for iOS and Android. LLM keys stay on the server.
 
@@ -29,7 +29,7 @@ npm start
 ```
 src/app/page.tsx              Home screen
 src/app/api/rewrite/route.ts  Server rewrite endpoint
-src/components/BroomerApp.tsx Main UI, copy/share, paywall, preview toggle
+src/components/BromerApp.tsx  Main UI, copy/share, paywall, preview toggle
 src/components/AdBanner.tsx   Free-user banner
 src/components/PaywallModal.tsx
 src/lib/prompts.ts            System prompts for all four modes
@@ -45,9 +45,9 @@ The four system prompts live in [`src/lib/prompts.ts`](src/lib/prompts.ts):
 
 | Mode | Access | Job |
 | --- | --- | --- |
-| Full Sweep | Free | Main parent-to-teen rewrite. Natural, punchy slang. |
+| Full Send | Free | Main parent-to-teen rewrite. Natural, punchy slang. |
 | LandIt | Free | Makes it land. No lecture, no try-hard. |
-| Dust Off | Free | Light touch. Gentle pokes and nudges. |
+| Lowkey | Free | Light touch. Subtle nudges and gentle corrections. |
 | Broiler | Pro | Harsh, funny, slang-heavy roast that still delivers the ask. |
 
 Pro also hides ads and unlocks the Spice toggle (`mild` / `standard` / `extra`).

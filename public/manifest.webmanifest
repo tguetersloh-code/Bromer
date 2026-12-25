@@ -1,11 +1,11 @@
 {
-  "name": "Broomer",
-  "short_name": "Broomer",
-  "description": "Rewrite parent texts in current teen slang.",
+  "name": "Bromer",
+  "short_name": "Bromer",
+  "description": "Translate parent texts into current teen slang.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6efe3",
-  "theme_color": "#f6efe3",
+  "background_color": "#f3f1ec",
+  "theme_color": "#f3f1ec",
   "icons": [
     {
       "src": "/icon.svg",
