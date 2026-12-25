@@ -8,6 +8,7 @@ type PaywallModalProps = {
   onClose: () => void;
   onUnlock: () => void;
   onRestore: () => void;
+  onWatchAd: () => void;
 };
 
 export function PaywallModal({
@@ -16,6 +17,7 @@ export function PaywallModal({
   onClose,
   onUnlock,
   onRestore,
+  onWatchAd,
 }: PaywallModalProps) {
   if (!open) return null;
 
@@ -35,20 +37,36 @@ export function PaywallModal({
       <div className="sticker relative w-full max-w-md overflow-hidden rounded-[28px] bg-paper-2">
         <div className="cta-gradient border-b-2 border-ink px-5 py-4 text-white">
           <p className="font-display text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/80">
-            Bromer Pro
+            Broiler is locked
           </p>
           <h2 id="paywall-title" className="mt-1 font-display text-3xl font-extrabold tracking-[-0.05em]">
-            Unlock Broiler
+            Taste the roast
           </h2>
         </div>
         <div className="p-5">
           <p className="text-sm leading-6 text-ink-soft">
-            One-time {PRO_PRICE_LABEL}. Broiler mode, an ad-free experience, and a
-            spice toggle when the rewrite needs more or less heat.
+            Watch a short ad for one free Broiler roast, or unlock Bromer Pro
+            once for unlimited Broiler, spice, and no ads.
           </p>
+          <button
+            type="button"
+            onClick={onWatchAd}
+            disabled={busy}
+            className="sticker-sm pressable mt-4 flex h-12 w-full items-center justify-center rounded-2xl bg-orange font-display text-sm font-extrabold text-white disabled:opacity-60"
+          >
+            Watch ad for 1 free Broiler roast
+          </button>
+          <button
+            type="button"
+            onClick={onUnlock}
+            disabled={busy}
+            className="cta-gradient sticker-sm pressable mt-3 flex h-12 w-full items-center justify-center rounded-2xl font-display text-sm font-extrabold text-white disabled:opacity-60"
+          >
+            {busy ? "Unlocking…" : `Unlock Bromer Pro · ${PRO_PRICE_LABEL}`}
+          </button>
           <ul className="mt-4 space-y-2 text-sm font-semibold text-ink">
             <li className="rounded-2xl border-2 border-ink bg-[#FFEDD5] px-3 py-2">
-              Broiler — the harsh, slang-heavy roast
+              Unlimited Broiler roasts
             </li>
             <li className="rounded-2xl border-2 border-ink bg-[#DBEAFE] px-3 py-2">
               No banner ads
@@ -57,14 +75,6 @@ export function PaywallModal({
               Spice toggle: mild, standard, extra
             </li>
           </ul>
-          <button
-            type="button"
-            onClick={onUnlock}
-            disabled={busy}
-            className="cta-gradient sticker-sm pressable mt-5 flex h-12 w-full items-center justify-center rounded-2xl font-display text-sm font-extrabold text-white disabled:opacity-60"
-          >
-            {busy ? "Unlocking…" : `Unlock for ${PRO_PRICE_LABEL}`}
-          </button>
           <div className="mt-3 flex items-center justify-between text-sm">
             <button
               type="button"
@@ -82,7 +92,8 @@ export function PaywallModal({
             </button>
           </div>
           <p className="mt-4 text-xs leading-5 text-ink-soft">
-            This preview unlocks Pro on this device until store billing is connected.
+            The ad preview is a 3-second stand-in until AdMob rewarded video is connected.
+            Pro unlocks on this device until store billing is connected.
           </p>
         </div>
       </div>

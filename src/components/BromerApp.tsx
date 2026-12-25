@@ -6,6 +6,8 @@ import { BromerMark } from "@/components/BromerMark";
 import { ModeGlyph } from "@/components/ModeGlyph";
 import { OutputCard } from "@/components/OutputCard";
 import { PaywallModal } from "@/components/PaywallModal";
+import { RewardedAdOverlay } from "@/components/RewardedAdOverlay";
+import { ShareCardModal } from "@/components/ShareCardModal";
 import {
   EXAMPLE_CHIPS,
   MAX_MESSAGE_LENGTH,
@@ -15,12 +17,19 @@ import {
   type SpiceLevel,
 } from "@/lib/modes";
 import {
+  clearBroilerPass,
+  consumeBroilerPass,
+  getBroilerPassCount,
+  grantBroilerPass,
   isProUnlocked,
   purchasePro,
   restorePurchases,
   setProUnlocked,
+  showRewardedAd,
+  subscribeBroilerPass,
   subscribePro,
 } from "@/lib/monetization";
+import type { ShareCardInput } from "@/lib/share-card";
 import { MODE_THEME } from "@/lib/theme";
 
 type RewriteResponse = {
@@ -38,6 +47,7 @@ export function BromerApp() {
   const [mode, setMode] = useState<ModeId>("full-send");
   const [spice, setSpice] = useState<SpiceLevel>("standard");
   const [output, setOutput] = useState("");
+  const [outputSource, setOutputSource] = useState("");
   const [outputMode, setOutputMode] = useState<ModeId>("full-send");
   const [cringeScore, setCringeScore] = useState<number | null>(null);
   const [cringeVerdict, setCringeVerdict] = useState("");
@@ -45,10 +55,19 @@ export function BromerApp() {
   const [loading, setLoading] = useState(false);
   const [demo, setDemo] = useState(true);
   const pro = useSyncExternalStore(subscribePro, isProUnlocked, () => false);
+  const broilerPass = useSyncExternalStore(
+    subscribeBroilerPass,
+    getBroilerPassCount,
+    () => 0,
+  );
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallBusy, setPaywallBusy] = useState(false);
+  const [adOpen, setAdOpen] = useState(false);
+  const [adSeconds, setAdSeconds] = useState(3);
+  const [shareCardOpen, setShareCardOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState(false);
+  const canUseBroiler = pro || broilerPass > 0;
   const outputRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -73,7 +92,7 @@ export function BromerApp() {
 
   function selectMode(next: ModeId) {
     const definition = MODES.find((item) => item.id === next);
-    if (definition?.premium && !pro) {
+    if (definition?.premium && !canUseBroiler) {
       setPaywallOpen(true);
       return;
     }
@@ -86,7 +105,7 @@ export function BromerApp() {
       setError("Type what you want to say first.");
       return;
     }
-    if (selectedMode.premium && !pro) {
+    if (selectedMode.premium && !canUseBroiler) {
       setPaywallOpen(true);
       return;
     }
@@ -119,7 +138,11 @@ export function BromerApp() {
         return;
       }
       setOutput(data.text);
+      setOutputSource(trimmed);
       setOutputMode(mode);
+      if (mode === "broiler" && !pro) {
+        consumeBroilerPass();
+      }
       setCringeScore(data.cringeScore);
       setCringeVerdict(data.cringeVerdict);
       if (typeof data.demo === "boolean") setDemo(data.demo);
@@ -189,12 +212,43 @@ export function BromerApp() {
     }
   }
 
-  function togglePreview(unlocked: boolean) {
-    setProUnlocked(unlocked);
-    if (!unlocked && mode === "broiler") {
-      setMode("full-send");
+  async function watchRewardedAd() {
+    setPaywallOpen(false);
+    setAdOpen(true);
+    setAdSeconds(3);
+    try {
+      const earned = await showRewardedAd((secondsLeft) => {
+        setAdSeconds(secondsLeft);
+      });
+      if (earned) {
+        grantBroilerPass();
+        setMode("broiler");
+      }
+    } finally {
+      setAdOpen(false);
     }
   }
+
+  function togglePreview(unlocked: boolean) {
+    setProUnlocked(unlocked);
+    if (!unlocked) {
+      clearBroilerPass();
+      if (mode === "broiler") setMode("full-send");
+    }
+  }
+
+  const shareCard: ShareCardInput | null =
+    output && cringeScore !== null
+      ? {
+          parentSaid: outputSource || message.trim(),
+          translated: output,
+          modeName: outputDefinition.name,
+          modeColor: outputTheme.solid,
+          cringeScore,
+          cringeVerdict,
+          showWatermark: true,
+        }
+      : null;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -218,13 +272,20 @@ export function BromerApp() {
               Pro
             </span>
           ) : (
-            <button
-              type="button"
-              onClick={() => setPaywallOpen(true)}
-              className="sticker-sm pressable shrink-0 whitespace-nowrap rounded-full bg-purple px-2.5 py-1 font-display text-xs font-extrabold uppercase tracking-[0.14em] text-white"
-            >
-              Go Pro
-            </button>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <button
+                type="button"
+                onClick={() => setPaywallOpen(true)}
+                className="sticker-sm pressable whitespace-nowrap rounded-full bg-purple px-2.5 py-1 font-display text-xs font-extrabold uppercase tracking-[0.14em] text-white"
+              >
+                Go Pro
+              </button>
+              {broilerPass > 0 ? (
+                <span className="rounded-full border-2 border-ink bg-[#FFEDD5] px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#7C2D12]">
+                  1 Broiler Pass
+                </span>
+              ) : null}
+            </div>
           )}
         </header>
 
@@ -291,7 +352,8 @@ export function BromerApp() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {MODES.map((item) => {
-                  const locked = item.premium && !pro;
+                  const locked = item.premium && !canUseBroiler;
+                  const passReady = item.premium && !pro && broilerPass > 0;
                   const active = mode === item.id;
                   const theme = MODE_THEME[item.id];
                   return (
@@ -326,6 +388,10 @@ export function BromerApp() {
                         {locked ? (
                           <span className="rounded-full border-2 border-ink bg-white px-1.5 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-wide text-ink">
                             Pro
+                          </span>
+                        ) : passReady ? (
+                          <span className="rounded-full border-2 border-ink bg-white px-1.5 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-wide text-ink">
+                            Pass
                           </span>
                         ) : (
                           <span
@@ -409,6 +475,7 @@ export function BromerApp() {
               cringeVerdict={cringeVerdict}
               onCopy={copyOutput}
               onShare={shareOutput}
+              onShareCard={() => setShareCardOpen(true)}
             />
           </div>
         </div>
@@ -445,7 +512,16 @@ export function BromerApp() {
         onClose={() => setPaywallOpen(false)}
         onUnlock={unlockPro}
         onRestore={restorePro}
+        onWatchAd={watchRewardedAd}
       />
+      <RewardedAdOverlay open={adOpen} secondsLeft={adSeconds} />
+      {shareCardOpen ? (
+        <ShareCardModal
+          open={shareCardOpen}
+          card={shareCard}
+          onClose={() => setShareCardOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

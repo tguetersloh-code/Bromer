@@ -13,6 +13,7 @@ type OutputCardProps = {
   cringeVerdict: string;
   onCopy: () => void;
   onShare: () => void;
+  onShareCard: () => void;
 };
 
 export function OutputCard({
@@ -26,6 +27,7 @@ export function OutputCard({
   cringeVerdict,
   onCopy,
   onShare,
+  onShareCard,
 }: OutputCardProps) {
   return (
     <section className="sticker relative mt-5 overflow-hidden rounded-[28px] bg-paper-2">
@@ -60,7 +62,7 @@ export function OutputCard({
         {output && cringeScore !== null ? (
           <CringeMeter score={cringeScore} verdict={cringeVerdict} />
         ) : null}
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={onCopy}
@@ -76,6 +78,14 @@ export function OutputCard({
             className="sticker-sm pressable h-12 rounded-2xl bg-purple font-display text-sm font-extrabold text-white disabled:opacity-40"
           >
             {shared ? "Shared" : "Share"}
+          </button>
+          <button
+            type="button"
+            onClick={onShareCard}
+            disabled={!output}
+            className="sticker-sm pressable h-12 rounded-2xl bg-orange font-display text-sm font-extrabold text-white disabled:opacity-40"
+          >
+            Card
           </button>
         </div>
       </div>

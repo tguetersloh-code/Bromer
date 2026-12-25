@@ -50,9 +50,11 @@ The four system prompts live in [`src/lib/prompts.ts`](src/lib/prompts.ts):
 | Full Send | Free | Main parent-to-teen rewrite. Natural, punchy slang. |
 | LandIt | Free | Makes it land. No lecture, no try-hard. |
 | Lowkey | Free | Light touch. Subtle nudges and gentle corrections. |
-| Broiler | Pro | Harsh, funny, slang-heavy roast that still delivers the ask. |
+| Broiler | Pro, or 1 rewarded pass | Harsh, funny, slang-heavy roast that still delivers the ask. |
 
-Pro also hides ads and unlocks the Spice toggle (`mild` / `standard` / `extra`).
+Pro also hides ads and unlocks the Spice toggle (`mild` / `standard` / `extra`). Free users can watch a rewarded-ad preview for **1 Broiler Pass**, which unlocks one Broiler roast and is consumed when that roast lands.
+
+Every rewrite can also export an Instagram-ready **Share Card** PNG: parent line, Bromer translation, Cringe Meter, mode pill, and a `bromer · bro + boomer` footer.
 
 Every rewrite also returns a **Cringe Meter**: `cringeScore` (0–100) and a short `cringeVerdict`. LandIt usually scores low, Lowkey stays subtle, Full Send sits in the fun middle, and Broiler scores bold/chaotic. Demo mode invents mode-appropriate scores when no API key is set.
 
@@ -93,6 +95,14 @@ Look for `AD_SLOT_HOOK`. Drop in:
 - AdSense on the hosted web app
 
 Keep a single bottom banner. Hide it when Pro is unlocked.
+
+## Rewarded Broiler pass
+
+Look for `REWARDED_AD_HOOK` in [`src/lib/monetization.ts`](src/lib/monetization.ts). The web MVP plays a 3-second rewarded-ad preview, then grants one Broiler pass. After the Capacitor wrap, replace `showRewardedAd()` with AdMob rewarded video and grant the pass only when the reward callback fires.
+
+## Share card
+
+[`src/lib/share-card.ts`](src/lib/share-card.ts) draws a 1080×1350 PNG on a canvas. The preview modal can share that file with the Web Share API or download it.
 
 ## Capacitor later
 
