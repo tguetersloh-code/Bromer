@@ -368,6 +368,8 @@ export function resolveMeaning(input: string, direction: Direction): ResolvedMea
   if (!text) return null;
   const hits = findSlangHits(input);
   const slangHits = hits.map((hit) => hit.term);
+  const everyday = resolveEveryday(text, direction, slangHits);
+  if (everyday) return everyday;
 
   if (direction === "teen-to-parent") {
     if (/\bdrip\b/.test(text) && /\btight\b/.test(text)) {
@@ -485,7 +487,7 @@ export function resolveMeaning(input: string, direction: Direction): ResolvedMea
     return null;
   }
 
-  if (/\b(like|love|liked|loves)\b/.test(text) && /\b(song|track|music|beat|album)\b/.test(text)) {
+  if (/\b(like|love|liked|loves|great|good)\b/.test(text) && /\b(song|track|music|beat|album)\b/.test(text)) {
     return { plain: "I really like this song.", topic: "music-compliment", slangHits, confident: true };
   }
   if (/\b(movie|film|show)\b/.test(text) && /\b(good|great|amazing|liked|like|love)\b/.test(text)) {
@@ -528,6 +530,66 @@ export function resolveMeaning(input: string, direction: Direction): ResolvedMea
   }
   if (/\bwhere are you\b/.test(text)) {
     return { plain: "Where are you right now?", topic: "location", slangHits, confident: true };
+  }
+  return null;
+}
+
+function resolveEveryday(
+  text: string,
+  direction: Direction,
+  slangHits: string[],
+): ResolvedMeaning | null {
+  const hit = (plain: string, topic: string): ResolvedMeaning => ({
+    plain,
+    topic,
+    slangHits,
+    confident: true,
+  });
+
+  if (/\bhappy birthday\b/.test(text)) return hit("Happy birthday.", "birthday");
+  if (/\b(i love you|love you)\b/.test(text)) return hit("I love you.", "affection");
+  if (/\b(i miss you|miss you)\b/.test(text)) return hit("I miss you.", "miss");
+  if (/\b(thanks dad|thank you|thanks)\b/.test(text)) return hit("Thank you.", "thanks");
+  if (/\bhow was school\b/.test(text)) return hit("How was school?", "school-checkin");
+  if (/\bbudget\b/.test(text) && /\b(venmo|money|cash)\b/.test(text)) {
+    return hit("No extra money. Make a budget first.", "budget");
+  }
+  if (/\bdishes\b/.test(text) && /\b(not|dont|do not|idc)\b/.test(text)) {
+    return hit("They are not doing the dishes right now.", "chores");
+  }
+  if (/\byou did great\b/.test(text) || /\byou did good\b/.test(text)) {
+    return hit("You did great.", "praise");
+  }
+  if (/\b(sorry i am late|sorry im late|sorry i'm late)\b/.test(text) || (/\bsorry\b/.test(text) && /\blate\b/.test(text))) {
+    return hit("Sorry, I am late.", "apology-late");
+  }
+  if (/\bfailed\b/.test(text) && /\b(quiz|test|exam)\b/.test(text)) {
+    return hit("I failed the quiz.", "failed-quiz");
+  }
+  if (/\b(i am bored|im bored|nothing to do)\b/.test(text)) {
+    return hit("I am bored and have nothing to do.", "bored");
+  }
+  if (/\bok boomer\b/.test(text) || /\bokay boomer\b/.test(text)) {
+    return hit("They are teasing you for sounding old-fashioned.", "tease");
+  }
+  if (direction === "teen-to-parent") {
+    if (/\bkicks\b/.test(text) && /\b(fire|clean|fresh|tight|dope|sick)\b/.test(text)) {
+      return hit("Those shoes look really good.", "style-compliment");
+    }
+    if (/^bet$/.test(text)) return hit("Deal. Sounds good.", "agree");
+    if (/\bate that\b/.test(text) || /\bate\b/.test(text)) {
+      return hit("They did that really well.", "praise");
+    }
+    if (/\bfire\b/.test(text)) return hit("That was really good.", "praise");
+    if (/\bno cap\b/.test(text) && /\bcrazy\b/.test(text)) {
+      return hit("They mean it: that was wild.", "reaction");
+    }
+    if (/\bwhip\b/.test(text) && /\bclean\b/.test(text)) {
+      return hit("Your car looks sharp.", "style-compliment");
+    }
+    if (/\bobsessed\b/.test(text) && /\b(song|track|music)\b/.test(text)) {
+      return hit("They are really into this song.", "music-compliment");
+    }
   }
   return null;
 }
@@ -586,7 +648,14 @@ export function renderResolvedMeaning(
           text = "Those kicks are fire means the shoes look excellent. The sneakers understood the assignment.";
         } else text = "They're complimenting the shoes. Those shoes look really good.";
       }
-      if (meaning.plain.toLowerCase().includes("outfit looks sharp") && !meaning.plain.toLowerCase().includes("really good and sharp")) {
+      if (meaning.plain.toLowerCase().includes("car looks sharp")) {
+        if (mode === "landit") text = "Your car looks sharp.";
+        else if (mode === "lowkey") text = "Clean car.";
+        else if (mode === "broiler") {
+          text = "Your whip is clean means the car looks sharp. The ride showed up detailed and employed.";
+        } else text = "They're saying the car looks sharp.";
+      }
+    if (meaning.plain.toLowerCase().includes("outfit looks sharp") && !meaning.plain.toLowerCase().includes("really good and sharp")) {
         if (mode === "landit") text = "That outfit looks sharp.";
         else if (mode === "lowkey") text = "Clean outfit.";
         else if (mode === "broiler") {
@@ -596,7 +665,7 @@ export function renderResolvedMeaning(
     } else if (mode === "landit") {
       text = meaning.plain;
     } else if (mode === "lowkey") {
-      text = meaning.plain.replace(/^They are saying /i, "").replace(/^They /i, "");
+      text = meaning.plain.replace(/^They are saying /i, "");
     } else if (mode === "broiler") {
       text = `${meaning.plain} The slang was loud. The meaning was not.`;
     } else {
@@ -608,6 +677,66 @@ export function renderResolvedMeaning(
     else if (mode === "broiler") {
       text = "Yo, this track is straight fire — throw it on aux before I start throwing up signs in the driveway.";
     } else text = "This track is straight fire, no cap.";
+  } else if (meaning.topic === "birthday") {
+    if (mode === "landit") text = "Happy birthday.";
+    else if (mode === "lowkey") text = "happy birthday. cake later.";
+    else if (mode === "broiler") text = "happy birthday. another year unlocked and the cake is not optional.";
+    else text = "happy birthday. today's your W.";
+  } else if (meaning.topic === "affection") {
+    if (mode === "landit") text = "I love you.";
+    else if (mode === "lowkey") text = "love you.";
+    else if (mode === "broiler") text = "I love you. that is the whole message, no side quest.";
+    else text = "love you. real talk.";
+  } else if (meaning.topic === "miss") {
+    if (mode === "landit") text = "I miss you.";
+    else if (mode === "lowkey") text = "miss you.";
+    else if (mode === "broiler") text = "I miss you. the house is too quiet and that is not a metaphor.";
+    else text = "miss you. come say hi.";
+  } else if (meaning.topic === "thanks") {
+    if (mode === "landit") text = "Thank you.";
+    else if (mode === "lowkey") text = "thanks.";
+    else if (mode === "broiler") text = "thank you. manners still slap.";
+    else text = "thanks, no cap.";
+  } else if (meaning.topic === "budget") {
+    if (mode === "landit") text = "Make a budget before asking for more money.";
+    else if (mode === "lowkey") text = "budget first.";
+    else if (mode === "broiler") text = "Venmo is not a personality. make a budget before the next ask.";
+    else text = "no Venmo. make a budget first.";
+  } else if (meaning.topic === "school-checkin") {
+    if (mode === "landit") text = "How was school?";
+    else if (mode === "lowkey") text = "school okay?";
+    else if (mode === "broiler") text = "how was school? I want the real recap, not the one-word trailer.";
+    else text = "how was school? give me the real version.";
+  } else if (meaning.topic === "praise") {
+    if (mode === "landit") text = "You did great.";
+    else if (mode === "lowkey") text = "you did good.";
+    else if (mode === "broiler") text = "you did great. the scoreboard and I both noticed.";
+    else text = "you did great. big W.";
+  } else if (meaning.topic === "apology-late") {
+    if (mode === "landit") text = "Sorry I'm late.";
+    else if (mode === "lowkey") text = "my bad, late.";
+    else if (mode === "broiler") text = "sorry I'm late. the clock won this round.";
+    else text = "sorry I'm late. that's on me.";
+  } else if (meaning.topic === "failed-quiz") {
+    if (mode === "landit") text = "You failed the quiz.";
+    else if (mode === "lowkey") text = "quiz didn't land.";
+    else if (mode === "broiler") text = "you failed the quiz. the retake is the sequel.";
+    else text = "you failed the quiz. we fix the next one.";
+  } else if (meaning.topic === "bored") {
+    if (mode === "landit") text = "You're bored.";
+    else if (mode === "lowkey") text = "bored. got it.";
+    else if (mode === "broiler") text = "you're bored. the couch is not a personality.";
+    else text = "you're bored. find a side quest that isn't scrolling.";
+  } else if (meaning.topic === "tease") {
+    if (mode === "landit") text = "They are teasing you for sounding old-fashioned.";
+    else if (mode === "lowkey") text = "they're teasing you.";
+    else if (mode === "broiler") text = "Ok boomer means they think you sound old-fashioned. Take the L with dignity.";
+    else text = "They're teasing you for sounding like a boomer.";
+  } else if (meaning.topic === "agree") {
+    if (mode === "landit") text = "Deal. Sounds good.";
+    else if (mode === "lowkey") text = "deal.";
+    else if (mode === "broiler") text = "Bet means deal. They agreed. No extra minutes requested.";
+    else text = "They're saying deal, sounds good.";
   } else if (meaning.topic === "movie-compliment") {
     if (mode === "landit") text = "That movie was actually good.";
     else if (mode === "lowkey") text = "movie slapped.";

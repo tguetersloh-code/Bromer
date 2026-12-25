@@ -334,43 +334,20 @@ export function smartMatch(
 
   const resolved = resolveMeaning(message, direction);
   const slangHits = findSlangHits(message);
-  const sharedTopic = best ? sharesTopic(queryNormalized, queryTokens, best) : false;
   const exact = Boolean(best && best.normalized === queryNormalized);
-  const highConfidence = exact || (bestScore >= 0.62 && sharedTopic);
-  const slangTopics = new Set([
-    "style-compliment",
-    "mood",
-    "money",
-    "time",
-    "food",
-    "reaction",
-    "mistake",
-    "attitude",
-    "trouble",
-    "social",
-    "judgment",
-    "dating",
-    "curfew",
-    "truth",
-    "chores",
-    "late",
-    "location",
-    "music-compliment",
-    "movie-compliment",
-    "food-compliment",
-    "pride",
-    "humor",
-    "tired",
-    "confused",
-    "excited",
-    "annoyed",
-  ]);
-  const slangFirst = Boolean(resolved?.confident && slangTopics.has(resolved.topic));
+  const nearExact = Boolean(best && isNearExactMatch(queryNormalized, queryTokens, best));
 
   let result: RewriteResult;
-  if (slangFirst && resolved) {
+  if (exact && best) {
+    const chosen = best.entry.modes[mode] ?? best.entry.modes["full-send"];
+    result = {
+      text: chosen?.text || "Say the real thing, then do the real thing.",
+      cringeScore: chosen?.cringeScore ?? 40,
+      cringeVerdict: chosen?.cringeVerdict ?? "Lethal dad swagger",
+    };
+  } else if (resolved?.confident) {
     result = renderResolvedMeaning(resolved, mode, direction);
-  } else if (highConfidence && best) {
+  } else if (nearExact && best) {
     const chosen = best.entry.modes[mode] ?? best.entry.modes["full-send"];
     result = {
       text: chosen?.text || "Say the real thing, then do the real thing.",
@@ -382,13 +359,10 @@ export function smartMatch(
   } else {
     result = renderResolvedMeaning(
       {
-        plain:
-          direction === "teen-to-parent"
-            ? "They sent a short message. Ask what they mean before guessing the topic."
-            : message.trim(),
+        plain: preservePlainMeaning(message, direction),
         topic: "everyday",
         slangHits: slangHits.map((hit) => hit.term),
-        confident: false,
+        confident: true,
       },
       mode,
       direction,
@@ -405,14 +379,44 @@ export function smartMatch(
   };
 }
 
-function sharesTopic(queryNormalized: string, queryTokens: string[], item: IndexedEntry): boolean {
-  const content = [...new Set(queryTokens.filter((token) => token.length > 2 && !STOP_WORDS.has(token)))];
-  if (content.length === 0) return false;
-  const entryTokens = new Set(
-    tokensOf(`${item.normalized} ${item.entry.category}`).filter((token) => token.length > 2),
-  );
-  const shared = content.filter((token) => entryTokens.has(token) || item.normalized.includes(token));
-  if (shared.length === 0) return false;
-  const strong = shared.filter((token) => token.length >= 4);
-  return strong.length > 0 || shared.length / content.length >= 0.5;
+function contentTokens(tokens: string[]): string[] {
+  return [...new Set(tokens.filter((token) => token.length > 2 && !STOP_WORDS.has(token)))];
+}
+
+function isNearExactMatch(
+  queryNormalized: string,
+  queryTokens: string[],
+  item: IndexedEntry,
+): boolean {
+  if (item.normalized === queryNormalized) return true;
+  const queryContent = contentTokens(queryTokens);
+  const entryContent = contentTokens(tokensOf(item.normalized));
+  if (queryContent.length === 0 || entryContent.length === 0) return false;
+
+  const entrySet = new Set(entryContent);
+  const shared = queryContent.filter((token) => entrySet.has(token));
+  const queryCoverage = shared.length / queryContent.length;
+  const entryCoverage = shared.length / entryContent.length;
+  const fuzzy = jaccard(bigramsOf(queryNormalized), item.bigrams);
+
+  if (shared.length >= 2 && queryCoverage >= 0.66 && entryCoverage >= 0.6) return true;
+  if (fuzzy >= 0.72 && shared.length >= 2 && queryCoverage >= 0.6) return true;
+  if (
+    shared.length === 1 &&
+    queryCoverage === 1 &&
+    shared[0] !== undefined &&
+    shared[0].length >= 5 &&
+    item.entry.category === classifyCategory(queryNormalized)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function preservePlainMeaning(message: string, direction: Direction): string {
+  const trimmed = message.trim().replace(/[.!?]+$/, "");
+  if (direction === "teen-to-parent") {
+    return `They said: ${trimmed}.`;
+  }
+  return trimmed;
 }
