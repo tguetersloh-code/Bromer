@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { anonymizeText } from "@/lib/anonymize";
 import type { RewriteResult } from "@/lib/cringe";
-import { demoRewrite } from "@/lib/demo";
 import { isDemoMode, rewriteWithLlm } from "@/lib/llm";
+import { smartMatch } from "@/lib/smartMatch";
 import {
   MAX_MESSAGE_LENGTH,
   isDirection,
@@ -75,33 +75,30 @@ export async function POST(request: Request) {
   // Pro on the server (PAYWALL_HOOK) before spending LLM tokens on Broiler.
   // Texts are processed in memory only. Do not log, store, or persist them.
 
-  if (isDemoMode()) {
-    return Response.json(
-      publicRewrite(
+  if (!isDemoMode()) {
+    try {
+      const result = await rewriteWithLlm(
         trimmed,
-        demoRewrite(trimmed, selectedMode, selectedDirection),
-        true,
         selectedMode,
         selectedDirection,
-      ),
-    );
+      );
+      return Response.json(
+        publicRewrite(trimmed, result, false, selectedMode, selectedDirection),
+      );
+    } catch {
+      // Live model failed. Fall through to the local library.
+    }
   }
 
-  try {
-    const result = await rewriteWithLlm(
+  return Response.json(
+    publicRewrite(
       trimmed,
+      smartMatch(trimmed, selectedMode, selectedDirection),
+      true,
       selectedMode,
       selectedDirection,
-    );
-    return Response.json(
-      publicRewrite(trimmed, result, false, selectedMode, selectedDirection),
-    );
-  } catch {
-    return Response.json(
-      { error: "The rewrite didn't land. Try again in a moment." },
-      { status: 502 },
-    );
-  }
+    ),
+  );
 }
 
 function publicRewrite(

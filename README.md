@@ -8,7 +8,7 @@ This is a mobile-first Next.js PWA. It can be wrapped later with Capacitor for i
 
 - Next.js App Router, TypeScript, Tailwind CSS
 - `POST /api/rewrite` for generation
-- Built-in demo rewrites when no API key is set
+- Built-in 2,000-entry smart-match library when no API key is set
 
 ## Run locally
 
@@ -74,7 +74,7 @@ Set **one** of these server environment variables. Do not prefix them with `NEXT
 | `XAI_BASE_URL` | Optional xAI base URL override. |
 | `OPENAI_BASE_URL` | Optional OpenAI-compatible base URL override. |
 
-If neither key is set, `/api/rewrite` uses [`src/lib/demo.ts`](src/lib/demo.ts) and the UI shows a demo-mode note.
+If neither key is set, `/api/rewrite` uses the server-side library in [`src/data`](src/data) and [`src/lib/smartMatch.ts`](src/lib/smartMatch.ts). If a live model call fails, the same library is the fallback. The UI still shows a demo-mode note when no key is set.
 
 ## Paywall plug-in
 
