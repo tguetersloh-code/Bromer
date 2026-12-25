@@ -1,4 +1,4 @@
-import type { ModeId, SpiceLevel } from "./modes";
+import type { ModeId } from "./modes";
 
 type TeenIntent =
   | "ghosting"
@@ -164,23 +164,8 @@ function pick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)] as T;
 }
 
-function applyTeenSpice(text: string, spice: SpiceLevel): string {
-  if (spice === "mild") {
-    return text.replace(/\s+/g, " ").trim();
-  }
-  if (spice === "extra") {
-    return `${text} That's the whole plot.`;
-  }
-  return text;
-}
-
-export function demoTeenToParent(
-  message: string,
-  mode: ModeId,
-  spice: SpiceLevel,
-): string {
+export function demoTeenToParent(message: string, mode: ModeId): string {
   const intent = detectTeenIntent(message);
   const pool = intent === "generic" ? GENERIC[mode] : LINES[intent][mode];
-  const raw = pick(pool).replaceAll("{gloss}", glossTeen(message));
-  return applyTeenSpice(raw, spice);
+  return pick(pool).replaceAll("{gloss}", glossTeen(message));
 }

@@ -8,7 +8,6 @@ type OutputCardProps = {
   output: string;
   loading: boolean;
   copied: boolean;
-  shared: boolean;
   cringeScore: number | null;
   cringeVerdict: string;
   heading: string;
@@ -16,7 +15,6 @@ type OutputCardProps = {
   emptyHint: string;
   meterLabel?: string;
   onCopy: () => void;
-  onShare: () => void;
   onShareCard: () => void;
 };
 
@@ -26,7 +24,6 @@ export function OutputCard({
   output,
   loading,
   copied,
-  shared,
   cringeScore,
   cringeVerdict,
   heading,
@@ -34,7 +31,6 @@ export function OutputCard({
   emptyHint,
   meterLabel,
   onCopy,
-  onShare,
   onShareCard,
 }: OutputCardProps) {
   return (
@@ -46,14 +42,9 @@ export function OutputCard({
         className="flex items-center justify-between gap-3 border-b-2 border-ink px-4 py-3 text-white"
         style={{ backgroundColor: modeColor }}
       >
-        <div>
-          <p className="font-display text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/80">
-            Bromer drop
-          </p>
-          <h2 className="font-display text-xl font-extrabold tracking-[-0.04em]">
-            {heading}
-          </h2>
-        </div>
+        <h2 className="font-display text-xl font-extrabold tracking-[-0.04em]">
+          {heading}
+        </h2>
         <span className="rounded-full border-2 border-white bg-white/15 px-2.5 py-1 font-display text-[11px] font-extrabold uppercase tracking-wide">
           {modeName}
         </span>
@@ -70,7 +61,7 @@ export function OutputCard({
         {output && cringeScore !== null ? (
           <CringeMeter score={cringeScore} verdict={cringeVerdict} label={meterLabel} />
         ) : null}
-        <div className="mt-4 grid grid-cols-3 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={onCopy}
@@ -81,19 +72,11 @@ export function OutputCard({
           </button>
           <button
             type="button"
-            onClick={onShare}
-            disabled={!output}
-            className="sticker-sm pressable h-12 rounded-2xl bg-purple font-display text-sm font-extrabold text-white disabled:opacity-40"
-          >
-            {shared ? "Shared" : "Share"}
-          </button>
-          <button
-            type="button"
             onClick={onShareCard}
             disabled={!output}
             className="sticker-sm pressable h-12 rounded-2xl bg-orange font-display text-sm font-extrabold text-white disabled:opacity-40"
           >
-            Card
+            Share Card
           </button>
         </div>
       </div>

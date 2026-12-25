@@ -46,7 +46,7 @@ export function PaywallModal({
         <div className="p-5">
           <p className="text-sm leading-6 text-ink-soft">
             Watch a short ad for one free off-the-rails roast, or unlock Bromer
-            Pro once for unlimited Broiler, spice, and no ads.
+            Pro once for unlimited Broiler and no ads.
           </p>
           <button
             type="button"
@@ -72,7 +72,7 @@ export function PaywallModal({
               No banner ads
             </li>
             <li className="rounded-2xl border-2 border-ink bg-[#EDE9FE] px-3 py-2">
-              Spice toggle: mild, standard, extra
+              Full off-the-rails roast with receipts
             </li>
           </ul>
           <div className="mt-3 flex items-center justify-between text-sm">
