@@ -30,9 +30,11 @@ npm start
 src/app/page.tsx              Home screen
 src/app/api/rewrite/route.ts  Server rewrite endpoint
 src/components/BromerApp.tsx  Main UI, copy/share, paywall, preview toggle
+src/components/OutputCard.tsx Result card with the Cringe Meter
 src/components/AdBanner.tsx   Free-user banner
 src/components/PaywallModal.tsx
 src/lib/prompts.ts            System prompts for all four modes
+src/lib/cringe.ts             Cringe score parsing and demo bands
 src/lib/demo.ts               Offline/demo generator
 src/lib/llm.ts                OpenAI-compatible LLM client
 src/lib/monetization.ts       Free vs Pro gate
@@ -51,6 +53,8 @@ The four system prompts live in [`src/lib/prompts.ts`](src/lib/prompts.ts):
 | Broiler | Pro | Harsh, funny, slang-heavy roast that still delivers the ask. |
 
 Pro also hides ads and unlocks the Spice toggle (`mild` / `standard` / `extra`).
+
+Every rewrite also returns a **Cringe Meter**: `cringeScore` (0–100) and a short `cringeVerdict`. LandIt usually scores low, Lowkey stays subtle, Full Send sits in the fun middle, and Broiler scores bold/chaotic. Demo mode invents mode-appropriate scores when no API key is set.
 
 ## LLM key
 

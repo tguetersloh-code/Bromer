@@ -68,17 +68,22 @@ export async function POST(request: Request) {
   // Pro on the server (PAYWALL_HOOK) before spending LLM tokens on Broiler.
 
   if (isDemoMode()) {
+    const result = demoRewrite(trimmed, selectedMode, spiceLevel);
     return Response.json({
-      text: demoRewrite(trimmed, selectedMode, spiceLevel),
+      text: result.text,
+      cringeScore: result.cringeScore,
+      cringeVerdict: result.cringeVerdict,
       demo: true,
       mode: selectedMode,
     });
   }
 
   try {
-    const text = await rewriteWithLlm(trimmed, selectedMode, spiceLevel);
+    const result = await rewriteWithLlm(trimmed, selectedMode, spiceLevel);
     return Response.json({
-      text,
+      text: result.text,
+      cringeScore: result.cringeScore,
+      cringeVerdict: result.cringeVerdict,
       demo: false,
       mode: selectedMode,
     });

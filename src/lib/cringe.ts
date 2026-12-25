@@ -1,0 +1,142 @@
+import type { ModeId, SpiceLevel } from "./modes";
+
+export type RewriteResult = {
+  text: string;
+  cringeScore: number;
+  cringeVerdict: string;
+};
+
+const VERDICTS = {
+  passed: "Vibe check passed",
+  dad: "Slight dad aura",
+  middle: "Fun, not fatal",
+  tryhard: "Try-hard alert",
+  boomer: "Certified Boomer",
+  chaos: "Bold chaos",
+  weaponized: "Weaponized cringe",
+} as const;
+
+export function clampCringeScore(value: unknown): number | null {
+  const numeric =
+    typeof value === "number"
+      ? value
+      : typeof value === "string"
+        ? Number(value)
+        : NaN;
+  if (!Number.isFinite(numeric)) return null;
+  return Math.max(0, Math.min(100, Math.round(numeric)));
+}
+
+export function verdictForScore(score: number, mode?: ModeId): string {
+  if (score <= 20) return VERDICTS.passed;
+  if (score <= 34) return VERDICTS.dad;
+  if (score <= 52) return VERDICTS.middle;
+  if (score <= 68) return VERDICTS.tryhard;
+  if (mode === "broiler" && score <= 84) return VERDICTS.chaos;
+  if (score <= 84) return VERDICTS.boomer;
+  return VERDICTS.weaponized;
+}
+
+export function sanitizeVerdict(value: unknown, score: number, mode?: ModeId): string {
+  if (typeof value !== "string") return verdictForScore(score, mode);
+  const trimmed = value.trim().replace(/\s+/g, " ");
+  const words = trimmed.split(" ").filter(Boolean);
+  if (words.length < 2 || words.length > 5 || trimmed.length > 32) {
+    return verdictForScore(score, mode);
+  }
+  return trimmed;
+}
+
+function extractJsonObject(raw: string): unknown {
+  const trimmed = raw.trim();
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const start = trimmed.indexOf("{");
+    const end = trimmed.lastIndexOf("}");
+    if (start === -1 || end <= start) return null;
+    try {
+      return JSON.parse(trimmed.slice(start, end + 1));
+    } catch {
+      return null;
+    }
+  }
+}
+
+export function parseRewritePayload(
+  raw: string,
+  mode: ModeId,
+): RewriteResult | null {
+  const parsed = extractJsonObject(raw);
+  if (!parsed || typeof parsed !== "object") return null;
+
+  const record = parsed as {
+    rewrite?: unknown;
+    text?: unknown;
+    cringeScore?: unknown;
+    cringeVerdict?: unknown;
+  };
+  const rewrite =
+    typeof record.rewrite === "string"
+      ? record.rewrite.trim()
+      : typeof record.text === "string"
+        ? record.text.trim()
+        : "";
+  if (!rewrite) return null;
+
+  const score = clampCringeScore(record.cringeScore);
+  if (score === null) return null;
+
+  return {
+    text: rewrite.replace(/^["'\s]+|["'\s]+$/g, ""),
+    cringeScore: score,
+    cringeVerdict: sanitizeVerdict(record.cringeVerdict, score, mode),
+  };
+}
+
+const DEMO_BANDS: Record<
+  ModeId,
+  { min: number; max: number; verdicts: string[] }
+> = {
+  landit: {
+    min: 8,
+    max: 18,
+    verdicts: ["Vibe check passed", "Clean landing", "No cringe detected"],
+  },
+  lowkey: {
+    min: 16,
+    max: 30,
+    verdicts: ["Slight dad aura", "Soft launch", "Lowkey safe"],
+  },
+  "full-send": {
+    min: 38,
+    max: 56,
+    verdicts: ["Fun, not fatal", "Middle of the group chat", "Slang with a pulse"],
+  },
+  broiler: {
+    min: 68,
+    max: 88,
+    verdicts: ["Bold chaos", "Weaponized cringe", "Roast with receipts"],
+  },
+};
+
+function spiceAdjust(score: number, spice: SpiceLevel, mode: ModeId): number {
+  if (spice === "mild") return Math.max(0, score - (mode === "landit" ? 2 : 6));
+  if (spice === "extra") return Math.min(100, score + (mode === "broiler" ? 6 : 8));
+  return score;
+}
+
+export function demoCringe(
+  mode: ModeId,
+  spice: SpiceLevel,
+): Pick<RewriteResult, "cringeScore" | "cringeVerdict"> {
+  const band = DEMO_BANDS[mode];
+  const raw =
+    band.min + Math.floor(Math.random() * (band.max - band.min + 1));
+  const cringeScore = spiceAdjust(raw, spice, mode);
+  const verdicts = band.verdicts;
+  const cringeVerdict =
+    verdicts[Math.floor(Math.random() * verdicts.length)] ??
+    verdictForScore(cringeScore, mode);
+  return { cringeScore, cringeVerdict };
+}

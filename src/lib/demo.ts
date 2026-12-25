@@ -1,3 +1,4 @@
+import { demoCringe, type RewriteResult } from "./cringe";
 import type { ModeId, SpiceLevel } from "./modes";
 
 type Intent =
@@ -379,10 +380,17 @@ function applySpice(text: string, mode: ModeId, spice: SpiceLevel): string {
   return `${text} For real.`;
 }
 
-export function demoRewrite(message: string, mode: ModeId, spice: SpiceLevel): string {
+export function demoRewrite(
+  message: string,
+  mode: ModeId,
+  spice: SpiceLevel,
+): RewriteResult {
   const intent = detectIntent(message);
   const ask = softenAsk(message);
   const pool = intent === "generic" ? GENERIC[mode] : LINES[intent][mode];
   const raw = pick(pool).replaceAll("{ask}", ask);
-  return applySpice(raw, mode, spice);
+  return {
+    text: applySpice(raw, mode, spice),
+    ...demoCringe(mode, spice),
+  };
 }

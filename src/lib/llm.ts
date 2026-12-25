@@ -1,3 +1,4 @@
+import { parseRewritePayload, type RewriteResult } from "./cringe";
 import { buildSystemPrompt, buildUserPrompt } from "./prompts";
 import type { ModeId, SpiceLevel } from "./modes";
 
@@ -77,7 +78,7 @@ export async function rewriteWithLlm(
   message: string,
   mode: ModeId,
   spice: SpiceLevel,
-): Promise<string> {
+): Promise<RewriteResult> {
   const provider = getProviderConfig();
   if (!provider) {
     throw new Error("No LLM provider configured");
@@ -97,7 +98,8 @@ export async function rewriteWithLlm(
       body: JSON.stringify({
         model: provider.model,
         temperature,
-        max_tokens: 220,
+        max_tokens: 320,
+        response_format: { type: "json_object" },
         messages: [
           { role: "system", content: buildSystemPrompt(mode, spice) },
           { role: "user", content: buildUserPrompt(message) },
@@ -115,7 +117,11 @@ export async function rewriteWithLlm(
     if (!text) {
       throw new Error("LLM returned an empty rewrite");
     }
-    return text.replace(/^["'\s]+|["'\s]+$/g, "");
+    const parsed = parseRewritePayload(text, mode);
+    if (!parsed) {
+      throw new Error("LLM returned an invalid rewrite payload");
+    }
+    return parsed;
   } finally {
     clearTimeout(timeout);
   }

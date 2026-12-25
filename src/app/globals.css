@@ -72,9 +72,17 @@ textarea {
   animation: translate-pulse 0.9s ease-in-out infinite;
 }
 
+.cringe-fill {
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-translate {
     animation: none;
     opacity: 0.35;
+  }
+
+  .cringe-fill {
+    transition: none;
   }
 }

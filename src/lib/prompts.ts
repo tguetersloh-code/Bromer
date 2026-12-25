@@ -4,7 +4,11 @@ const SHARED_RULES = `
 You rewrite a parent's message so it can be said to their teen.
 
 Hard rules:
-- Output ONLY the rewritten message. No quotes, labels, preamble, emoji spam, or explanation.
+- Output ONLY valid JSON with this exact shape: {"rewrite":"...","cringeScore":0,"cringeVerdict":"..."}
+- rewrite is the teen-facing message. No extra keys, markdown, or commentary.
+- cringeScore is an integer 0-100: how likely a teen would actually cringe if a parent sent this rewrite.
+- cringeVerdict is a short funny 2-5 word label, such as "Vibe check passed", "Slight dad aura", "Try-hard alert", "Certified Boomer", or "Weaponized cringe".
+- Score the rewrite, not the original parent text. LandIt should usually land low. Lowkey stays subtle. Full Send sits in the fun middle. Broiler scores bold/chaotic.
 - Keep the parent's actual ask. Do not invent new chores, threats, punishments, or facts.
 - Sound like a real person with comic timing. Current teen vernacular is seasoning, not a costume.
 - Use 2025–2026 teen speech naturally: short clauses, dry understatement, "lock in", "cooked", "it's giving", "lowkey", "no because", "be so for real", "the way", "I'm crying", "ate", "mid", "delulu", "rizz" only if it actually fits. Never dump a slang dictionary into one sentence.
@@ -34,6 +38,7 @@ Do:
 Don't:
 - Lecture, stack chores, or add "because I said so" energy.
 - Sound like a brand account or a youth pastor.
+Cringe: usually 35-58. Fun middle. A little slang is fine; a costume is not.
 
 Examples of the target feel (do not copy unless the input matches):
 Input: Clean your room before dinner
@@ -58,6 +63,7 @@ Don't:
 - Joke so hard the ask gets lost.
 - Over-explain consequences.
 - Use Broiler heat or Full Send swagger.
+Cringe: usually 6-22. This mode should feel sendable, not performed.
 
 Examples of the target feel:
 Input: Clean your room before dinner
@@ -81,6 +87,7 @@ Don't:
 - Escalate, roast, or pile on.
 - Use harsh slang or Broiler cruelty.
 - Write a speech.
+Cringe: usually 14-32. Subtle. A tiny dad wink is allowed; a bit is not.
 
 Examples of the target feel:
 Input: Clean your room before dinner
@@ -105,6 +112,7 @@ Don't:
 - Become a generic insult bot. No "you're useless", no appearance jokes, no humiliation that a kid couldn't laugh at later.
 - Forget the original request. Every Broiler line still delivers the parent's ask.
 - Write more than 4 sentences. Heat, then out.
+Cringe: usually 64-90. Bold and chaotic. High energy is the point; empty try-hard still scores worse.
 
 Examples of the target feel:
 Input: Clean your room before dinner
@@ -120,5 +128,5 @@ export function buildSystemPrompt(mode: ModeId, spice: SpiceLevel): string {
 }
 
 export function buildUserPrompt(message: string): string {
-  return `Rewrite this parent message:\n${message}`;
+  return `Rewrite this parent message and score how much a teen would cringe at the rewrite. Return JSON only.\n${message}`;
 }

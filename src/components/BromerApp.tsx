@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AdBanner } from "@/components/AdBanner";
 import { BromerMark } from "@/components/BromerMark";
+import { OutputCard } from "@/components/OutputCard";
 import { PaywallModal } from "@/components/PaywallModal";
 import {
   EXAMPLE_PROMPTS,
@@ -22,6 +23,8 @@ import {
 
 type RewriteResponse = {
   text?: string;
+  cringeScore?: number;
+  cringeVerdict?: string;
   demo?: boolean;
   error?: string;
 };
@@ -31,6 +34,8 @@ export function BromerApp() {
   const [mode, setMode] = useState<ModeId>("full-send");
   const [spice, setSpice] = useState<SpiceLevel>("standard");
   const [output, setOutput] = useState("");
+  const [cringeScore, setCringeScore] = useState<number | null>(null);
+  const [cringeVerdict, setCringeVerdict] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [demo, setDemo] = useState(true);
@@ -81,6 +86,8 @@ export function BromerApp() {
     setError("");
     setCopied(false);
     setShared(false);
+    setCringeScore(null);
+    setCringeVerdict("");
 
     try {
       const response = await fetch("/api/rewrite", {
@@ -93,11 +100,18 @@ export function BromerApp() {
         }),
       });
       const data = (await response.json()) as RewriteResponse;
-      if (!response.ok || !data.text) {
+      if (
+        !response.ok ||
+        !data.text ||
+        typeof data.cringeScore !== "number" ||
+        !data.cringeVerdict
+      ) {
         setError(data.error || "The rewrite didn't land. Try again.");
         return;
       }
       setOutput(data.text);
+      setCringeScore(data.cringeScore);
+      setCringeVerdict(data.cringeVerdict);
       if (typeof data.demo === "boolean") setDemo(data.demo);
     } catch {
       setError("Couldn't reach Bromer. Check your connection and try again.");
@@ -322,36 +336,17 @@ export function BromerApp() {
           </p>
         ) : null}
 
-        <section className="relative mt-5 min-h-40 overflow-hidden rounded-3xl border border-line bg-paper-2 p-4 shadow-[var(--shadow)]">
-          {loading ? (
-            <span className="translate-bar animate-translate absolute inset-y-6 w-28" />
-          ) : null}
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-ink">Teen version</h2>
-            <span className="text-xs text-ink-soft">{selectedMode.name}</span>
-          </div>
-          <p className="mt-3 min-h-20 text-base leading-7 text-ink">
-            {output || "The rewrite lands here. Copy it, share it, send it."}
-          </p>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={copyOutput}
-              disabled={!output}
-              className="h-11 rounded-2xl border border-line bg-paper text-sm font-semibold text-ink disabled:opacity-40"
-            >
-              {copied ? "Copied" : "Copy"}
-            </button>
-            <button
-              type="button"
-              onClick={shareOutput}
-              disabled={!output}
-              className="h-11 rounded-2xl bg-accent text-sm font-semibold text-paper-2 disabled:opacity-40"
-            >
-              {shared ? "Shared" : "Share"}
-            </button>
-          </div>
-        </section>
+        <OutputCard
+          modeName={selectedMode.name}
+          output={output}
+          loading={loading}
+          copied={copied}
+          shared={shared}
+          cringeScore={cringeScore}
+          cringeVerdict={cringeVerdict}
+          onCopy={copyOutput}
+          onShare={shareOutput}
+        />
 
         <footer className="mt-6 space-y-3 pb-2 text-xs leading-5 text-ink-soft">
           <p>Preview unlock: test Free and Pro before store billing is connected.</p>
