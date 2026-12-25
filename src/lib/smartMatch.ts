@@ -2,6 +2,7 @@ import { anonymizeText } from "./anonymize";
 import type { RewriteResult } from "./cringe";
 import { libraryFor, type LibraryEntry } from "./library";
 import type { Direction, ModeId } from "./modes";
+import { findSlangHits, renderResolvedMeaning, resolveMeaning } from "./slang";
 
 const STOP_WORDS = new Set([
   "a",
@@ -52,7 +53,13 @@ const STOP_WORDS = new Set([
   "dont",
   "right",
   "like",
+  "really",
+  "very",
   "just",
+  "about",
+  "some",
+  "any",
+  "all",
 ]);
 
 const SHORTHAND: Array<[RegExp, string]> = [
@@ -95,7 +102,7 @@ const CATEGORY_HINTS: Record<string, string[]> = {
   attitude: ["attitude", "eye roll", "ghost", "reply", "tone", "ignore", "k."],
   morning: ["wake", "bus", "late", "school", "alarm", "morning"],
   sports: ["practice", "coach", "game", "team", "sport", "quit"],
-  appearance: ["clothes", "hair", "dress", "outfit", "hoodie", "makeup"],
+  appearance: ["clothes", "hair", "dress", "outfit", "hoodie", "makeup", "drip", "fit", "kicks", "shoes"],
   dinner: ["dinner", "grocery", "eat", "food", "hungry", "fast food", "fridge"],
   siblings: ["sibling", "brother", "sister", "share", "borrow", "room"],
   dating: ["crush", "date", "dating", "breakup", "situationship", "boyfriend", "girlfriend"],
@@ -325,13 +332,87 @@ export function smartMatch(
     }
   }
 
-  const chosen = best?.entry.modes[mode] ?? best?.entry.modes["full-send"];
-  const text = preserveDetails(message, chosen?.text || "Say the real thing. Then do the real thing.");
+  const resolved = resolveMeaning(message, direction);
+  const slangHits = findSlangHits(message);
+  const sharedTopic = best ? sharesTopic(queryNormalized, queryTokens, best) : false;
+  const exact = Boolean(best && best.normalized === queryNormalized);
+  const highConfidence = exact || (bestScore >= 0.62 && sharedTopic);
+  const slangTopics = new Set([
+    "style-compliment",
+    "mood",
+    "money",
+    "time",
+    "food",
+    "reaction",
+    "mistake",
+    "attitude",
+    "trouble",
+    "social",
+    "judgment",
+    "dating",
+    "curfew",
+    "truth",
+    "chores",
+    "late",
+    "location",
+    "music-compliment",
+    "movie-compliment",
+    "food-compliment",
+    "pride",
+    "humor",
+    "tired",
+    "confused",
+    "excited",
+    "annoyed",
+  ]);
+  const slangFirst = Boolean(resolved?.confident && slangTopics.has(resolved.topic));
+
+  let result: RewriteResult;
+  if (slangFirst && resolved) {
+    result = renderResolvedMeaning(resolved, mode, direction);
+  } else if (highConfidence && best) {
+    const chosen = best.entry.modes[mode] ?? best.entry.modes["full-send"];
+    result = {
+      text: chosen?.text || "Say the real thing, then do the real thing.",
+      cringeScore: chosen?.cringeScore ?? 40,
+      cringeVerdict: chosen?.cringeVerdict ?? "Lethal dad swagger",
+    };
+  } else if (resolved) {
+    result = renderResolvedMeaning(resolved, mode, direction);
+  } else {
+    result = renderResolvedMeaning(
+      {
+        plain:
+          direction === "teen-to-parent"
+            ? "They sent a short message. Ask what they mean before guessing the topic."
+            : message.trim(),
+        topic: "everyday",
+        slangHits: slangHits.map((hit) => hit.term),
+        confident: false,
+      },
+      mode,
+      direction,
+    );
+  }
+
+  const text = preserveDetails(message, result.text);
   return {
     text,
-    cringeScore: chosen?.cringeScore ?? 40,
-    cringeVerdict: chosen?.cringeVerdict ?? "Lethal dad swagger",
+    cringeScore: result.cringeScore,
+    cringeVerdict: result.cringeVerdict,
     anonymizedOriginal: anonymizeText(message),
     anonymizedRewrite: anonymizeText(text),
   };
+}
+
+function sharesTopic(queryNormalized: string, queryTokens: string[], item: IndexedEntry): boolean {
+  const content = [...new Set(queryTokens.filter((token) => token.length > 2 && !STOP_WORDS.has(token)))];
+  if (content.length === 0) return false;
+  const entryTokens = new Set(
+    tokensOf(`${item.normalized} ${item.entry.category}`).filter((token) => token.length > 2),
+  );
+  const shared = content.filter((token) => entryTokens.has(token) || item.normalized.includes(token));
+  if (shared.length === 0) return false;
+  const strong = shared.filter((token) => token.length >= 4);
+  return strong.length > 0 || shared.length / content.length >= 0.5;
 }

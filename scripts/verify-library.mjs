@@ -63,6 +63,188 @@ const cases = [
   { direction: "teen-to-parent", mode: "broiler", message: "can i get $40 for doordash fr" },
   { direction: "teen-to-parent", mode: "full-send", message: "wyd later can u pick me up" },
   { direction: "teen-to-parent", mode: "landit", message: "coach benched me for no reson" },
+  {
+    direction: "teen-to-parent",
+    mode: "landit",
+    message: "that drip is tight",
+    mustInclude: [/outfit|style|sharp|clothes/i],
+    mustNotInclude: [/money/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "full-send",
+    message: "your fit is clean",
+    mustInclude: [/outfit|fit|sharp|style/i],
+    mustNotInclude: [/pay someone to clean|chore/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "lowkey",
+    message: "those kicks are fire",
+    mustInclude: [/shoe|kicks/i],
+    mustNotInclude: [/^What they mean: K\.?$/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "landit",
+    message: "I'm tight rn",
+    mustInclude: [/annoyed|mad|angry/i],
+    mustNotInclude: [/money/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "landit",
+    message: "money is tight rn",
+    mustInclude: [/money|short/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "full-send",
+    message: "no cap this food is bussin",
+    mustInclude: [/food|good/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "broiler",
+    message: "my teacher is tweaking",
+    mustInclude: [/overreact|irrational|tweaking/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "landit",
+    message: "he fumbled so hard",
+    mustInclude: [/messed up|opportunity|fumble/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "lowkey",
+    message: "stop yapping",
+    mustInclude: [/talk/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "full-send",
+    message: "I'm cooked on this math test",
+    mustInclude: [/trouble|badly|cooked|test/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "landit",
+    message: "she ghosted me",
+    mustInclude: [/ignor|reply|ghost/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "landit",
+    message: "bet I'll be home at 10",
+    mustInclude: [/home|10/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "lowkey",
+    message: "that's mid",
+    mustInclude: [/mediocre|mid/i],
+  },
+  {
+    direction: "teen-to-parent",
+    mode: "full-send",
+    message: "he's got mad rizz",
+    mustInclude: [/charm|rizz/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "landit",
+    message: "nice outfit",
+    mustInclude: [/fit|outfit|drip|clean/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "full-send",
+    message: "where are you right now",
+    mustInclude: [/where/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "landit",
+    message: "clean your room",
+    mustInclude: [/room|clean/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "lowkey",
+    message: "you're late",
+    mustInclude: [/late/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "full-send",
+    message: "I really like this song",
+    mustInclude: [/song|track|fire|slaps|hits/i],
+    mustNotInclude: [/money|venmo|allowance|budget|chore|curfew/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "landit",
+    message: "That movie was really good",
+    mustInclude: [/movie|film|show/i],
+    mustNotInclude: [/money|chore|curfew/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "full-send",
+    message: "This dinner is delicious",
+    mustInclude: [/food|dinner|bussin|hits/i],
+    mustNotInclude: [/money|chore|curfew/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "landit",
+    message: "You look great",
+    mustInclude: [/fit|outfit|drip|look/i],
+    mustNotInclude: [/money|chore|curfew/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "full-send",
+    message: "Good job today",
+    mustInclude: [/good job|locked|W|proud|business/i],
+    mustNotInclude: [/money|chore|curfew/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "landit",
+    message: "I'm proud of you",
+    mustInclude: [/proud|good job|W/i],
+    mustNotInclude: [/money|chore|curfew/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "broiler",
+    message: "That's hilarious",
+    mustInclude: [/funny|hilarious|laugh/i],
+    mustNotInclude: [/money|chore|curfew/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "lowkey",
+    message: "You're funny",
+    mustInclude: [/funny/i],
+    mustNotInclude: [/money|chore|curfew/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "full-send",
+    message: "I'm so tired",
+    mustInclude: [/tired|cooked|sleep|battery|energy/i],
+    mustNotInclude: [/money|chore|curfew/i],
+  },
+  {
+    direction: "parent-to-teen",
+    mode: "landit",
+    message: "I don't understand what you mean",
+    mustInclude: [/understand|confused|mean/i],
+    mustNotInclude: [/money|chore|curfew/i],
+  },
 ];
 
 const base = process.env.BROMER_URL || "http://127.0.0.1:3000";
@@ -70,12 +252,21 @@ const base = process.env.BROMER_URL || "http://127.0.0.1:3000";
 async function runCases() {
   for (const testCase of cases) {
     const started = Date.now();
-    const response = await fetch(`${base}/api/rewrite`, {
+    let response = await fetch(`${base}/api/rewrite`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(testCase),
     });
-    const data = await response.json();
+    let data = await response.json();
+    if (response.status === 429) {
+      await new Promise((resolve) => setTimeout(resolve, 61000));
+      response = await fetch(`${base}/api/rewrite`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(testCase),
+      });
+      data = await response.json();
+    }
     const elapsed = Date.now() - started;
     if (!response.ok || !data.text) {
       throw new Error(`Rewrite failed for "${testCase.message}": ${data.error || response.status}`);
@@ -90,11 +281,95 @@ async function runCases() {
     if (typeof data.cringeScore !== "number" || !data.cringeVerdict) {
       throw new Error(`Missing meter fields for "${testCase.message}"`);
     }
+    for (const pattern of testCase.mustInclude ?? []) {
+      if (!pattern.test(text)) {
+        throw new Error(`"${testCase.message}" missed ${pattern}: ${text}`);
+      }
+    }
+    for (const pattern of testCase.mustNotInclude ?? []) {
+      if (pattern.test(text)) {
+        throw new Error(`"${testCase.message}" wrongly included ${pattern}: ${text}`);
+      }
+    }
     console.log(
       `[${elapsed}ms] ${testCase.direction} ${testCase.mode} :: ${testCase.message} => ${text}`,
     );
   }
+
+  console.log("=== that drip is tight across modes ===");
+  const dripOutputs = [];
+  for (const mode of modes) {
+    let response = await fetch(`${base}/api/rewrite`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: "that drip is tight",
+        mode,
+        direction: "teen-to-parent",
+      }),
+    });
+    let data = await response.json();
+    if (response.status === 429) {
+      await new Promise((resolve) => setTimeout(resolve, 61000));
+      response = await fetch(`${base}/api/rewrite`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: "that drip is tight",
+          mode,
+          direction: "teen-to-parent",
+        }),
+      });
+      data = await response.json();
+    }
+    const text = String(data.text || "");
+    if (!/outfit|style|sharp|clothes/i.test(text) || /money/i.test(text)) {
+      throw new Error(`drip/${mode} failed: ${text}`);
+    }
+    dripOutputs.push(text);
+    console.log(`${mode}: ${text}`);
+  }
+  if (new Set(dripOutputs).size < 4) {
+    throw new Error("drip translations were not mode-distinct");
+  }
+
+  console.log("=== I really like this song across modes ===");
+  const songOutputs = [];
+  for (const mode of modes) {
+    let response = await fetch(`${base}/api/rewrite`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: "I really like this song",
+        mode,
+        direction: "parent-to-teen",
+      }),
+    });
+    let data = await response.json();
+    if (response.status === 429) {
+      await new Promise((resolve) => setTimeout(resolve, 61000));
+      response = await fetch(`${base}/api/rewrite`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: "I really like this song",
+          mode,
+          direction: "parent-to-teen",
+        }),
+      });
+      data = await response.json();
+    }
+    const text = String(data.text || "");
+    if (!/song|track|fire|slaps|hits/i.test(text) || /money|venmo|allowance|budget/i.test(text)) {
+      throw new Error(`song/${mode} failed: ${text}`);
+    }
+    songOutputs.push(text);
+    console.log(`${mode}: ${text}`);
+  }
+  if (new Set(songOutputs).size < 4) {
+    throw new Error("song translations were not mode-distinct");
+  }
 }
 
 await runCases();
-console.log("Library verification passed: 1000 + 1000 unique entries and 12 custom rewrites.");
+console.log("Library verification passed: 1000 + 1000 unique entries and expanded slang rewrites.");
