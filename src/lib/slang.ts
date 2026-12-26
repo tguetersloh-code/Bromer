@@ -637,7 +637,7 @@ export function renderResolvedMeaning(
       else if (mode === "lowkey") text = "Nice outfit.";
       else if (mode === "broiler") {
         text =
-          "Translation: the outfit showed up dressed like it pays rent. That drip is tight means the clothes look awesome, not that the budget is crying.";
+          "Translation: the outfit showed up dressed like it pays rent. The clothes look awesome, not like the budget is crying.";
       } else {
         text = "They're complimenting the outfit. That style looks really sharp.";
       }
@@ -645,21 +645,21 @@ export function renderResolvedMeaning(
         if (mode === "landit") text = "Those shoes look really good.";
         else if (mode === "lowkey") text = "Nice shoes.";
         else if (mode === "broiler") {
-          text = "Those kicks are fire means the shoes look excellent. The sneakers understood the assignment.";
+          text = "The shoes look excellent. The sneakers understood the assignment.";
         } else text = "They're complimenting the shoes. Those shoes look really good.";
       }
       if (meaning.plain.toLowerCase().includes("car looks sharp")) {
         if (mode === "landit") text = "Your car looks sharp.";
         else if (mode === "lowkey") text = "Clean car.";
         else if (mode === "broiler") {
-          text = "Your whip is clean means the car looks sharp. The ride showed up detailed and employed.";
+          text = "The car looks sharp. The ride showed up detailed and employed.";
         } else text = "They're saying the car looks sharp.";
       }
     if (meaning.plain.toLowerCase().includes("outfit looks sharp") && !meaning.plain.toLowerCase().includes("really good and sharp")) {
         if (mode === "landit") text = "That outfit looks sharp.";
         else if (mode === "lowkey") text = "Clean outfit.";
         else if (mode === "broiler") {
-          text = "Your fit is clean means the outfit looks sharp. The clothes showed up pressed and employed.";
+          text = "The outfit looks sharp. The clothes showed up pressed and employed.";
         } else text = "They're saying the outfit looks sharp.";
       }
     } else if (mode === "landit") {
@@ -669,7 +669,7 @@ export function renderResolvedMeaning(
     } else if (mode === "broiler") {
       text = `${meaning.plain} The slang was loud. The meaning was not.`;
     } else {
-      text = `Straight version: ${meaning.plain}`;
+      text = meaning.plain;
     }
   } else if (meaning.topic === "music-compliment") {
     if (mode === "landit") text = "Okay, this song actually slaps.";
@@ -678,19 +678,19 @@ export function renderResolvedMeaning(
       text = "Yo, this track is straight fire — throw it on aux before I start throwing up signs in the driveway.";
     } else text = "This track is straight fire, no cap.";
   } else if (meaning.topic === "birthday") {
-    if (mode === "landit") text = "Happy birthday.";
-    else if (mode === "lowkey") text = "happy birthday. cake later.";
-    else if (mode === "broiler") text = "happy birthday. another year unlocked and the cake is not optional.";
-    else text = "happy birthday. today's your W.";
+    if (mode === "landit") text = "Happy birthday to you.";
+    else if (mode === "lowkey") text = "birthday. cake later.";
+    else if (mode === "broiler") text = "another year unlocked and the cake is not optional. enjoy the day.";
+    else text = "birthday W. enjoy the day.";
   } else if (meaning.topic === "affection") {
-    if (mode === "landit") text = "I love you.";
+    if (mode === "landit") text = "Love you, always.";
     else if (mode === "lowkey") text = "love you.";
-    else if (mode === "broiler") text = "I love you. that is the whole message, no side quest.";
-    else text = "love you. real talk.";
+    else if (mode === "broiler") text = "Love you. that is the whole message, no side quest.";
+    else text = "love you. that is the whole message.";
   } else if (meaning.topic === "miss") {
-    if (mode === "landit") text = "I miss you.";
+    if (mode === "landit") text = "Miss you a lot.";
     else if (mode === "lowkey") text = "miss you.";
-    else if (mode === "broiler") text = "I miss you. the house is too quiet and that is not a metaphor.";
+    else if (mode === "broiler") text = "Miss you. the house is too quiet and that is not a metaphor.";
     else text = "miss you. come say hi.";
   } else if (meaning.topic === "thanks") {
     if (mode === "landit") text = "Thank you.";
@@ -703,25 +703,25 @@ export function renderResolvedMeaning(
     else if (mode === "broiler") text = "Venmo is not a personality. make a budget before the next ask.";
     else text = "no Venmo. make a budget first.";
   } else if (meaning.topic === "school-checkin") {
-    if (mode === "landit") text = "How was school?";
+    if (mode === "landit") text = "How did school go?";
     else if (mode === "lowkey") text = "school okay?";
-    else if (mode === "broiler") text = "how was school? I want the real recap, not the one-word trailer.";
-    else text = "how was school? give me the real version.";
+    else if (mode === "broiler") text = "how did school go? I want the real recap, not the one-word trailer.";
+    else text = "how did school go? give me the real version.";
   } else if (meaning.topic === "praise") {
-    if (mode === "landit") text = "You did great.";
+    if (mode === "landit") text = "That was a big W.";
     else if (mode === "lowkey") text = "you did good.";
-    else if (mode === "broiler") text = "you did great. the scoreboard and I both noticed.";
-    else text = "you did great. big W.";
+    else if (mode === "broiler") text = "that was a big W. the scoreboard and I both noticed.";
+    else text = "big W today.";
   } else if (meaning.topic === "apology-late") {
-    if (mode === "landit") text = "Sorry I'm late.";
+    if (mode === "landit") text = "My bad, I showed up late.";
     else if (mode === "lowkey") text = "my bad, late.";
-    else if (mode === "broiler") text = "sorry I'm late. the clock won this round.";
-    else text = "sorry I'm late. that's on me.";
+    else if (mode === "broiler") text = "my bad. the clock won this round and I showed up late.";
+    else text = "my bad, I showed up late.";
   } else if (meaning.topic === "failed-quiz") {
-    if (mode === "landit") text = "You failed the quiz.";
-    else if (mode === "lowkey") text = "quiz didn't land.";
-    else if (mode === "broiler") text = "you failed the quiz. the retake is the sequel.";
-    else text = "you failed the quiz. we fix the next one.";
+    if (mode === "landit") text = "They failed that quiz.";
+    else if (mode === "lowkey") text = "quiz fail. noted.";
+    else if (mode === "broiler") text = "they failed that quiz. the retake is the sequel.";
+    else text = "they failed that quiz. we fix the next one.";
   } else if (meaning.topic === "bored") {
     if (mode === "landit") text = "You're bored.";
     else if (mode === "lowkey") text = "bored. got it.";
@@ -750,13 +750,13 @@ export function renderResolvedMeaning(
   } else if (meaning.topic === "style-compliment") {
     if (mode === "landit") text = "That fit is clean.";
     else if (mode === "lowkey") text = "fit looks good.";
-    else if (mode === "broiler") text = "that drip is tight. the outfit showed up and understood the assignment.";
+    else if (mode === "broiler") text = "the outfit showed up and understood the assignment.";
     else text = "that fit is clean, no cap.";
   } else if (meaning.topic === "pride") {
-    if (mode === "landit") text = "Good job today. I mean that.";
+    if (mode === "landit") text = "Proud of that. Solid work.";
     else if (mode === "lowkey") text = "W today.";
-    else if (mode === "broiler") text = "good job today. you stood on business and the scoreboard noticed. proud, no cap.";
-    else text = "good job today. you locked in and got the W.";
+    else if (mode === "broiler") text = "that was solid work. you stood on business and the scoreboard noticed. proud, no cap.";
+    else text = "that was solid work. you locked in and got the W.";
   } else if (meaning.topic === "humor") {
     if (mode === "landit") text = "That was actually funny.";
     else if (mode === "lowkey") text = "okay that was funny.";
@@ -768,9 +768,9 @@ export function renderResolvedMeaning(
     else if (mode === "broiler") text = "I'm so tired my soul hit 1 percent and started looking for a charger.";
     else text = "I'm cooked. zero energy, need sleep.";
   } else if (meaning.topic === "confused") {
-    if (mode === "landit") text = "I don't understand what you mean.";
+    if (mode === "landit") text = "I'm confused. Say that again.";
     else if (mode === "lowkey") text = "wait, what?";
-    else if (mode === "broiler") text = "I don't understand what you mean. speak English, the slang just did a backflip and left.";
+    else if (mode === "broiler") text = "I'm confused. speak English, the slang just did a backflip and left.";
     else text = "I'm confused. say it straight.";
   } else if (meaning.topic === "excited") {
     if (mode === "landit") text = "I'm excited.";
@@ -783,28 +783,28 @@ export function renderResolvedMeaning(
     else if (mode === "broiler") text = "I'm annoyed. the patience meter just left the chat.";
     else text = "I'm tight. not the fun kind.";
   } else if (meaning.topic === "chores") {
-    if (mode === "landit") text = "Clean your room.";
+    if (mode === "landit") text = "That room needs cleaning.";
     else if (mode === "lowkey") text = "room. clean it.";
-    else if (mode === "broiler") text = "clean your room. the floor filed a missing persons report and I am not paying it rent.";
-    else text = "clean your room. the mess already had its turn.";
+    else if (mode === "broiler") text = "that room is a disaster. the floor filed a missing persons report and I am not paying it rent.";
+    else text = "that mess already had its turn. clean the room.";
   } else if (meaning.topic === "late") {
     if (mode === "landit") text = "You're late.";
     else if (mode === "lowkey") text = "late. clock still works.";
     else if (mode === "broiler") text = "you're late. the clock is not delulu and neither am I.";
     else text = "you're late. lock in and move.";
   } else if (meaning.topic === "location") {
-    if (mode === "landit") text = "Where are you right now?";
+    if (mode === "landit") text = "Where are you?";
     else if (mode === "lowkey") text = "where you at?";
-    else if (mode === "broiler") text = "where are you right now? I need a real pin, not a mysterious side quest.";
-    else text = "where are you rn? text me the real answer.";
+    else if (mode === "broiler") text = "where you at? I need a real pin, not a mysterious side quest.";
+    else text = "where you at rn? text me the real answer.";
   } else if (mode === "landit") {
-    text = meaning.plain.endsWith(".") ? meaning.plain : `${meaning.plain}.`;
+    text = meaning.plain.endsWith(".") || meaning.plain.endsWith("?") ? meaning.plain : `${meaning.plain}.`;
   } else if (mode === "lowkey") {
-    text = `Lowkey: ${meaning.plain}`;
+    text = meaning.plain.replace(/[.!?]+$/, "");
   } else if (mode === "broiler") {
-    text = `${meaning.plain} And yes, I said it with my whole chest.`;
+    text = `${meaning.plain.replace(/[.!?]+$/, "")}. Say it plain and mean it.`;
   } else {
-    text = `${meaning.plain} Real talk.`;
+    text = `${meaning.plain.replace(/[.!?]+$/, "")}. No extra speech.`;
   }
 
   return {

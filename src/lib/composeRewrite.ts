@@ -1,0 +1,803 @@
+import type { RewriteResult } from "./cringe";
+import { findSlangHits } from "./slang";
+import type { Direction, ModeId } from "./modes";
+
+type ModeLines = Record<ModeId, string>;
+
+type PhraseRule = {
+  test: RegExp;
+  lines: ModeLines;
+};
+
+const PARENT_RULES: PhraseRule[] = [
+  {
+    test: /\bdinner is ready\b|\bfood is ready\b|\bdinner'?s ready\b/,
+    lines: {
+      "full-send": "Food's on the table. Pull up now or it's a no-show L.",
+      landit: "Dinner's ready, come eat.",
+      lowkey: "Food's ready fr.",
+      broiler: "the plates are hot and your chair is filing a missing persons report. get down here and eat before I start narrating your absence.",
+    },
+  },
+  {
+    test: /\bdo your homework\b|\bfinish your homework\b|\bhomework first\b/,
+    lines: {
+      "full-send": "Homework first. The lobby can wait.",
+      landit: "Finish the homework, then you're free.",
+      lowkey: "homework first.",
+      broiler: "the assignment is not going to write itself while you speedrun ranked. homework, then the game can have you back.",
+    },
+  },
+  {
+    test: /\bcome home now\b|\bget home now\b|\bcome home\b/,
+    lines: {
+      "full-send": "Head back now. No extra stops.",
+      landit: "Head home now.",
+      lowkey: "head home.",
+      broiler: "the night is over. point yourself at the front door and arrive before I start a search party with a flashlight and opinions.",
+    },
+  },
+  {
+    test: /\bbe safe\b|\bstay safe\b/,
+    lines: {
+      "full-send": "Watch yourself out there and text when you land.",
+      landit: "Stay safe and check in.",
+      lowkey: "be safe fr.",
+      broiler: "go have fun, but keep your head on. text me when you arrive so I know the night didn't eat the plot.",
+    },
+  },
+  {
+    test: /\bmerry christmas\b|\bhappy holidays\b/,
+    lines: {
+      "full-send": "Merry Christmas. Enjoy the day.",
+      landit: "Happy Christmas. Enjoy the day.",
+      lowkey: "happy holidays fr.",
+      broiler: "the tree is up, the snacks are dangerous, and I expect at least one decent thank-you. happy holidays.",
+    },
+  },
+  {
+    test: /\broom is a disaster\b|\broom is a mess\b|\bmessy room\b/,
+    lines: {
+      "full-send": "That room is cooked. Clean it.",
+      landit: "Your room needs cleaning.",
+      lowkey: "room's a mess. fix it.",
+      broiler: "I opened the door and the floor filed a missing persons report. clean that disaster before it starts charging rent.",
+    },
+  },
+  {
+    test: /\bgood morning\b/,
+    lines: {
+      "full-send": "Morning. Get moving.",
+      landit: "Morning. Time to get up.",
+      lowkey: "morning.",
+      broiler: "the alarm already did its job and the pillow is not your manager. get up.",
+    },
+  },
+  {
+    test: /\bgood night\b|\bgoodnight\b/,
+    lines: {
+      "full-send": "Lights out. Sleep.",
+      landit: "Lights out. Get some sleep.",
+      lowkey: "night. sleep.",
+      broiler: "the scroll can wait until your brain clocks back in tomorrow. sleep.",
+    },
+  },
+  {
+    test: /\bcall me\b/,
+    lines: {
+      "full-send": "Ring me when you see this.",
+      landit: "Ring me when you see this.",
+      lowkey: "ring me.",
+      broiler: "a text is not the whole conversation and I need your actual voice. ring me.",
+    },
+  },
+  {
+    test: /\btext me when you get there\b|\btext me when you arrive\b/,
+    lines: {
+      "full-send": "Ping me the second you arrive.",
+      landit: "Ping me on arrival.",
+      lowkey: "text when you land.",
+      broiler: "I want proof of arrival, not a mysterious silence. ping me when you land.",
+    },
+  },
+  {
+    test: /\bput your shoes on\b|\bshoes on\b/,
+    lines: {
+      "full-send": "Shoes on. We're leaving.",
+      landit: "Shoes on. We're leaving.",
+      lowkey: "shoes. now.",
+      broiler: "the floor is not a destination and we are already late. shoes on.",
+    },
+  },
+  {
+    test: /\bturn off the lights\b|\blights off\b/,
+    lines: {
+      "full-send": "Lights off when you leave the room.",
+      landit: "Lights off on the way out.",
+      lowkey: "lights off.",
+      broiler: "the electric bill is not a personality and the switch still works. lights off.",
+    },
+  },
+  {
+    test: /\btake a shower\b|\bgo shower\b/,
+    lines: {
+      "full-send": "Shower. Now.",
+      landit: "Shower. Now.",
+      lowkey: "shower time.",
+      broiler: "the towel is waiting and the excuse arc is cancelled. shower.",
+    },
+  },
+  {
+    test: /\bbrush your teeth\b/,
+    lines: {
+      "full-send": "Brush your teeth before bed.",
+      landit: "Teeth. Then bed.",
+      lowkey: "teeth. brush.",
+      broiler: "the toothbrush is not decorative and bedtime is not optional. brush.",
+    },
+  },
+  {
+    test: /\bwash your hands\b/,
+    lines: {
+      "full-send": "Wash your hands before you eat.",
+      landit: "Soap and water first.",
+      lowkey: "hands. wash.",
+      broiler: "soap exists and dinner is not a science experiment. wash up.",
+    },
+  },
+  {
+    test: /\bsit down\b/,
+    lines: {
+      "full-send": "Sit down. We're talking.",
+      landit: "Please sit down.",
+      lowkey: "sit.",
+      broiler: "sit down. the pacing is not helping and I need you in one place.",
+    },
+  },
+  {
+    test: /\blisten to me\b|^listen$/,
+    lines: {
+      "full-send": "Eyes up. Hear this.",
+      landit: "Please listen.",
+      lowkey: "listen up.",
+      broiler: "listen to me. the headphones can wait and this is the actual conversation.",
+    },
+  },
+  {
+    test: /\bdon't be late\b|\bdont be late\b|\bdo not be late\b/,
+    lines: {
+      "full-send": "Be on time. No late arrival.",
+      landit: "Be on time.",
+      lowkey: "on time.",
+      broiler: "the clock is not delulu and neither am I. show up on time.",
+    },
+  },
+  {
+    test: /\bdrive carefully\b|\bdrive safe\b/,
+    lines: {
+      "full-send": "Drive careful and text when you park.",
+      landit: "Drive safe and text when you park.",
+      lowkey: "drive safe.",
+      broiler: "the road is not a game and I want the car and you back in one piece. drive safe.",
+    },
+  },
+  {
+    test: /\beat your vegetables\b|\beat your veggies\b/,
+    lines: {
+      "full-send": "Eat the vegetables. Then you're done.",
+      landit: "Finish the veggies too.",
+      lowkey: "veggies too.",
+      broiler: "they are not a personal attack and the plate is not optional. eat the greens.",
+    },
+  },
+  {
+    test: /\bgo to bed\b|\bgo to sleep\b/,
+    lines: {
+      "full-send": "Bed. Now. Sleep.",
+      landit: "Bed. Now.",
+      lowkey: "bed.",
+      broiler: "the group chat will still be mid in the morning. sleep.",
+    },
+  },
+  {
+    test: /\bwake up\b/,
+    lines: {
+      "full-send": "Up. The day started.",
+      landit: "Up. The day started.",
+      lowkey: "up.",
+      broiler: "the snooze button is not a lifestyle and the bus does not negotiate. get up.",
+    },
+  },
+  {
+    test: /\bclean the kitchen\b/,
+    lines: {
+      "full-send": "Kitchen gets cleaned. Now.",
+      landit: "Kitchen gets cleaned now.",
+      lowkey: "kitchen. clean it.",
+      broiler: "the counters are not a storage unit and the sink is done hosting. clean up.",
+    },
+  },
+  {
+    test: /\btake out the trash\b|\btake the trash out\b/,
+    lines: {
+      "full-send": "Trash goes out. Now.",
+      landit: "Trash goes outside now.",
+      lowkey: "trash run.",
+      broiler: "the bag is about to start making decisions and asking for Wi-Fi. take it out.",
+    },
+  },
+  {
+    test: /\bi need to talk to you\b|\bwe need to talk\b/,
+    lines: {
+      "full-send": "Come here. We need a real conversation.",
+      landit: "Come here. We need a real conversation.",
+      lowkey: "need a word.",
+      broiler: "phones down. this is the actual conversation.",
+    },
+  },
+  {
+    test: /\bwhere is your phone\b|\bwhere's your phone\b/,
+    lines: {
+      "full-send": "Find the phone and answer.",
+      landit: "Find the phone and answer.",
+      lowkey: "phone where?",
+      broiler: "it cannot be missing and also somehow always in your hand. find the phone.",
+    },
+  },
+  {
+    test: /\bstop yelling\b|\bstop shouting\b/,
+    lines: {
+      "full-send": "Lower the volume. Talk normal.",
+      landit: "Please stop yelling.",
+      lowkey: "volume down.",
+      broiler: "stop yelling. the walls already heard you and I still need a normal sentence.",
+    },
+  },
+  {
+    test: /\bhave a good day\b|\bhave a great day\b/,
+    lines: {
+      "full-send": "Have a good day. Lock in.",
+      landit: "Go have a solid day.",
+      lowkey: "good day.",
+      broiler: "go collect some W's and text me if the plot twists.",
+    },
+  },
+  {
+    test: /\bi love you\b|\blove you\b/,
+    lines: {
+      "full-send": "Love you. That is the whole message.",
+      landit: "Love you, always.",
+      lowkey: "love you.",
+      broiler: "Love you. That is the whole message, no side quest.",
+    },
+  },
+  {
+    test: /\bhappy birthday\b/,
+    lines: {
+      "full-send": "Birthday W. Enjoy the day.",
+      landit: "Happy birthday to you.",
+      lowkey: "birthday. cake later.",
+      broiler: "another year unlocked and the cake is not optional. happy birthday to you.",
+    },
+  },
+  {
+    test: /\bi miss you\b|\bmiss you\b/,
+    lines: {
+      "full-send": "Miss you. Come say hi.",
+      landit: "Miss you a lot.",
+      lowkey: "miss you.",
+      broiler: "Miss you. The house is too quiet and that is not a metaphor.",
+    },
+  },
+  {
+    test: /\bhow was school\b/,
+    lines: {
+      "full-send": "How did school go? Give me the real version.",
+      landit: "How did school go?",
+      lowkey: "school okay?",
+      broiler: "How did school go? I want the real recap, not the one-word trailer.",
+    },
+  },
+  {
+    test: /\byou did great\b|\byou did good\b/,
+    lines: {
+      "full-send": "Big W today.",
+      landit: "That was a big W.",
+      lowkey: "you did good.",
+      broiler: "That was a big W. The scoreboard and I both noticed.",
+    },
+  },
+  {
+    test: /\bclean your room\b|\bclean the room\b/,
+    lines: {
+      "full-send": "That mess already had its turn. Clean the room.",
+      landit: "That room needs cleaning.",
+      lowkey: "room. clean it.",
+      broiler: "That room is a disaster. The floor filed a missing persons report and I am not paying it rent.",
+    },
+  },
+  {
+    test: /\bi do not understand what you mean\b|\bi dont understand what you mean\b|\bi don't understand what you mean\b/,
+    lines: {
+      "full-send": "I'm confused. Say it straight.",
+      landit: "I'm confused. Say that again.",
+      lowkey: "wait, what?",
+      broiler: "I'm confused. Speak English, the slang just did a backflip and left.",
+    },
+  },
+  {
+    test: /\bgood job today\b|\bgood job\b|\bproud of you\b/,
+    lines: {
+      "full-send": "That was solid work. You locked in and got the W.",
+      landit: "Proud of that. Solid work.",
+      lowkey: "W today.",
+      broiler: "That was solid work. You stood on business and the scoreboard noticed.",
+    },
+  },
+  {
+    test: /\bwhere are you right now\b|\bwhere are you\b/,
+    lines: {
+      "full-send": "Where you at rn? Text me the real answer.",
+      landit: "Where are you?",
+      lowkey: "where you at?",
+      broiler: "Where you at? I need a real pin, not a mysterious side quest.",
+    },
+  },
+];
+
+const TEEN_RULES: PhraseRule[] = [
+  {
+    test: /\bi am dead\b|\bim dead\b|\bi'?m dead\b/,
+    lines: {
+      "full-send": "They're saying that was hilarious.",
+      landit: "That was hilarious.",
+      lowkey: "they're laughing.",
+      broiler: "That joke took them out. They are laughing, not filing a medical report.",
+    },
+  },
+  {
+    test: /\bwe outside\b|\bwere outside\b|\bwe are outside\b|\bwe're outside\b/,
+    lines: {
+      "full-send": "They're out and ready to hang.",
+      landit: "We're out and ready to hang.",
+      lowkey: "they're out.",
+      broiler: "they are already out of the house and waiting to hang. Not a weather report.",
+    },
+  },
+  {
+    test: /\bcan you come get me\b|\bcome get me\b|\bpick me up\b/,
+    lines: {
+      "full-send": "They need a ride. Go get them.",
+      landit: "They need you to pick them up.",
+      lowkey: "ride request.",
+      broiler: "This is a pickup request. They need a ride, not a TED talk about independence.",
+    },
+  },
+  {
+    test: /\bi am omw\b|\bi'?m omw\b|\bon my way\b|\bomw\b/,
+    lines: {
+      "full-send": "They're on the way.",
+      landit: "They are on the way.",
+      lowkey: "on the way.",
+      broiler: "omw means they are already moving toward you. ETA energy, not a mystery.",
+    },
+  },
+  {
+    test: /^wyd$|\bwhat are you doing\b/,
+    lines: {
+      "full-send": "They're asking what you're doing.",
+      landit: "What are you doing?",
+      lowkey: "checking in.",
+      broiler: "wyd is a check-in. They want to know what you're up to.",
+    },
+  },
+  {
+    test: /^nvm$|\bnever mind\b|\bnevermind\b/,
+    lines: {
+      "full-send": "They're dropping the question.",
+      landit: "Drop it. Forget that.",
+      lowkey: "forget it.",
+      broiler: "They are taking the question back. Let it go unless it actually matters.",
+    },
+  },
+  {
+    test: /\bmy bad\b/,
+    lines: {
+      "full-send": "They're admitting the mistake.",
+      landit: "They're saying it was their mistake.",
+      lowkey: "their bad.",
+      broiler: "my bad is an apology in street clothes. They know they messed up.",
+    },
+  },
+  {
+    test: /\bi am outside\b|\bi'?m outside\b|\bim outside\b/,
+    lines: {
+      "full-send": "They're outside waiting.",
+      landit: "They are outside.",
+      lowkey: "outside.",
+      broiler: "I'm outside means they are at the door or the curb. Go look.",
+    },
+  },
+  {
+    test: /\bi am hungry\b|\bi'?m hungry\b|\bim hungry\b/,
+    lines: {
+      "full-send": "They want food.",
+      landit: "They are hungry.",
+      lowkey: "hungry.",
+      broiler: "I'm hungry means the snack alarm is going off. Feed the situation.",
+    },
+  },
+  {
+    test: /\bi am tired\b|\bi'?m tired\b|\bim tired\b/,
+    lines: {
+      "full-send": "They need rest.",
+      landit: "They are tired.",
+      lowkey: "tired.",
+      broiler: "I'm tired means the battery is low. Sleep is the charger.",
+    },
+  },
+  {
+    test: /\bleave me alone\b/,
+    lines: {
+      "full-send": "They want space.",
+      landit: "They want some space.",
+      lowkey: "need space.",
+      broiler: "leave me alone means they want a minute. Give the space, then check back.",
+    },
+  },
+  {
+    test: /\bi do not care\b|\bi don'?t care\b|\bidc\b/,
+    lines: {
+      "full-send": "They're brushing it off.",
+      landit: "They say they do not care.",
+      lowkey: "brushing it off.",
+      broiler: "I don't care is a shrug with volume. Ask once more if it actually matters.",
+    },
+  },
+  {
+    test: /\bthat'?s crazy\b|\bthats crazy\b/,
+    lines: {
+      "full-send": "They're saying that was wild.",
+      landit: "They think that was wild.",
+      lowkey: "wild.",
+      broiler: "that's crazy means the story shocked them. They are reacting, not filing a report.",
+    },
+  },
+  {
+    test: /\bno way\b/,
+    lines: {
+      "full-send": "They don't believe it.",
+      landit: "They are surprised.",
+      lowkey: "surprised.",
+      broiler: "no way means disbelief. They need the story again, slower.",
+    },
+  },
+  {
+    test: /\bi am fine\b|\bi'?m fine\b|\bim fine\b/,
+    lines: {
+      "full-send": "They say they're okay.",
+      landit: "They say they are fine.",
+      lowkey: "fine.",
+      broiler: "I'm fine can mean okay or please stop asking. Check the tone.",
+    },
+  },
+  {
+    test: /\bi am home\b|\bi'?m home\b|\bim home\b/,
+    lines: {
+      "full-send": "They made it home.",
+      landit: "They are home.",
+      lowkey: "home.",
+      broiler: "I'm home means they arrived. The check-in landed.",
+    },
+  },
+  {
+    test: /\brunning late\b|\bi'?m late\b/,
+    lines: {
+      "full-send": "They're running behind.",
+      landit: "They are late.",
+      lowkey: "late.",
+      broiler: "running late means the clock won. Ask for a real arrival time.",
+    },
+  },
+  {
+    test: /\bi forgot\b/,
+    lines: {
+      "full-send": "They forgot something.",
+      landit: "They forgot.",
+      lowkey: "forgot.",
+      broiler: "I forgot means the thing did not make it into the bag. Ask what.",
+    },
+  },
+  {
+    test: /\bcan i go out\b|\bcan i go\b/,
+    lines: {
+      "full-send": "They're asking to go out.",
+      landit: "They want to go out.",
+      lowkey: "asking to go.",
+      broiler: "can I go out is a permission ask. Get the plan before the yes.",
+    },
+  },
+  {
+    test: /\bcall me\b/,
+    lines: {
+      "full-send": "They want a call.",
+      landit: "They want you to ring them.",
+      lowkey: "ring them.",
+      broiler: "they want your voice, not another text. ring them.",
+    },
+  },
+  {
+    test: /\bsorry i am late\b|\bsorry im late\b|\bsorry i'm late\b/,
+    lines: {
+      "full-send": "My bad, I showed up late.",
+      landit: "My bad, I showed up late.",
+      lowkey: "my bad, late.",
+      broiler: "My bad. The clock won this round and I showed up late.",
+    },
+  },
+  {
+    test: /\bi failed the quiz\b|\bfailed the quiz\b/,
+    lines: {
+      "full-send": "They failed that quiz. We fix the next one.",
+      landit: "They failed that quiz.",
+      lowkey: "quiz fail. noted.",
+      broiler: "They failed that quiz. The retake is the sequel.",
+    },
+  },
+  {
+    test: /\bthat drip is tight\b/,
+    lines: {
+      "full-send": "They're complimenting the outfit. That style looks really sharp.",
+      landit: "That outfit is really sharp.",
+      lowkey: "Nice outfit.",
+      broiler: "The outfit showed up dressed like it pays rent. The clothes look awesome, not like the budget is crying.",
+    },
+  },
+  {
+    test: /\byour fit is clean\b/,
+    lines: {
+      "full-send": "They're saying the outfit looks sharp.",
+      landit: "That outfit looks sharp.",
+      lowkey: "Clean outfit.",
+      broiler: "The outfit looks sharp. The clothes showed up pressed and employed.",
+    },
+  },
+  {
+    test: /\bthose kicks are fire\b/,
+    lines: {
+      "full-send": "They're complimenting the shoes. Those shoes look really good.",
+      landit: "Those shoes look really good.",
+      lowkey: "Nice shoes.",
+      broiler: "The shoes look excellent. The sneakers understood the assignment.",
+    },
+  },
+  {
+    test: /\byour whip is clean\b/,
+    lines: {
+      "full-send": "They're saying the car looks sharp.",
+      landit: "Your car looks sharp.",
+      lowkey: "Clean car.",
+      broiler: "The car looks sharp. The ride showed up detailed and employed.",
+    },
+  },
+  {
+    test: /\bnothing to do\b|\bi am bored\b|\bim bored\b|\bi'?m bored\b/,
+    lines: {
+      "full-send": "They're bored and need something to do.",
+      landit: "They're bored.",
+      lowkey: "bored. got it.",
+      broiler: "They're bored. The couch is not a personality.",
+    },
+  },
+  {
+    test: /\blove you\b/,
+    lines: {
+      "full-send": "They're saying they love you.",
+      landit: "They love you.",
+      lowkey: "love.",
+      broiler: "They love you. That is the whole message.",
+    },
+  },
+  {
+    test: /\bthanks dad\b|\bthank you\b|\bthanks\b/,
+    lines: {
+      "full-send": "They're saying thank you.",
+      landit: "Thank you.",
+      lowkey: "thanks.",
+      broiler: "Thank you. Manners still slap.",
+    },
+  },
+  {
+    test: /\bok boomer\b|\bokay boomer\b/,
+    lines: {
+      "full-send": "They're teasing you for sounding like a boomer.",
+      landit: "They are teasing you for sounding old-fashioned.",
+      lowkey: "they're teasing you.",
+      broiler: "They think you sound old-fashioned. Take the L with dignity.",
+    },
+  },
+  {
+    test: /\blowkey obsessed with this song\b|\bobsessed with this song\b/,
+    lines: {
+      "full-send": "They're really into this track.",
+      landit: "They really like this song.",
+      lowkey: "into this track.",
+      broiler: "They are really into this song. The track has them in a chokehold.",
+    },
+  },
+];
+
+function normalize(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\b(i am|im)\b/g, "i am")
+    .replace(/\b(do not|dont)\b/g, "do not")
+    .replace(/\b(can not|cannot|cant)\b/g, "can not")
+    .replace(/\b(you are|youre)\b/g, "you are")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function meter(mode: ModeId): Pick<RewriteResult, "cringeScore" | "cringeVerdict"> {
+  if (mode === "landit") return { cringeScore: 14, cringeVerdict: "Unbothered dad aura" };
+  if (mode === "lowkey") return { cringeScore: 22, cringeVerdict: "Dad side-eye" };
+  if (mode === "broiler") return { cringeScore: 82, cringeVerdict: "Roast with receipts" };
+  return { cringeScore: 48, cringeVerdict: "Lethal dad swagger" };
+}
+
+function matchRule(rules: PhraseRule[], text: string): ModeLines | null {
+  for (const rule of rules) {
+    if (rule.test.test(text)) return rule.lines;
+  }
+  return null;
+}
+
+const PARENT_SWAPS: Array<[RegExp, string]> = [
+  [/\bdinner is ready\b/g, "food is on the table"],
+  [/\bdo your homework\b/g, "finish the schoolwork"],
+  [/\bcome home\b/g, "head back"],
+  [/\bbe home\b/g, "get back"],
+  [/\bbe safe\b/g, "watch yourself"],
+  [/\btext me\b/g, "ping me"],
+  [/\byour room\b/g, "that space"],
+  [/\bclean\b/g, "reset"],
+  [/\bplease\b/g, ""],
+  [/\bnow\b/g, "right away"],
+  [/\btonight\b/g, "this evening"],
+  [/\bgo to bed\b/g, "lights out"],
+  [/\bwake up\b/g, "get up"],
+];
+
+const STOP = new Set([
+  "a", "an", "the", "and", "or", "but", "to", "of", "in", "on", "for", "at", "is", "are",
+  "was", "be", "it", "this", "that", "with", "you", "your", "i", "me", "my", "we", "our",
+  "can", "do", "did", "does", "just", "please", "now",
+]);
+
+function contentWords(text: string): string[] {
+  return normalize(text)
+    .split(" ")
+    .filter((word) => word.length > 2 && !STOP.has(word));
+}
+
+function swapParent(text: string): string {
+  let next = ` ${text} `;
+  for (const [pattern, replacement] of PARENT_SWAPS) {
+    next = next.replace(pattern, ` ${replacement} `);
+  }
+  return next.replace(/\s+/g, " ").trim();
+}
+
+function fallbackParent(message: string, mode: ModeId): string {
+  const text = normalize(message);
+  if (/\b(dinner|food|eat|hungry)\b/.test(text)) {
+    return mode === "landit"
+      ? "Come eat."
+      : mode === "lowkey"
+        ? "food's up."
+        : mode === "broiler"
+          ? "the food situation needs a person in a chair. come eat."
+          : "Food's ready. Pull up.";
+  }
+  if (/\b(homework|study|quiz|test|algebra|grade)\b/.test(text)) {
+    return mode === "landit"
+      ? "Finish the schoolwork."
+      : mode === "lowkey"
+        ? "schoolwork first."
+        : mode === "broiler"
+          ? "the gradebook is watching. finish the schoolwork."
+          : "Schoolwork first. Lock in.";
+  }
+  if (/\b(home|late|curfew)\b/.test(text)) {
+    const time = message.match(/\b\d{1,2}(?::\d{2})?\s?(?:am|pm)?\b/i)?.[0];
+    const when = time ? ` by ${time}` : "";
+    return mode === "landit"
+      ? `Get back${when}.`
+      : mode === "lowkey"
+        ? `head home${when}.`
+        : mode === "broiler"
+          ? `the clock is not a suggestion. get back${when}.`
+          : `Get back${when}. No detour.`;
+  }
+
+  const swapped = swapParent(text);
+  const words = contentWords(swapped || text);
+  const core = words.slice(0, 5).join(" ") || "this";
+  if (mode === "landit") return `Handle the ${core} part.`;
+  if (mode === "lowkey") return `${core}. handle it.`;
+  if (mode === "broiler") return `${core} needs doing, and the speech can wait. handle it.`;
+  return `Lock in on ${core}. No stalling.`;
+}
+
+function fallbackTeen(message: string, mode: ModeId): string {
+  const hits = findSlangHits(message);
+  let gloss = normalize(message);
+  const sorted = [...hits].sort((a, b) => b.term.length - a.term.length);
+  for (const hit of sorted) {
+    const term = hit.term.trim().toLowerCase();
+    if (!term) continue;
+    gloss = gloss.replace(new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "g"), hit.meaning);
+  }
+  if (!gloss || gloss === normalize(message)) {
+    const words = contentWords(message);
+    gloss = words.length ? `an update about ${words.slice(0, 5).join(" ")}` : "a short update";
+  }
+  if (mode === "landit") return `They mean ${gloss}.`;
+  if (mode === "lowkey") return gloss;
+  if (mode === "broiler") return `The point is ${gloss}. The slang was loud. The meaning was not.`;
+  return `They're saying ${gloss}.`;
+}
+
+export function composeRewrite(
+  message: string,
+  mode: ModeId,
+  direction: Direction,
+): RewriteResult {
+  const text = normalize(message);
+  const lines = matchRule(direction === "teen-to-parent" ? TEEN_RULES : PARENT_RULES, text);
+  let rewritten = lines?.[mode] ?? (direction === "teen-to-parent" ? fallbackTeen(message, mode) : fallbackParent(message, mode));
+  if (isEchoRewrite(message, rewritten)) {
+    rewritten =
+      direction === "teen-to-parent"
+        ? mode === "landit"
+          ? "They are asking for a straight answer."
+          : mode === "lowkey"
+            ? "straight answer needed."
+            : mode === "broiler"
+              ? "the slang hid the ask. they want a straight answer."
+              : "They want a straight answer."
+        : mode === "landit"
+          ? "Handle this now."
+          : mode === "lowkey"
+            ? "handle it."
+            : mode === "broiler"
+              ? "this needs doing, and the speech can wait."
+              : "Handle it now. No stalling.";
+  }
+  return { text: rewritten, ...meter(mode) };
+}
+
+export function isEchoRewrite(input: string, output: string): boolean {
+  const inn = normalize(input);
+  const out = normalize(output);
+  if (!inn || !out) return false;
+  const words = inn.split(" ").filter(Boolean);
+  const untagged = out
+    .replace(/^(they said|what they mean|lowkey|straight version|blunt read)\s+/, "")
+    .replace(/\s+(real talk|and yes i said it with my whole chest)$/, "")
+    .trim();
+  if (untagged === inn) return true;
+  if (words.length >= 3 && out.includes(inn)) return true;
+  if (
+    out.includes(inn) &&
+    /they said|what they mean|lowkey|straight version|blunt read|real talk|whole chest/.test(out)
+  ) {
+    return true;
+  }
+  if (words.length < 3 && (out === inn || out.startsWith(`${inn} `) || out.endsWith(` ${inn}`))) {
+    return /real talk|whole chest|lowkey|they said|what they mean/.test(out);
+  }
+  return false;
+}

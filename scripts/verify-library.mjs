@@ -387,7 +387,120 @@ const cases = [
     mustInclude: [/great|good|W/i],
     mustNotInclude: [/friends|plan|secret/i],
   },
+  ...everydayCases(),
 ];
+
+function everydayCases() {
+  const parent = [
+    ["dinner is ready", /food|dinner|eat|table/i],
+    ["do your homework", /homework|schoolwork|assignment/i],
+    ["come home now", /home|back/i],
+    ["be safe", /safe|yourself|check/i],
+    ["merry christmas", /christmas|holiday/i],
+    ["your room is a disaster", /room|mess|clean|disaster/i],
+    ["good morning", /morning|up|moving/i],
+    ["good night", /night|sleep|lights/i],
+    ["call me", /call|ring/i],
+    ["text me when you get there", /text|ping|land|arrive/i],
+    ["put your shoes on", /shoe/i],
+    ["turn off the lights", /light/i],
+    ["take a shower", /shower/i],
+    ["brush your teeth", /teeth|brush/i],
+    ["wash your hands", /hand|soap|wash/i],
+    ["don't be late", /late|time/i],
+    ["drive carefully", /drive|road|car/i],
+    ["eat your vegetables", /veg|green/i],
+    ["go to bed", /bed|sleep/i],
+    ["wake up", /up|alarm|day/i],
+    ["clean the kitchen", /kitchen|clean|counter/i],
+    ["take out the trash", /trash|bag/i],
+    ["I need to talk to you", /talk|conversation|word/i],
+    ["where is your phone", /phone/i],
+    ["stop yelling", /yell|volume|talk/i],
+    ["have a good day", /day/i],
+  ];
+  const teen = [
+    ["I'm dead", /hilarious|laugh|funny|joke/i],
+    ["we outside", /out|hang|ready/i],
+    ["can you come get me", /ride|pick|get them/i],
+    ["I'm omw", /way|moving|coming/i],
+    ["wyd", /doing|check|up to/i],
+    ["nvm", /mind|forget|dropping|question/i],
+    ["my bad", /mistake|bad|sorry|messed/i],
+    ["I'm outside", /outside|door|curb|waiting/i],
+    ["I'm hungry", /hungry|food|snack/i],
+    ["I'm tired", /tired|rest|sleep|battery/i],
+    ["leave me alone", /space|alone|minute/i],
+    ["I don't care", /care|shrug|brush/i],
+    ["that's crazy", /wild|crazy|shock/i],
+    ["no way", /believe|surprised|disbelief/i],
+    ["I'm fine", /fine|okay|ok/i],
+    ["I'm home", /home|arrived/i],
+    ["running late", /late|behind/i],
+    ["I forgot", /forgot|forget/i],
+    ["can I go out", /go|permission|out/i],
+    ["call me", /call|ring|voice/i],
+    ["pick me up", /ride|pick/i],
+    ["on my way", /way|moving/i],
+    ["never mind", /mind|forget|drop/i],
+  ];
+  const built = [];
+  for (const [message, must] of parent) {
+    built.push({
+      direction: "parent-to-teen",
+      mode: "landit",
+      message,
+      mustInclude: [must],
+      rejectEcho: true,
+    });
+  }
+  for (const [message, must] of teen) {
+    built.push({
+      direction: "teen-to-parent",
+      mode: "landit",
+      message,
+      mustInclude: [must],
+      rejectEcho: true,
+    });
+  }
+  return built;
+}
+
+function normalizeEcho(value) {
+  return String(value)
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function echoesInput(input, output) {
+  const inn = normalizeEcho(input);
+  const out = normalizeEcho(output);
+  const words = inn.split(" ").filter(Boolean);
+  const untagged = out
+    .replace(/^(they said|what they mean|lowkey|straight version|blunt read)\s+/, "")
+    .replace(/\s+(real talk|and yes i said it with my whole chest)$/, "")
+    .trim();
+  if (!inn || !out) return false;
+  if (untagged === inn) return true;
+  if (words.length >= 3 && out.includes(inn)) return true;
+  if (
+    out.includes(inn) &&
+    /they said|what they mean|lowkey|straight version|blunt read|real talk|whole chest/.test(out)
+  ) {
+    return true;
+  }
+  if (
+    words.length < 3 &&
+    (out === inn || out.startsWith(`${inn} `) || out.endsWith(` ${inn}`)) &&
+    /real talk|whole chest|lowkey|they said|what they mean/.test(out)
+  ) {
+    return true;
+  }
+  return false;
+}
 
 const base = process.env.BROMER_URL || "http://127.0.0.1:3000";
 
@@ -400,7 +513,7 @@ async function runCases() {
       body: JSON.stringify(testCase),
     });
     let data = await response.json();
-    if (response.status === 429) {
+    for (let attempt = 0; response.status === 429 && attempt < 6; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 61000));
       response = await fetch(`${base}/api/rewrite`, {
         method: "POST",
@@ -416,6 +529,12 @@ async function runCases() {
     const text = String(data.text);
     if (text.trim().toLowerCase() === testCase.message.trim().toLowerCase()) {
       throw new Error(`Echoed custom input: ${testCase.message}`);
+    }
+    if (testCase.rejectEcho && echoesInput(testCase.message, text)) {
+      throw new Error(`Echoed input with a tag: "${testCase.message}" => ${text}`);
+    }
+    if (/^(they said:|what they mean:|lowkey:)/i.test(text.trim()) && echoesInput(testCase.message, text.replace(/^(they said:|what they mean:|lowkey:)\s*/i, ""))) {
+      throw new Error(`Prefixed the original input: "${testCase.message}" => ${text}`);
     }
     if (banned.some((pattern) => pattern.test(text))) {
       throw new Error(`Banned tag in custom rewrite: ${text}`);
@@ -510,6 +629,44 @@ async function runCases() {
   }
   if (new Set(songOutputs).size < 4) {
     throw new Error("song translations were not mode-distinct");
+  }
+
+  const showcases = [
+    ["parent-to-teen", "dinner is ready", /food|dinner|eat|table/i],
+    ["parent-to-teen", "do your homework", /homework|schoolwork|assignment/i],
+    ["teen-to-parent", "I'm dead", /hilarious|laugh|funny|joke/i],
+    ["teen-to-parent", "we outside", /out|hang|ready/i],
+    ["teen-to-parent", "can you come get me", /ride|pick|get them/i],
+  ];
+  for (const [direction, message, must] of showcases) {
+    console.log(`=== ${message} across modes ===`);
+    const outputs = [];
+    for (const mode of modes) {
+      let response = await fetch(`${base}/api/rewrite`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, mode, direction }),
+      });
+      let data = await response.json();
+      for (let attempt = 0; response.status === 429 && attempt < 6; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 61000));
+        response = await fetch(`${base}/api/rewrite`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, mode, direction }),
+        });
+        data = await response.json();
+      }
+      const text = String(data.text || "");
+      if (!must.test(text) || echoesInput(message, text)) {
+        throw new Error(`${message}/${mode} failed: ${text}`);
+      }
+      outputs.push(text);
+      console.log(`${mode}: ${text}`);
+    }
+    if (new Set(outputs).size < 4) {
+      throw new Error(`${message} translations were not mode-distinct`);
+    }
   }
 }
 

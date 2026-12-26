@@ -2,7 +2,8 @@ import { anonymizeText } from "./anonymize";
 import type { RewriteResult } from "./cringe";
 import { libraryFor, type LibraryEntry } from "./library";
 import type { Direction, ModeId } from "./modes";
-import { findSlangHits, renderResolvedMeaning, resolveMeaning } from "./slang";
+import { composeRewrite, isEchoRewrite } from "./composeRewrite";
+import { renderResolvedMeaning, resolveMeaning } from "./slang";
 
 const STOP_WORDS = new Set([
   "a",
@@ -333,7 +334,6 @@ export function smartMatch(
   }
 
   const resolved = resolveMeaning(message, direction);
-  const slangHits = findSlangHits(message);
   const exact = Boolean(best && best.normalized === queryNormalized);
   const nearExact = Boolean(best && isNearExactMatch(queryNormalized, queryTokens, best));
 
@@ -357,19 +357,22 @@ export function smartMatch(
   } else if (resolved) {
     result = renderResolvedMeaning(resolved, mode, direction);
   } else {
-    result = renderResolvedMeaning(
-      {
-        plain: preservePlainMeaning(message, direction),
-        topic: "everyday",
-        slangHits: slangHits.map((hit) => hit.term),
-        confident: true,
-      },
-      mode,
-      direction,
-    );
+    result = composeRewrite(message, mode, direction);
   }
 
-  const text = preserveDetails(message, result.text);
+  let text = preserveDetails(message, result.text);
+  if (isEchoRewrite(message, text) && resolved) {
+    result = renderResolvedMeaning(resolved, mode, direction);
+    text = preserveDetails(message, result.text);
+  }
+  if (isEchoRewrite(message, text)) {
+    result = composeRewrite(message, mode, direction);
+    text = preserveDetails(message, result.text);
+  }
+  if (isEchoRewrite(message, text)) {
+    result = composeRewrite(message, mode, direction);
+    text = result.text;
+  }
   return {
     text,
     cringeScore: result.cringeScore,
@@ -413,10 +416,3 @@ function isNearExactMatch(
   return false;
 }
 
-function preservePlainMeaning(message: string, direction: Direction): string {
-  const trimmed = message.trim().replace(/[.!?]+$/, "");
-  if (direction === "teen-to-parent") {
-    return `They said: ${trimmed}.`;
-  }
-  return trimmed;
-}
