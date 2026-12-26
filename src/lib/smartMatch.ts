@@ -2,7 +2,7 @@ import { anonymizeText } from "./anonymize";
 import type { RewriteResult } from "./cringe";
 import { libraryFor, type LibraryEntry } from "./library";
 import type { Direction, ModeId } from "./modes";
-import { composeRewrite, isEchoRewrite } from "./composeRewrite";
+import { composeRewrite, hasPhraseRule, isEchoRewrite, isWeakRewrite } from "./composeRewrite";
 import { renderResolvedMeaning, resolveMeaning } from "./slang";
 
 const STOP_WORDS = new Set([
@@ -338,7 +338,9 @@ export function smartMatch(
   const nearExact = Boolean(best && isNearExactMatch(queryNormalized, queryTokens, best));
 
   let result: RewriteResult;
-  if (exact && best) {
+  if (hasPhraseRule(message, direction)) {
+    result = composeRewrite(message, mode, direction);
+  } else if (exact && best) {
     const chosen = best.entry.modes[mode] ?? best.entry.modes["full-send"];
     result = {
       text: chosen?.text || "Say the real thing, then do the real thing.",
@@ -361,15 +363,15 @@ export function smartMatch(
   }
 
   let text = preserveDetails(message, result.text);
-  if (isEchoRewrite(message, text) && resolved) {
+  if ((isEchoRewrite(message, text) || isWeakRewrite(message, text)) && resolved && !hasPhraseRule(message, direction)) {
     result = renderResolvedMeaning(resolved, mode, direction);
     text = preserveDetails(message, result.text);
   }
-  if (isEchoRewrite(message, text)) {
+  if (isEchoRewrite(message, text) || isWeakRewrite(message, text)) {
     result = composeRewrite(message, mode, direction);
     text = preserveDetails(message, result.text);
   }
-  if (isEchoRewrite(message, text)) {
+  if (isEchoRewrite(message, text) || isWeakRewrite(message, text)) {
     result = composeRewrite(message, mode, direction);
     text = result.text;
   }

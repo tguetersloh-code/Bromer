@@ -475,13 +475,29 @@ export function resolveMeaning(input: string, direction: Direction): ResolvedMea
     if (/\bcap\b/.test(text) && !/\bno cap\b/.test(text)) {
       return { plain: "They are saying that is a lie.", topic: "truth", slangHits, confident: true };
     }
+    if (/\bfit\b/.test(text) && /\bhard\b/.test(text)) {
+      return {
+        plain: "That outfit looks great.",
+        topic: "style-compliment",
+        slangHits,
+        confident: true,
+      };
+    }
+    if (/\bgiving\b/.test(text) && /\bmain character\b/.test(text)) {
+      return {
+        plain: "They're acting like the star of the show.",
+        topic: "reaction",
+        slangHits,
+        confident: true,
+      };
+    }
     if (hits.length > 0 && text.split(" ").length <= 10) {
       const translated = translateTokens(text, "teen-to-parent");
       return {
         plain: translated,
         topic: "slang",
         slangHits,
-        confident: true,
+        confident: false,
       };
     }
     return null;
@@ -582,7 +598,7 @@ function resolveEveryday(
     }
     if (/\bfire\b/.test(text)) return hit("That was really good.", "praise");
     if (/\bno cap\b/.test(text) && /\bcrazy\b/.test(text)) {
-      return hit("They mean it: that was wild.", "reaction");
+      return hit("That was wild.", "reaction");
     }
     if (/\bwhip\b/.test(text) && /\bclean\b/.test(text)) {
       return hit("Your car looks sharp.", "style-compliment");

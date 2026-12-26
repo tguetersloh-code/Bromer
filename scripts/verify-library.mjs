@@ -418,6 +418,17 @@ function everydayCases() {
     ["where is your phone", /phone/i],
     ["stop yelling", /yell|volume|talk/i],
     ["have a good day", /day/i],
+    ["turn that music down", /music|volume/i, [/toast|school/i]],
+    ["I'm disappointed", /disappoint/i],
+    ["that was a good game", /game/i],
+    ["the weather is nice today", /weather|sky/i],
+    ["let's go get ice cream", /ice cream/i],
+    ["don't forget your lunch", /lunch/i],
+    ["see you soon", /soon|bit|catch/i],
+    ["what do you want for dinner", /eat|dinner|want/i, [/come eat|food's ready|pull up/i], true],
+    ["put your phone away", /phone/i, [/toast/i]],
+    ["call me when you get there", /call|ring/i, [/\btext\b/i]],
+    ["text me when you land", /text|ping/i, [/\bcall\b|school/i]],
   ];
   const teen = [
     ["I'm dead", /hilarious|laugh|funny|joke/i],
@@ -443,24 +454,52 @@ function everydayCases() {
     ["pick me up", /ride|pick/i],
     ["on my way", /way|moving/i],
     ["never mind", /mind|forget|drop/i],
+    ["I'm down", /in|willing|agree/i],
+    ["I'm not coming home tonight", /home|tonight/i],
+    ["my phone died", /phone|battery/i],
+    ["can I stay at Jake's", /jake/i, null, true],
+    ["the teacher hates me", /teacher/i],
+    ["can we get pizza", /pizza/i, null, true],
+    ["I'll be there in 5", /5/i],
+    ["stop texting me", /text/i],
+    ["you're embarrassing", /embarrass/i],
+    ["that's so cringe", /cringe|embarrass|awkward/i],
+    ["whatever", /dismiss|brush|shrug|done/i],
+    ["fine", /fine|reluctant|agree/i],
+    ["k", /okay|ok|short/i],
+    ["I left my charger at school", /charger/i, [/what they mean|straight version/i]],
+    ["the fit goes hard", /outfit|fit/i, [/goes impressive/i]],
+    ["it's giving main character", /star|show|attention/i, [/resembles|comes across/i]],
   ];
   const built = [];
-  for (const [message, must] of parent) {
+  for (const [message, must, mustNot, question] of parent) {
     built.push({
       direction: "parent-to-teen",
       mode: "landit",
       message,
       mustInclude: [must],
+      mustNotInclude: [
+        ...(mustNot ?? []),
+        /they mean|what they mean|straight version|an update about|handle the .+ part|lock in on/i,
+      ],
       rejectEcho: true,
+      rejectWrappers: true,
+      question: Boolean(question),
     });
   }
-  for (const [message, must] of teen) {
+  for (const [message, must, mustNot, question] of teen) {
     built.push({
       direction: "teen-to-parent",
       mode: "landit",
       message,
-      mustInclude: [must],
+      mustInclude: message.includes("charger") ? [must, /school/i] : [must],
+      mustNotInclude: [
+        ...(mustNot ?? []),
+        /they mean|what they mean|straight version|an update about|handle the .+ part|lock in on/i,
+      ],
       rejectEcho: true,
+      rejectWrappers: true,
+      question: Boolean(question),
     });
   }
   return built;
@@ -485,9 +524,10 @@ function echoesInput(input, output) {
     .trim();
   if (!inn || !out) return false;
   if (untagged === inn) return true;
-  if (words.length >= 3 && out.includes(inn)) return true;
+  const hasInput = ` ${out} `.includes(` ${inn} `);
+  if (words.length >= 3 && hasInput) return true;
   if (
-    out.includes(inn) &&
+    hasInput &&
     /they said|what they mean|lowkey|straight version|blunt read|real talk|whole chest/.test(out)
   ) {
     return true;
@@ -532,6 +572,18 @@ async function runCases() {
     }
     if (testCase.rejectEcho && echoesInput(testCase.message, text)) {
       throw new Error(`Echoed input with a tag: "${testCase.message}" => ${text}`);
+    }
+    if (
+      testCase.rejectWrappers &&
+      /they mean|what they mean|straight version|an update about|handle the .+ part|lock in on/i.test(text)
+    ) {
+      throw new Error(`Wrapper rewrite for "${testCase.message}": ${text}`);
+    }
+    if (testCase.question && !/[?]/.test(text) && !/\b(asking|want|what|question|vote|pick)\b/i.test(text)) {
+      throw new Error(`Question lost its ask: "${testCase.message}" => ${text}`);
+    }
+    if (testCase.message.toLowerCase().includes("charger") && !/school/i.test(text)) {
+      throw new Error(`Dropped school from charger line: ${text}`);
     }
     if (/^(they said:|what they mean:|lowkey:)/i.test(text.trim()) && echoesInput(testCase.message, text.replace(/^(they said:|what they mean:|lowkey:)\s*/i, ""))) {
       throw new Error(`Prefixed the original input: "${testCase.message}" => ${text}`);
@@ -637,6 +689,33 @@ async function runCases() {
     ["teen-to-parent", "I'm dead", /hilarious|laugh|funny|joke/i],
     ["teen-to-parent", "we outside", /out|hang|ready/i],
     ["teen-to-parent", "can you come get me", /ride|pick|get them/i],
+    ["teen-to-parent", "I'm down", /in|willing|agree/i],
+    ["teen-to-parent", "I'm not coming home tonight", /home|tonight/i],
+    ["teen-to-parent", "my phone died", /phone|battery/i],
+    ["teen-to-parent", "can I stay at Jake's", /jake/i],
+    ["teen-to-parent", "the teacher hates me", /teacher/i],
+    ["teen-to-parent", "can we get pizza", /pizza/i],
+    ["teen-to-parent", "I'll be there in 5", /5/i],
+    ["teen-to-parent", "stop texting me", /text/i],
+    ["teen-to-parent", "you're embarrassing", /embarrass/i],
+    ["teen-to-parent", "that's so cringe", /cringe|embarrass|awkward/i],
+    ["teen-to-parent", "whatever", /dismiss|brush|shrug|done/i],
+    ["teen-to-parent", "fine", /fine|reluctant|agree/i],
+    ["teen-to-parent", "k", /okay|ok|short/i],
+    ["teen-to-parent", "I left my charger at school", /charger/i],
+    ["teen-to-parent", "the fit goes hard", /outfit|great|sharp/i],
+    ["teen-to-parent", "it's giving main character", /star|show/i],
+    ["parent-to-teen", "turn that music down", /music|volume/i],
+    ["parent-to-teen", "I'm disappointed", /disappoint/i],
+    ["parent-to-teen", "that was a good game", /game/i],
+    ["parent-to-teen", "the weather is nice today", /weather|sky/i],
+    ["parent-to-teen", "let's go get ice cream", /ice cream/i],
+    ["parent-to-teen", "don't forget your lunch", /lunch/i],
+    ["parent-to-teen", "see you soon", /soon|bit|catch/i],
+    ["parent-to-teen", "what do you want for dinner", /eat|dinner|want/i],
+    ["parent-to-teen", "put your phone away", /phone/i],
+    ["parent-to-teen", "call me when you get there", /call|ring/i],
+    ["parent-to-teen", "text me when you land", /text|ping/i],
   ];
   for (const [direction, message, must] of showcases) {
     console.log(`=== ${message} across modes ===`);
@@ -658,8 +737,21 @@ async function runCases() {
         data = await response.json();
       }
       const text = String(data.text || "");
-      if (!must.test(text) || echoesInput(message, text)) {
+      if (
+        !must.test(text) ||
+        echoesInput(message, text) ||
+        /they mean|what they mean|straight version|an update about|handle the .+ part|lock in on|goes impressive|resembles or comes across|for the toast/i.test(text)
+      ) {
         throw new Error(`${message}/${mode} failed: ${text}`);
+      }
+      if (message.includes("charger") && !/school/i.test(text)) {
+        throw new Error(`${message}/${mode} dropped school: ${text}`);
+      }
+      if (message.startsWith("call me") && /\btext\b/i.test(text) && !/\b(call|ring)\b/i.test(text)) {
+        throw new Error(`${message}/${mode} changed call to text: ${text}`);
+      }
+      if (message.startsWith("text me") && (/\bcall\b/i.test(text) || /school/i.test(text))) {
+        throw new Error(`${message}/${mode} changed the text or invented a place: ${text}`);
       }
       outputs.push(text);
       console.log(`${mode}: ${text}`);
