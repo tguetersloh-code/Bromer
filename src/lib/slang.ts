@@ -118,7 +118,13 @@ export const SLANG_LEXICON: SlangEntry[] = [
   { term: "tea", meaning: "gossip", tags: ["social"] },
   { term: "spill the tea", meaning: "share the gossip", tags: ["social"] },
   { term: "shade", meaning: "a subtle insult", tags: ["social"] },
+  { term: "left me on read", meaning: "saw the message and did not reply", tags: ["social"] },
+  { term: "on read", meaning: "saw the message and did not reply", tags: ["social"] },
   { term: "read", meaning: "a sharp insult", tags: ["social"] },
+  { term: "gyatt", meaning: "a loud reaction to someone's looks", tags: ["reaction"] },
+  { term: "skibidi", meaning: "meme slang that can mean cool or weird", tags: ["reaction"] },
+  { term: "fanum tax", meaning: "taking a bite of someone else's food", tags: ["social"] },
+  { term: "sigma", meaning: "a lone wolf or independent person", tags: ["social"] },
   { term: "snatched", meaning: "looking excellent", tags: ["style"] },
   { term: "glow up", meaning: "a big improvement in looks or life", tags: ["style"] },
   { term: "glow-up", meaning: "a big improvement", tags: ["style"] },
@@ -455,6 +461,14 @@ export function resolveMeaning(input: string, direction: Direction): ResolvedMea
     if (/\bmid\b/.test(text)) {
       return { plain: "That is mediocre.", topic: "judgment", slangHits, confident: true };
     }
+    if (/\bno rizz\b/.test(text)) {
+      return {
+        plain: "They are saying someone has no charm.",
+        topic: "dating",
+        slangHits,
+        confident: true,
+      };
+    }
     if (/\brizz\b/.test(text)) {
       return {
         plain: "They are saying someone has a lot of charm.",
@@ -462,6 +476,17 @@ export function resolveMeaning(input: string, direction: Direction): ResolvedMea
         slangHits,
         confident: true,
       };
+    }
+    if (/\bon read\b/.test(text)) {
+      return {
+        plain: "They saw the message and did not reply.",
+        topic: "social",
+        slangHits,
+        confident: true,
+      };
+    }
+    if (/^bet( that)?$/.test(text)) {
+      return { plain: "Deal. Sounds good.", topic: "agree", slangHits, confident: true };
     }
     if (/\bbet\b/.test(text) && /\bhome\b/.test(text)) {
       const time = input.match(/\b\d{1,2}(?::\d{2})?\s?(?:am|pm)?\b/i)?.[0];
@@ -689,9 +714,9 @@ export function renderResolvedMeaning(
     } else if (mode === "landit") {
       text = meaning.plain;
     } else if (mode === "lowkey") {
-      text = meaning.plain.replace(/^They are saying /i, "");
+      text = meaning.plain.replace(/^They are saying /i, "").replace(/\.$/, "");
     } else if (mode === "broiler") {
-      text = `${meaning.plain} The slang was loud. The meaning was not.`;
+      text = `${meaning.plain.replace(/\.$/, "")}. That is the whole translation.`;
     } else {
       text = meaning.plain;
     }

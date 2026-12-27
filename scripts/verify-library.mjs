@@ -67,6 +67,20 @@ const qualityPhrases = new Set([
   "you never listen",
   "the wifi is down",
   "I passed the test",
+  "pick up your clothes",
+  "can you walk the dog",
+  "stop scrolling and go to sleep",
+  "did you finish your homework",
+  "please be home by ten",
+  "we are leaving in five minutes",
+  "can I go to the mall",
+  "left me on read",
+  "he has no rizz",
+  "bet that",
+  "gyatt",
+  "skibidi",
+  "fanum tax",
+  "sigma",
 ]);
 
 const cases = [
@@ -455,6 +469,12 @@ function everydayCases() {
     ["drive safe", /drive|road|car/i],
     ["can you help me with the groceries", /grocer/i],
     ["we need to leave in ten minutes", /ten|leave|leaving/i],
+    ["pick up your clothes", /cloth/i],
+    ["can you walk the dog", /dog/i],
+    ["stop scrolling and go to sleep", /sleep|scroll/i],
+    ["did you finish your homework", /homework/i, [/homework first|finish the homework, then/i], true],
+    ["please be home by ten", /ten/i],
+    ["we are leaving in five minutes", /five/i],
   ];
   const teen = [
     ["I'm dead", /hilarious|laugh|funny|joke/i],
@@ -503,6 +523,14 @@ function everydayCases() {
     ["you never listen", /listen|unheard/i],
     ["the wifi is down", /wifi|internet/i],
     ["I passed the test", /pass/i],
+    ["can I go to the mall", /mall/i],
+    ["left me on read", /seen|reply|ignored/i, [/insult/i]],
+    ["he has no rizz", /no charm|no rizz|not.*charm/i, [/a lot of charm/i]],
+    ["bet that", /deal|agree|sounds good|yes/i, [/deal or sounds good that/i]],
+    ["gyatt", /looks|body|appearance/i],
+    ["skibidi", /slang|cool|weird|meme/i],
+    ["fanum tax", /food|bite|snack/i],
+    ["sigma", /lone|independent|wolf/i],
   ];
   const built = [];
   for (const [message, must, mustNot, question] of parent) {
@@ -513,7 +541,7 @@ function everydayCases() {
       mustInclude: [must],
       mustNotInclude: [
         ...(mustNot ?? []),
-        /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|real talk:|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|they are saying|they're saying \w+ \w+$/i,
+        /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|real talk:|hard truth:|quick one:|debate's closed|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words|they're saying \w+ \w+$/i,
       ],
       rejectEcho: true,
       rejectWrappers: true,
@@ -528,7 +556,7 @@ function everydayCases() {
           mustInclude: [must],
           mustNotInclude: [
             ...(mustNot ?? []),
-            /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|real talk:|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on/i,
+            /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|real talk:|hard truth:|quick one:|debate's closed|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words/i,
           ],
           rejectEcho: true,
           rejectWrappers: true,
@@ -545,7 +573,7 @@ function everydayCases() {
       mustInclude: message.includes("charger") ? [must, /school/i] : [must],
       mustNotInclude: [
         ...(mustNot ?? []),
-        /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|real talk:|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|they are saying|they're saying \w+ \w+$/i,
+        /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|real talk:|hard truth:|quick one:|debate's closed|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words|they're saying \w+ \w+$/i,
       ],
       rejectEcho: true,
       rejectWrappers: true,
@@ -560,7 +588,7 @@ function everydayCases() {
           mustInclude: message.includes("charger") ? [must, /school/i] : [must],
           mustNotInclude: [
             ...(mustNot ?? []),
-            /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|real talk:|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|they are saying|they're saying \w+ \w+$/i,
+            /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|real talk:|hard truth:|quick one:|debate's closed|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words|they're saying \w+ \w+$/i,
           ],
           rejectEcho: true,
           rejectWrappers: true,
@@ -612,6 +640,7 @@ function echoesInput(input, output) {
 const base = process.env.BROMER_URL || "http://127.0.0.1:3000";
 
 async function runCases() {
+  const modeOutputs = new Map();
   for (const testCase of cases) {
     const started = Date.now();
     let response = await fetch(`${base}/api/rewrite`, {
@@ -642,7 +671,7 @@ async function runCases() {
     }
     if (
       testCase.rejectWrappers &&
-      /they mean|what they mean|straight version|an update about|handle the .+ part|lock in on/i.test(text)
+      /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|real talk:|hard truth:|quick one:|debate's closed|the slang was loud|they made the point in plain words/i.test(text)
     ) {
       throw new Error(`Wrapper rewrite for "${testCase.message}": ${text}`);
     }
@@ -674,6 +703,17 @@ async function runCases() {
     console.log(
       `[${elapsed}ms] ${testCase.direction} ${testCase.mode} :: ${testCase.message} => ${text}`,
     );
+    if (qualityPhrases.has(testCase.message) && testCase.mode !== "broiler") {
+      const key = `${testCase.direction}::${testCase.message}`;
+      modeOutputs.set(key, [...(modeOutputs.get(key) ?? []), text]);
+    }
+  }
+
+  for (const [key, outputs] of modeOutputs) {
+    const unique = new Set(outputs.map((item) => item.trim().toLowerCase()));
+    if (outputs.length >= 3 && unique.size < 3) {
+      throw new Error(`Modes were not distinct for ${key}: ${outputs.join(" | ")}`);
+    }
   }
 
   console.log("=== that drip is tight across modes ===");
@@ -807,7 +847,7 @@ async function runCases() {
       if (
         !must.test(text) ||
         echoesInput(message, text) ||
-        /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|goes impressive|resembles or comes across|for the toast|real talk:|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|they are saying|they're saying \w+ \w+$/i.test(text)
+        /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|goes impressive|resembles or comes across|for the toast|real talk:|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|they're saying \w+ \w+$/i.test(text)
       ) {
         throw new Error(`${message}/${mode} failed: ${text}`);
       }

@@ -386,8 +386,9 @@ export function smartMatch(
 
 function unwrapRewrite(text: string): string {
   return text
-    .replace(/^(real talk|short version|what they mean|straight version|blunt read|reality check):\s*/i, "")
-    .replace(/\s*(that's the plan|keep it simple|keep the reply short)\.?$/i, "")
+    .replace(/^(real talk|short version|what they mean|straight version|blunt read|reality check|hard truth|quick one):\s*/i, "")
+    .replace(/\s*(that's the plan|keep it simple|keep the reply short|debate's closed|whenever you're ready)\.?$/i, "")
+    .replace(/\.\s*debate's closed\.?$/i, ".")
     .trim();
 }
 
