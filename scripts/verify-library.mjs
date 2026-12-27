@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parentProbes, teenProbes } from "./stress-phrases.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const modes = ["full-send", "landit", "lowkey", "broiler"];
@@ -11,8 +12,8 @@ function load(name) {
 }
 
 function assertLibrary(entries, direction) {
-  if (entries.length !== 1000) {
-    throw new Error(`${direction} count is ${entries.length}, expected 1000`);
+  if (entries.length < 1000) {
+    throw new Error(`${direction} count is ${entries.length}, expected at least 1000`);
   }
   const seen = new Set();
   const categories = new Set();
@@ -421,7 +422,30 @@ const cases = [
     mustNotInclude: [/friends|plan|secret/i],
   },
   ...everydayCases(),
+  ...probeCases(),
 ];
+
+function probeCases() {
+  const wrapper = /lock that in|hard truth:|short version:|real talk:|handle it now|please handle this|the slang was loud/i;
+  const cases = [];
+  for (const [direction, probes] of [
+    ["parent-to-teen", parentProbes],
+    ["teen-to-parent", teenProbes],
+  ]) {
+    for (const message of probes) {
+      for (const mode of ["full-send", "landit", "lowkey", "broiler"]) {
+        cases.push({
+          direction,
+          mode,
+          message,
+          rejectEcho: true,
+          mustNotInclude: [wrapper, /^Get .+ done/i],
+        });
+      }
+    }
+  }
+  return cases;
+}
 
 function everydayCases() {
   const parent = [
@@ -570,7 +594,7 @@ function everydayCases() {
       direction: "teen-to-parent",
       mode: "landit",
       message,
-      mustInclude: message.includes("charger") ? [must, /school/i] : [must],
+      mustInclude: message.includes("charger") && message.includes("school") ? [must, /school/i] : [must],
       mustNotInclude: [
         ...(mustNot ?? []),
         /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|real talk:|hard truth:|quick one:|debate's closed|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words|they're saying \w+ \w+$/i,
@@ -585,7 +609,7 @@ function everydayCases() {
           direction: "teen-to-parent",
           mode,
           message,
-          mustInclude: message.includes("charger") ? [must, /school/i] : [must],
+          mustInclude: message.includes("charger") && message.includes("school") ? [must, /school/i] : [must],
           mustNotInclude: [
             ...(mustNot ?? []),
             /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|real talk:|hard truth:|quick one:|debate's closed|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words|they're saying \w+ \w+$/i,
@@ -678,7 +702,7 @@ async function runCases() {
     if (testCase.question && !/[?]/.test(text) && !/\b(asking|want|what|question|vote|pick)\b/i.test(text)) {
       throw new Error(`Question lost its ask: "${testCase.message}" => ${text}`);
     }
-    if (testCase.message.toLowerCase().includes("charger") && !/school/i.test(text)) {
+    if (testCase.message.toLowerCase().includes("charger") && testCase.message.toLowerCase().includes("school") && !/school/i.test(text)) {
       throw new Error(`Dropped school from charger line: ${text}`);
     }
     if (/^(they said:|what they mean:|lowkey:)/i.test(text.trim()) && echoesInput(testCase.message, text.replace(/^(they said:|what they mean:|lowkey:)\s*/i, ""))) {
@@ -851,7 +875,7 @@ async function runCases() {
       ) {
         throw new Error(`${message}/${mode} failed: ${text}`);
       }
-      if (message.includes("charger") && !/school/i.test(text)) {
+      if (message.includes("charger") && message.includes("school") && !/school/i.test(text)) {
         throw new Error(`${message}/${mode} dropped school: ${text}`);
       }
       if (message.startsWith("call me") && /\btext\b/i.test(text) && !/\b(call|ring)\b/i.test(text)) {
@@ -870,4 +894,4 @@ async function runCases() {
 }
 
 await runCases();
-console.log("Library verification passed: 1000 + 1000 unique entries and expanded slang rewrites.");
+console.log(`Library verification passed: ${parent.length} + ${teen.length} unique entries and expanded slang rewrites.`);

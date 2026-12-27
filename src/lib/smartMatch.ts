@@ -343,16 +343,18 @@ export function smartMatch(
   } else if (exact && best) {
     const chosen = best.entry.modes[mode] ?? best.entry.modes["full-send"];
     result = {
-      text: chosen?.text || "Say the real thing, then do the real thing.",
+      text: flavorLibrary(best.entry, mode, chosen?.text || "Say the real thing, then do the real thing."),
       cringeScore: chosen?.cringeScore ?? 40,
       cringeVerdict: chosen?.cringeVerdict ?? "Lethal dad swagger",
     };
   } else if (resolved?.confident) {
     result = renderResolvedMeaning(resolved, mode, direction);
+  } else if (resolved && !resolved.confident) {
+    result = renderResolvedMeaning(resolved, mode, direction);
   } else if (nearExact && best) {
     const chosen = best.entry.modes[mode] ?? best.entry.modes["full-send"];
     result = {
-      text: chosen?.text || "Say the real thing, then do the real thing.",
+      text: flavorLibrary(best.entry, mode, chosen?.text || "Say the real thing, then do the real thing."),
       cringeScore: chosen?.cringeScore ?? 40,
       cringeVerdict: chosen?.cringeVerdict ?? "Lethal dad swagger",
     };
@@ -384,10 +386,21 @@ export function smartMatch(
   };
 }
 
+function flavorLibrary(entry: { modes: Record<string, { text: string }> }, mode: ModeId, text: string): string {
+  const trio = ["full-send", "landit", "lowkey"].map((item) =>
+    unwrapRewrite(entry.modes[item]?.text ?? "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim(),
+  );
+  if (new Set(trio).size === 3) return text;
+  if (mode === "lowkey") return `${text.replace(/\.$/, "").toLowerCase()}, yeah.`;
+  if (mode === "full-send") return `${text.replace(/\.$/, "")}. No stalling.`;
+  if (mode === "broiler") return `${text.replace(/\.$/, "")}. The excuses already lost.`;
+  return text;
+}
+
 function unwrapRewrite(text: string): string {
   return text
     .replace(/^(real talk|short version|what they mean|straight version|blunt read|reality check|hard truth|quick one):\s*/i, "")
-    .replace(/\s*(that's the plan|keep it simple|keep the reply short|debate's closed|whenever you're ready)\.?$/i, "")
+    .replace(/\s*(that's the plan|keep it simple|keep the reply short|debate's closed|whenever you're ready|that's the move)\.?$/i, "")
     .replace(/\.\s*debate's closed\.?$/i, ".")
     .trim();
 }

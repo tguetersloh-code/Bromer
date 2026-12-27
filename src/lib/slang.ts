@@ -469,6 +469,36 @@ export function resolveMeaning(input: string, direction: Direction): ResolvedMea
         confident: true,
       };
     }
+    if (/^never mind$/.test(text)) {
+      return { plain: "They are saying to drop it.", topic: "dismiss", slangHits, confident: true };
+    }
+    if (/\bdelulu\b/.test(text)) {
+      return { plain: "They are saying that is delusional.", topic: "reaction", slangHits, confident: true };
+    }
+    if (/\bmid\b/.test(text)) {
+      return { plain: "They are saying that is mediocre.", topic: "reaction", slangHits, confident: true };
+    }
+    if (/\bate\b/.test(text) && !/\b(food|lunch|dinner|breakfast)\b/.test(text)) {
+      return { plain: "They are saying that was done extremely well.", topic: "praise", slangHits, confident: true };
+    }
+    if (/\bglazing\b/.test(text)) {
+      return { plain: "They are saying someone is overpraising.", topic: "social", slangHits, confident: true };
+    }
+    if (/\bnpc\b/.test(text)) {
+      return { plain: "They are saying someone is acting robotic.", topic: "social", slangHits, confident: true };
+    }
+    if (/\bcrashout\b/.test(text)) {
+      const plain = /\b(don't|dont|do not|never)\b/.test(text)
+        ? "They are asking you not to freak out."
+        : "They are saying someone is about to freak out.";
+      return { plain, topic: "reaction", slangHits, confident: true };
+    }
+    if (/\bick\b/.test(text)) {
+      return { plain: "They are saying that was an instant turn-off.", topic: "dating", slangHits, confident: true };
+    }
+    if (/\bcooked\b/.test(text)) {
+      return { plain: "They are saying the situation is going badly.", topic: "reaction", slangHits, confident: true };
+    }
     if (/\brizz\b/.test(text)) {
       return {
         plain: "They are saying someone has a lot of charm.",
@@ -714,11 +744,11 @@ export function renderResolvedMeaning(
     } else if (mode === "landit") {
       text = meaning.plain;
     } else if (mode === "lowkey") {
-      text = meaning.plain.replace(/^They are saying /i, "").replace(/\.$/, "");
+      text = `${meaning.plain.replace(/^They are saying /i, "").replace(/\.$/, "").toLowerCase()}, basically`;
     } else if (mode === "broiler") {
-      text = `${meaning.plain.replace(/\.$/, "")}. That is the whole translation.`;
+      text = `${meaning.plain.replace(/\.$/, "")}. Say the plain meaning and drop the slang.`;
     } else {
-      text = meaning.plain;
+      text = `They are telling you this. ${meaning.plain}`;
     }
   } else if (meaning.topic === "music-compliment") {
     if (mode === "landit") text = "Okay, this song actually slaps.";

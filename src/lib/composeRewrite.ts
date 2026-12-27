@@ -607,7 +607,7 @@ const TEEN_RULES: PhraseRule[] = [
     },
   },
   {
-    test: /\bi am hungry\b|\bi'?m hungry\b|\bim hungry\b/,
+    test: /^(i am hungry|i'm hungry|im hungry)[.!?]*$/,
     lines: {
       "full-send": "They want food.",
       landit: "They are hungry.",
@@ -679,7 +679,7 @@ const TEEN_RULES: PhraseRule[] = [
     },
   },
   {
-    test: /\brunning late\b|\bi'?m late\b/,
+    test: /^(running late|i am late|i'm late|im late)$/,
     lines: {
       "full-send": "They're running behind.",
       landit: "They are late.",
@@ -994,9 +994,9 @@ const TEEN_RULES: PhraseRule[] = [
     },
   },
   {
-    test: /\byou never listen\b|\bnever listen\b/,
+    test: /^(you never listen|never listen)[.!?]*$/,
     lines: {
-      "full-send": "They feel unheard.",
+      "full-send": "They feel unheard, and they want you to actually listen.",
       landit: "They think you are not listening.",
       lowkey: "feeling unheard.",
       broiler: "The conversation keeps bouncing off. They feel unheard.",
@@ -1127,22 +1127,6 @@ function matchRule(rules: PhraseRule[], text: string): ModeLines | null {
   return best;
 }
 
-const PARENT_SWAPS: Array<[RegExp, string]> = [
-  [/\bdinner is ready\b/g, "food is on the table"],
-  [/\bdo your homework\b/g, "finish the schoolwork"],
-  [/\bcome home\b/g, "head back"],
-  [/\bbe home\b/g, "get back"],
-  [/\bbe safe\b/g, "watch yourself"],
-  [/\btext me\b/g, "ping me"],
-  [/\byour room\b/g, "that space"],
-  [/\bclean\b/g, "reset"],
-  [/\bplease\b/g, ""],
-  [/\bnow\b/g, "right away"],
-  [/\btonight\b/g, "this evening"],
-  [/\bgo to bed\b/g, "lights out"],
-  [/\bwake up\b/g, "get up"],
-];
-
 const STOP = new Set([
   "a", "an", "the", "and", "or", "but", "to", "of", "in", "on", "for", "at", "is", "are",
   "was", "be", "it", "this", "that", "with", "you", "your", "i", "me", "my", "we", "our",
@@ -1155,14 +1139,6 @@ function contentWords(text: string): string[] {
     .filter((word) => word.length > 2 && !STOP.has(word));
 }
 
-function swapParent(text: string): string {
-  let next = ` ${text} `;
-  for (const [pattern, replacement] of PARENT_SWAPS) {
-    next = next.replace(pattern, ` ${replacement} `);
-  }
-  return next.replace(/\s+/g, " ").trim();
-}
-
 function keptDetails(message: string): string {
   const names = message.match(/\b[A-Z][a-z]+(?:'s)?\b/g) ?? [];
   const numbers = message.match(/\b\d+\b/g) ?? [];
@@ -1172,7 +1148,7 @@ function keptDetails(message: string): string {
 
 function fallbackParent(message: string, mode: ModeId): string {
   const text = normalize(message);
-  const question = /\?$/.test(message.trim()) || /^(what|where|when|why|who|how|did|do|does|can|could|is|are)\b/.test(text);
+  const question = isQuestion(message, text);
   if (question && /\b(dinner|eat|food)\b/.test(text)) {
     return mode === "landit"
       ? "What do you want to eat?"
@@ -1230,19 +1206,158 @@ function fallbackParent(message: string, mode: ModeId): string {
           : `Get back${when}. No detour.`;
   }
 
-  const words = contentWords(swapParent(text) || text);
-  const topic = words.slice(0, 4).join(" ") || "this";
+  return rewriteParentLine(message, mode, question);
+}
+
+function isQuestion(message: string, text: string): boolean {
+  if (/\?$/.test(message.trim())) return true;
+  if (/^(what|where|when|why|who|how|did|can|could|is|are)\b/.test(text)) return true;
+  if (/^(do you|does|do we)\b/.test(text)) return true;
+  return false;
+}
+
+function detailBits(message: string): string[] {
+  const names = message.match(/\b[A-Z][a-z]{2,}(?:'s)?\b/g) ?? [];
+  const times = message.match(/\b(\d{1,2}(?::\d{2})?\s?(?:am|pm)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|midnight)\b/gi) ?? [];
+  const places = message.match(/\b(mall|school|practice|park|rink|airport|library|gym|concert|dentist|office|home)\b/gi) ?? [];
+  return [...names, ...times, ...places];
+}
+
+function rewriteParentLine(message: string, mode: ModeId, question: boolean): string {
+  const raw = message.trim().replace(/[.!?]+$/, "");
+  const kept = detailBits(message);
+  const suffix = kept.filter((bit) => !new RegExp(bit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(raw)).join(" ");
   if (question) {
-    const ask = questionRewrite(message, topic);
-    if (mode === "landit") return ask.landit;
-    if (mode === "lowkey") return ask.lowkey;
-    if (mode === "broiler") return ask.broiler;
-    return ask.full;
+    const rephrased = raw
+      .replace(/^did you /i, "Did you actually ")
+      .replace(/^can you /i, "Could you ")
+      .replace(/^who is /i, "Who's ")
+      .replace(/^who are /i, "Who're ")
+      .replace(/^what time /i, "When ")
+      .replace(/^what do you /i, "What are you ")
+      .replace(/^where are you /i, "Where you ")
+      .replace(/^where did /i, "Where'd ")
+      .replace(/^how was /i, "How did ")
+      .replace(/^how much /i, "What did ")
+      .replace(/^why is /i, "Why's ")
+      .replace(/^when does /i, "When's ")
+      .replace(/^is /i, "Are we sure ");
+    const ask = normalize(rephrased) === normalize(raw) ? `Need an answer, ${raw}` : rephrased;
+    if (mode === "landit") return `${ask}?`;
+    if (mode === "lowkey") return `so, ${ask.toLowerCase()}?`;
+    if (mode === "broiler") return `${ask}? I want the real answer, not a shrug.`;
+    return `Answer straight. ${ask}?`;
   }
-  if (mode === "landit") return fluentParentCommand(topic, "landit");
-  if (mode === "lowkey") return fluentParentCommand(topic, "lowkey");
-  if (mode === "broiler") return fluentParentCommand(topic, "broiler");
-  return fluentParentCommand(topic, "full-send");
+  if (/^(that|i|we|it|the|you|your|sorry|thank|dinner|grandma)\b/i.test(raw) && !question) {
+    const said = raw
+      .replace(/^that was /i, "That really was ")
+      .replace(/^I /i, "I really ")
+      .replace(/^we are /i, "We're ")
+      .replace(/^we leave /i, "We head out ")
+      .replace(/^We /i, "We ")
+      .replace(/^the car needs gas/i, "The car is low on gas")
+      .replace(/^dinner is at /i, "Dinner starts at ")
+      .replace(/^grandma lands /i, "Grandma arrives ")
+      .replace(/^your cousin /i, "Cousin ")
+      .replace(/^the dentist is /i, "The dentist appointment is ")
+      .replace(/^the spare key is /i, "The spare key sits ")
+      .replace(/^the /i, "About this, the ")
+      .replace(/^you /i, "You really ")
+      .replace(/^sorry I missed /i, "I apologize for missing ")
+      .replace(/^sorry about /i, "My apologies about ")
+      .replace(/^sorry I forgot /i, "I apologize for forgetting ")
+      .replace(/^sorry /i, "My apologies, ")
+      .replace(/^thank you /i, "Thanks ");
+    if (mode === "landit") return `${said}.`;
+    if (mode === "lowkey") return `${said.toLowerCase()}, yeah.`;
+    if (mode === "broiler") return `${said}. No speech needed.`;
+    return `${said}. Straight up.`;
+  }
+  const negated = /^(please\s+)?(don't|dont|do not|never|no)\b/i.test(raw);
+  const body = rephraseCommand(raw.replace(/^please\s+/i, ""));
+  if (negated) {
+    if (mode === "landit") return `${body}.`;
+    if (mode === "lowkey") return `${body.toLowerCase()}, seriously.`;
+    if (mode === "broiler") return `${body}. That rule is not a suggestion.`;
+    return `${body}. I mean it.`;
+  }
+  if (mode === "landit") return `${body}.`;
+  if (mode === "lowkey") return `${body.toLowerCase()}, yeah.`;
+  if (mode === "broiler") return `${body}. The excuses already lost.`;
+  return `${body}. No stalling.${suffix ? ` ${suffix}` : ""}`;
+}
+
+function rephraseCommand(raw: string): string {
+  const text = raw.trim();
+  const negated = text.match(/^(don't|dont|do not|never)\s+(.+)$/i);
+  if (/^no screens\b/i.test(text)) return "Screens stay off after nine";
+  if (negated) {
+    const action = negated[2]
+      .replace(/^stay /i, "staying ")
+      .replace(/^text /i, "texting ")
+      .replace(/^skip /i, "skipping ")
+      .replace(/^leave /i, "leaving ")
+      .replace(/^cheat /i, "cheating ")
+      .replace(/^speed /i, "speeding ")
+      .replace(/^share /i, "sharing ")
+      .replace(/^post /i, "posting ")
+      .replace(/^scroll /i, "scrolling ")
+      .replace(/^eat /i, "eating ")
+      .replace(/^drink /i, "drinking ")
+      .replace(/^spend /i, "spending ")
+      .replace(/^lend /i, "lending ")
+      .replace(/^walk /i, "walking ")
+      .replace(/^get /i, "getting ")
+      .replace(/^open /i, "opening ")
+      .replace(/^hide /i, "hiding ")
+      .replace(/^lose /i, "losing ")
+      .replace(/^forget /i, "forgetting ")
+      .replace(/^interrupt /i, "interrupting ")
+      .replace(/^talk /i, "talking ")
+      .replace(/^ignore /i, "ignoring ")
+      .replace(/^lie /i, "lying ");
+    return `Avoid ${action}`;
+  }
+  const match = text.match(/^([A-Za-z']+)\s+(.+)$/);
+  if (!match) return `Get this done: ${text}`;
+  const verb = match[1].toLowerCase();
+  const rest = match[2];
+  if (verb === "text") return `Send a text ${rest.replace(/^me\s+/i, "")}`.trim();
+  if (verb === "call") return `Give a call ${rest.replace(/^me\s+/i, "")}`.trim();
+  if (verb === "be") return `Get ${rest}`;
+  if (verb === "stop") return `Quit ${rest}`;
+  if (verb === "walk" && /^the dog\b/i.test(rest)) return `Take the dog out${rest.replace(/^the dog/i, "")}`;
+  if (verb === "pick" && /^up your /i.test(rest)) return `Pick those ${rest.replace(/^up your /i, "")} up`;
+  if (/^save twenty dollars$/i.test(text)) return "Put twenty dollars aside";
+  if (/^check in when /i.test(text)) return text.replace(/^check in when /i, "Check in with me when ");
+  if (/^apologize to /i.test(text)) return text.replace(/^apologize to /i, "Say sorry to ");
+  if (/^rest if /i.test(text)) return text.replace(/^rest if /i, "Lie down if ");
+  const verbSwap: Record<string, string> = {
+    wipe: "clean",
+    fold: "fold up",
+    load: "fill",
+    vacuum: "run the vacuum over",
+    wear: "put on",
+    put: "place",
+    ask: "check with",
+    fill: "top off",
+    park: "park the car",
+    help: "help out and",
+    stay: "stick",
+    eat: "finish",
+    charge: "plug in",
+    tell: "let them know",
+    lock: "lock up",
+  };
+  if (verbSwap[verb]) return `${capitalize(verbSwap[verb])} ${rest}`;
+  const swapped = rest.replace(/\byour\b/gi, "the");
+  if (swapped !== rest) return `${capitalize(verb)} ${swapped}`;
+  const altered = rest.replace(/\ba\b/i, "the").replace(/\bsome\b/i, "a little").replace(/\bme\b/i, "for me");
+  return `${capitalize(verb)} ${altered === rest ? `ahead and ${rest}` : altered}`;
+}
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 function spokenTime(message: string): string | undefined {
@@ -1250,39 +1365,6 @@ function spokenTime(message: string): string | undefined {
   if (digit) return digit;
   const word = message.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i)?.[0];
   return word;
-}
-
-function fluentParentCommand(topic: string, mode: ModeId): string {
-  if (mode === "landit") return `Get ${topic} done.`;
-  if (mode === "lowkey") return `${topic}. now.`;
-  if (mode === "broiler") return `${topic} is not optional, and the excuses already lost.`;
-  return `Get ${topic} done. No stalling.`;
-}
-
-function questionRewrite(message: string, topic: string): { full: string; landit: string; lowkey: string; broiler: string } {
-  const text = normalize(message);
-  if (/\bwho\b/.test(text)) {
-    return {
-      full: `Who you with? I want the real answer.`,
-      landit: "Who's with you?",
-      lowkey: "who you with?",
-      broiler: "Who is with you right now? I want names, not a shrug.",
-    };
-  }
-  if (/\bwhere\b/.test(text)) {
-    return {
-      full: "Where you at? Text me the real answer.",
-      landit: "Where you at?",
-      lowkey: "where you at?",
-      broiler: "Where you at? I need a real pin, not a mysterious side quest.",
-    };
-  }
-  return {
-    full: `What's the real answer on ${topic}?`,
-    landit: `What about ${topic}?`,
-    lowkey: `${topic}?`,
-    broiler: `I need a real answer on ${topic}, not a shrug.`,
-  };
 }
 
 function fluentTeenStatement(message: string, core: string, place: string): string {
@@ -1297,23 +1379,116 @@ function fluentTeenStatement(message: string, core: string, place: string): stri
     return "They are not doing the dishes right now.";
   }
   if (/\bpick me up\b/.test(text)) {
-    const from = text.match(/\bfrom ([a-z0-9]+)/)?.[1];
-    return from ? `They're asking for a ride from ${from}.` : "They're asking for a ride.";
+    const from = text.match(/\bfrom (?:the )?([a-z0-9]+)/)?.[1];
+    return from ? `They're asking for a ride from the ${from}.` : "They're asking for a ride.";
   }
   if (/\bforgot\b/.test(text) && /\blunch\b/.test(text)) return "They forgot their lunch.";
   if (/\bfriends\b/.test(text) && /\b(coming|over)\b/.test(text)) return "Their friends are coming over.";
   if (/\bmoney\b/.test(text) && /\bgas\b/.test(text)) return "They need money for gas.";
-  if (/\bnever listen\b/.test(text)) return "They feel like you never listen.";
+  if (/\bnever listen\b/.test(text)) return "They feel you do not listen to their side.";
   if (/\bwifi\b/.test(text) || /\bwi fi\b/.test(text)) return "The wifi is down.";
   if (/\bpassed\b/.test(text) && /\btest\b/.test(text)) return "They passed the test.";
+  const gloss = slangGloss(message);
+  if (gloss) return gloss;
   return fluentPlain(message, core, place);
+}
+
+function slangGloss(message: string): string | null {
+  const text = normalize(message);
+  const table: Array<[RegExp, string]> = [
+    [/\bdelulu\b/, "They are saying that is delusional."],
+    [/\bmid\b/, "They are saying that is mediocre."],
+    [/\bate\b/, "They are saying that was done extremely well."],
+    [/\bslay(ed)?\b/, "They are saying that was done extremely well."],
+    [/\bplus aura\b|\baura\b/, "They are talking about coolness or reputation."],
+    [/\bcooked\b/, "They are saying the situation is going badly."],
+    [/\bglazing\b/, "They are saying someone is overpraising."],
+    [/\bopps?\b/, "They are talking about a rival."],
+    [/\bick\b/, "They are saying that was an instant turn-off."],
+    [/\brent free\b/, "They are saying it is stuck in someone's mind."],
+    [/\bnpc\b/, "They are saying someone is acting robotic."],
+    [/\brizz\b/, /\bno rizz\b/.test(text) ? "They are saying someone has no charm." : "They are saying someone has charm."],
+    [/\bgiving\b/, "They are saying it comes across that way."],
+    [/\bsus\b/, "They are saying that seems suspicious."],
+    [/\bmewing\b/, "They are talking about a jawline pose."],
+    [/\bunc\b/, "They are teasing someone for sounding older."],
+    [/\bchopped\b/, "They are saying that looks rough."],
+    [/\bcrashout\b/, "They are saying someone is about to freak out."],
+    [/\block in\b/, "They are saying it is time to focus."],
+    [/\b6 7\b|\b6-7\b/, "They are using the nonsense meme 6-7."],
+  ];
+  for (const [pattern, plain] of table) {
+    if (pattern.test(text) || pattern.test(message.toLowerCase())) return plain;
+  }
+  return null;
 }
 
 function fluentPlain(message: string, core: string, place: string): string {
   const text = normalize(message);
-  if (/^(i|im|i am)\b/.test(text)) return `They ${core}${place}.`.replace(/\s+/g, " ");
-  if (/^(you|your)\b/.test(text)) return `They are talking about ${core}${place}.`;
-  return `${core}${place}.`.replace(/^\w/, (letter) => letter.toUpperCase());
+  void place;
+  if (/^(i|im|i am)\b/.test(text)) {
+    return message
+      .trim()
+      .replace(/[.!?]+$/, "")
+      .replace(/^I'm\b/i, "They are")
+      .replace(/^Im\b/i, "They are")
+      .replace(/^I am\b/i, "They are")
+      .replace(/^I\b/, "They")
+      .replace(/\bmy\b/gi, "their")
+      .replace(/^They/, "They") + ".";
+  }
+  if (/^goodnight$/.test(text)) return "They are saying good night.";
+  if (/^(can|could)\b/.test(text)) {
+    const ask = message.trim().replace(/^(can|could) you /i, "").replace(/\?$/, "");
+    return `They want you to ${ask}.`;
+  }
+  const spoken = message.trim().replace(/[.!?]+$/, "");
+  const shifted = spoken
+    .replace(/^I'll /i, "They will ")
+    .replace(/^I'm /i, "They are ")
+    .replace(/^My /i, "Their ")
+    .replace(/^I /i, "They ")
+    .replace(/^you always say no/i, "They feel you never say yes")
+    .replace(/^you never listen to /i, "They feel you do not listen to ")
+    .replace(/^you /i, "They say you ")
+    .replace(/^don't /i, "They do not want you to ")
+    .replace(/^please don't /i, "They are asking you not to ")
+    .replace(/^stop /i, "They want you to stop ")
+    .replace(/^that's /i, "They say that is ")
+    .replace(/^we're /i, "They are ")
+    .replace(/^we are /i, "They are ")
+    .replace(/^the teacher /i, "Their teacher ")
+    .replace(/^he /i, "They say he ")
+    .replace(/^she /i, "They say she ")
+    .replace(/^running /i, "They are running ")
+    .replace(/^pick me up /i, "They want a ride ")
+    .replace(/^practice ends /i, "Practice finishes ")
+    .replace(/^the concert /i, "The concert show ")
+    .replace(/^curfew is /i, "The curfew feels ")
+    .replace(/^you always say no/i, "They feel you refuse every time")
+    .replace(/^the quiz /i, "That quiz ")
+    .replace(/^we won /i, "They won ")
+    .replace(/^the gym is closed/i, "The gym is shut")
+    .replace(/^add it /i, "They want it added ")
+    .replace(/^the aux is mine/i, "They want the aux cord")
+    .replace(/^drop me /i, "They want a drop-off ")
+    .replace(/^meet me /i, "They want to meet ")
+    .replace(/^save me /i, "They want you to save them ")
+    .replace(/^wyd /i, "They are asking what you are doing ")
+    .replace(/^sorry /i, "They are apologizing ")
+    .replace(/^it wasn't /i, "They say it was not ")
+    .replace(/^curfew /i, "They say the curfew ");
+  const plain = shifted === spoken ? spoken : shifted;
+  return `${plain
+    .replace(/\bchill\b/gi, "relaxed")
+    .replace(/\bfair\b/gi, "reasonable")
+    .replace(/\bknock\b/gi, "announce yourself")
+    .replace(/\bcredit\b/gi, "the credit")
+    .replace(/\banswers\b/gi, "their answers")
+    .replace(/\bgo\b/gi, "leave")
+    .replace(/\bembarrassing\b/gi, "making them look bad")
+    .replace(/\bpractice\b/gi, "practice")
+    .replace(/\blate\b/gi, "behind")}.`;
 }
 
 function fallbackTeen(message: string, mode: ModeId): string {
@@ -1326,17 +1501,29 @@ function fallbackTeen(message: string, mode: ModeId): string {
 
   let plain: string;
   if (request) {
-    plain = /\bpick me up\b/.test(text)
-      ? fluentTeenStatement(message, core, place)
-      : `They're asking for ${core}${place}.`;
+    const spoken = message.trim().replace(/\?+$/, "");
+    plain = spoken
+      .replace(/^can i /i, "They want to ")
+      .replace(/^can we /i, "They want to ")
+      .replace(/^can you /i, "They want you to ")
+      .replace(/^could you /i, "They want you to ");
+    if (plain === spoken) plain = /\bpick me up\b/.test(text) ? fluentTeenStatement(message, core, place) : `They want ${core}.`;
+    else plain = `${plain.replace(/\bme\b/gi, "them").replace(/\bmy\b/gi, "their")}.`;
   } else plain = fluentTeenStatement(message, core, place);
+  if ((/\bcome get me\b|\bpick me up\b/.test(text)) && !/\bfrom\b/.test(text)) {
+    plain = "They're asking for a ride.";
+  }
+  if (/\bpick me up from\b/.test(text)) {
+    const from = text.match(/\bfrom (?:the )?([a-z0-9]+)/)?.[1];
+    plain = from ? `They're asking for a ride from the ${from}.` : "They're asking for a ride.";
+  }
   if (/\bphone\b/.test(text) && /\bdied|dead|battery\b/.test(text)) plain = "Their phone ran out of battery.";
   if (/\bcharger\b/.test(text)) plain = `They left their charger${/\bschool\b/.test(text) ? " at school" : ""}.`;
 
   if (mode === "landit") return plain;
-  if (mode === "lowkey") return plain.replace(/^They're /, "").replace(/^They /, "").replace(/\.$/, "");
-  if (mode === "broiler") return `${plain.replace(/\.$/, "")}. Say it plain and keep the meaning.`;
-  return plain.replace(/^They're/, "They are");
+  if (mode === "lowkey") return `${plain.replace(/^They're /, "").replace(/^They /, "").replace(/\.$/, "").toLowerCase()}, basically`;
+  if (mode === "broiler") return `${plain.replace(/\.$/, "")}. Keep that meaning and skip the slang fog.`;
+  return `They are telling you this. ${plain}`;
 }
 
 export function hasPhraseRule(message: string, direction: Direction): boolean {
@@ -1359,11 +1546,11 @@ export function composeRewrite(
     rewritten =
       direction === "teen-to-parent"
         ? mode === "broiler"
-          ? "They said the quiet part out loud, and the meaning still stands."
-          : "They made the point in plain words."
+          ? `${fallbackTeen(message, "landit").replace(/[.!?]+$/, "")}. Keep that meaning and skip the slang fog.`
+          : fallbackTeen(message, mode)
         : mode === "broiler"
-          ? "The point still stands, and the speech can wait."
-          : "Do the thing that was asked.";
+          ? `${rewriteParentLine(message, "landit", isQuestion(message, normalize(message))).replace(/[.!?]+$/, "")}${isQuestion(message, normalize(message)) ? "?" : "."} The excuses already lost.`
+          : rewriteParentLine(message, mode, isQuestion(message, normalize(message)));
   }
   return { text: rewritten, ...meter(mode) };
 }
@@ -1395,7 +1582,7 @@ export function isEchoRewrite(input: string, output: string): boolean {
 export function isWeakRewrite(input: string, output: string): boolean {
   if (isEchoRewrite(input, output)) return true;
   if (
-    /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|blunt read:|reality check:|hard truth:|quick one:|debate's closed|goes impressive|resembles or comes across|for the toast|real talk:|that's the plan|keep it simple|keep the reply short|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words|they are saying \w+ \w+$|they're saying \w+ \w+$/i.test(
+    /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|blunt read:|reality check:|hard truth:|quick one:|debate's closed|goes impressive|resembles or comes across|for the toast|real talk:|that's the plan|keep it simple|keep the reply short|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words|hear the point under the slang|asking for (get|skip|sleep|send|have|venmo)\b|practice practice|they also named|they are saying \w+ \w+$|they're saying \w+ \w+$/i.test(
       output,
     )
   ) {
@@ -1413,8 +1600,32 @@ export function isWeakRewrite(input: string, output: string): boolean {
     if (inInput && !inOutput) return true;
     if (!inInput && inOutput && (detail === "school" || detail === "toast")) return true;
   }
+  if (/\bwyd\b/.test(inn) && !/\b(doing|do)\b/.test(out)) return true;
   if (/\b5\b/.test(inn) && !/\b5\b/.test(out)) return true;
-  const question = /\?$/.test(input.trim()) || /^(what|where|when|why|who|how)\b/.test(inn);
-  if (question && !/[?]/.test(output) && !/\b(asking|want|what|question|vote|pick)\b/.test(out)) return true;
+  for (const time of inn.match(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|midnight)\b/g) ?? []) {
+    if (!new RegExp(`\\b${time}\\b`).test(out)) return true;
+  }
+  for (const place of ["mall", "rink", "park", "airport", "library", "gym", "concert", "dentist", "car"]) {
+    if (new RegExp(`\\b${place}\\b`).test(inn) && !new RegExp(`\\b${place}\\b`).test(out)) return true;
+  }
+  const starters = new Set(["Good", "The", "Please", "Don't", "Never", "Stop", "Can", "Did", "What", "Where", "When", "Why", "Who", "How", "Your", "You", "That", "This", "They", "She", "His"]);
+  const names = (input.match(/\b[A-Z][a-z]{2,}\b/g) ?? []).filter((name, index) => !(index === 0 && input.trim().startsWith(name)) && !starters.has(name));
+  for (const name of names) {
+    if (!new RegExp(name, "i").test(output)) return true;
+  }
+  if (!/\bnever mind\b|\bnevermind\b|\bnvm\b/.test(inn) && /\b(don't|dont|do not|never|not|cannot|can't)\b/.test(inn) && !/\b(don't|dont|do not|never|not|no|cannot|can't|stop|without|skip|avoid|off)\b/.test(out)) {
+    return true;
+  }
+  for (const invented of ["gaming", "soda", "alarm", "game"]) {
+    if (!new RegExp(`\\b${invented}\\b`).test(inn) && new RegExp(`\\b${invented}\\b`).test(out)) return true;
+  }
+  if (/\band\b/.test(inn) && !/\b(ate|slay|delulu|mid|aura|cooked|rizz)\b/.test(inn)) {
+    const parts = inn.split(/\band\b/).map((part) => part.trim().split(" ").filter((word) => word.length > 3));
+    for (const part of parts) {
+      if (part.length && !part.some((word) => out.includes(word))) return true;
+    }
+  }
+  const question = /\?$/.test(input.trim()) || /^(what|where|when|why|who|how|did|can|could)\b/.test(inn);
+  if (question && !/[?]/.test(output) && !/\b(asking|want|what|who|where|when|question|vote|pick|done|finished)\b/.test(out)) return true;
   return false;
 }
