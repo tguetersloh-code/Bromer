@@ -475,6 +475,14 @@ export function resolveMeaning(input: string, direction: Direction): ResolvedMea
     if (/\bcap\b/.test(text) && !/\bno cap\b/.test(text)) {
       return { plain: "They are saying that is a lie.", topic: "truth", slangHits, confident: true };
     }
+    if (/\bgas\b/.test(text) && /\b(money|fuel|tank|car)\b/.test(text)) {
+      return {
+        plain: "They need money for gas.",
+        topic: "money",
+        slangHits,
+        confident: true,
+      };
+    }
     if (/\bfit\b/.test(text) && /\bhard\b/.test(text)) {
       return {
         plain: "That outfit looks great.",

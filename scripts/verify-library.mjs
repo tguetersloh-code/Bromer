@@ -50,6 +50,25 @@ const teen = load("teen-to-parent.json");
 assertLibrary(parent, "parent-to-teen");
 assertLibrary(teen, "teen-to-parent");
 
+const qualityPhrases = new Set([
+  "brush your teeth",
+  "time for bed",
+  "where are you",
+  "who are you with",
+  "please stop yelling",
+  "drive safe",
+  "can you help me with the groceries",
+  "we need to leave in ten minutes",
+  "can you pick me up from practice",
+  "I forgot my lunch",
+  "my friends are coming over",
+  "I need money for gas",
+  "leave me alone",
+  "you never listen",
+  "the wifi is down",
+  "I passed the test",
+]);
+
 const cases = [
   { direction: "parent-to-teen", mode: "full-send", message: "Be home by 10 tonight and text me." },
   { direction: "parent-to-teen", mode: "landit", message: "Your algebra grade dropped agian." },
@@ -429,6 +448,13 @@ function everydayCases() {
     ["put your phone away", /phone/i, [/toast/i]],
     ["call me when you get there", /call|ring/i, [/\btext\b/i]],
     ["text me when you land", /text|ping/i, [/\bcall\b|school/i]],
+    ["time for bed", /bed|sleep/i],
+    ["where are you", /where/i, null, true],
+    ["who are you with", /who/i, null, true],
+    ["please stop yelling", /yell|volume|voice/i],
+    ["drive safe", /drive|road|car/i],
+    ["can you help me with the groceries", /grocer/i],
+    ["we need to leave in ten minutes", /ten|leave|leaving/i],
   ];
   const teen = [
     ["I'm dead", /hilarious|laugh|funny|joke/i],
@@ -470,6 +496,13 @@ function everydayCases() {
     ["I left my charger at school", /charger/i, [/what they mean|straight version/i]],
     ["the fit goes hard", /outfit|fit/i, [/goes impressive/i]],
     ["it's giving main character", /star|show|attention/i, [/resembles|comes across/i]],
+    ["can you pick me up from practice", /practice/i, [/pick from practice practice/i]],
+    ["I forgot my lunch", /lunch/i],
+    ["my friends are coming over", /friend/i],
+    ["I need money for gas", /gas/i, [/excellent|short version/i]],
+    ["you never listen", /listen|unheard/i],
+    ["the wifi is down", /wifi|internet/i],
+    ["I passed the test", /pass/i],
   ];
   const built = [];
   for (const [message, must, mustNot, question] of parent) {
@@ -480,12 +513,29 @@ function everydayCases() {
       mustInclude: [must],
       mustNotInclude: [
         ...(mustNot ?? []),
-        /they mean|what they mean|straight version|an update about|handle the .+ part|lock in on/i,
+        /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|real talk:|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|they are saying|they're saying \w+ \w+$/i,
       ],
       rejectEcho: true,
       rejectWrappers: true,
       question: Boolean(question),
     });
+    if (qualityPhrases.has(message)) {
+      for (const mode of modes) {
+        built.push({
+          direction: "parent-to-teen",
+          mode,
+          message,
+          mustInclude: [must],
+          mustNotInclude: [
+            ...(mustNot ?? []),
+            /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|real talk:|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on/i,
+          ],
+          rejectEcho: true,
+          rejectWrappers: true,
+          question: Boolean(question),
+        });
+      }
+    }
   }
   for (const [message, must, mustNot, question] of teen) {
     built.push({
@@ -495,12 +545,29 @@ function everydayCases() {
       mustInclude: message.includes("charger") ? [must, /school/i] : [must],
       mustNotInclude: [
         ...(mustNot ?? []),
-        /they mean|what they mean|straight version|an update about|handle the .+ part|lock in on/i,
+        /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|real talk:|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|they are saying|they're saying \w+ \w+$/i,
       ],
       rejectEcho: true,
       rejectWrappers: true,
       question: Boolean(question),
     });
+    if (qualityPhrases.has(message)) {
+      for (const mode of modes) {
+        built.push({
+          direction: "teen-to-parent",
+          mode,
+          message,
+          mustInclude: message.includes("charger") ? [must, /school/i] : [must],
+          mustNotInclude: [
+            ...(mustNot ?? []),
+            /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|real talk:|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|they are saying|they're saying \w+ \w+$/i,
+          ],
+          rejectEcho: true,
+          rejectWrappers: true,
+          question: Boolean(question),
+        });
+      }
+    }
   }
   return built;
 }
@@ -740,7 +807,7 @@ async function runCases() {
       if (
         !must.test(text) ||
         echoesInput(message, text) ||
-        /they mean|what they mean|straight version|an update about|handle the .+ part|lock in on|goes impressive|resembles or comes across|for the toast/i.test(text)
+        /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|goes impressive|resembles or comes across|for the toast|real talk:|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|they are saying|they're saying \w+ \w+$/i.test(text)
       ) {
         throw new Error(`${message}/${mode} failed: ${text}`);
       }

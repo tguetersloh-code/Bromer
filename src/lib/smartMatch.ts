@@ -362,14 +362,14 @@ export function smartMatch(
     result = composeRewrite(message, mode, direction);
   }
 
-  let text = preserveDetails(message, result.text);
+  let text = preserveDetails(message, unwrapRewrite(result.text));
   if ((isEchoRewrite(message, text) || isWeakRewrite(message, text)) && resolved && !hasPhraseRule(message, direction)) {
     result = renderResolvedMeaning(resolved, mode, direction);
-    text = preserveDetails(message, result.text);
+    text = preserveDetails(message, unwrapRewrite(result.text));
   }
   if (isEchoRewrite(message, text) || isWeakRewrite(message, text)) {
     result = composeRewrite(message, mode, direction);
-    text = preserveDetails(message, result.text);
+    text = preserveDetails(message, unwrapRewrite(result.text));
   }
   if (isEchoRewrite(message, text) || isWeakRewrite(message, text)) {
     result = composeRewrite(message, mode, direction);
@@ -382,6 +382,13 @@ export function smartMatch(
     anonymizedOriginal: anonymizeText(message),
     anonymizedRewrite: anonymizeText(text),
   };
+}
+
+function unwrapRewrite(text: string): string {
+  return text
+    .replace(/^(real talk|short version|what they mean|straight version|blunt read|reality check):\s*/i, "")
+    .replace(/\s*(that's the plan|keep it simple|keep the reply short)\.?$/i, "")
+    .trim();
 }
 
 function contentTokens(tokens: string[]): string[] {
