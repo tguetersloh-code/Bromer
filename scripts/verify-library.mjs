@@ -6,6 +6,19 @@ import { parentProbes, teenProbes } from "./stress-phrases.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const modes = ["full-send", "landit", "lowkey", "broiler"];
 const banned = [/no ted talk/i, /that's the ask/i, /saying it once/i, /lock in\. we're good/i];
+const wrappers = [
+  /they are telling you this/i,
+  /, basically\b/i,
+  /say the plain meaning and drop the slang/i,
+  /keep that meaning and skip the slang fog/i,
+  /\bavoid\b.+\bi mean it\b/i,
+  /no stalling/i,
+  /the excuses already lost/i,
+  /, yeah\.?$/i,
+  /that rule is not a suggestion/i,
+  /slang was doing parkour/i,
+  /meaning was sitting still/i,
+];
 
 function load(name) {
   return JSON.parse(readFileSync(join(root, "src", "data", name), "utf8"));
@@ -32,7 +45,7 @@ function assertLibrary(entries, direction) {
       const text = rewrite?.text?.trim() ?? "";
       if (!text) throw new Error(`Empty ${mode} text on ${entry.id}`);
       if (text.toLowerCase() === key) throw new Error(`Echoed input on ${entry.id} ${mode}`);
-      if (banned.some((pattern) => pattern.test(text))) {
+      if (banned.some((pattern) => pattern.test(text)) || wrappers.some((pattern) => pattern.test(text))) {
         throw new Error(`Banned fallback tag on ${entry.id} ${mode}`);
       }
       if (typeof rewrite.cringeScore !== "number" || rewrite.cringeScore < 0 || rewrite.cringeScore > 100) {
@@ -663,6 +676,32 @@ function echoesInput(input, output) {
 
 const base = process.env.BROMER_URL || "http://127.0.0.1:3000";
 
+const modeTexts = new Map();
+
+function edge(text, side) {
+  const words = text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").trim().split(/\s+/).filter(Boolean);
+  if (words.length < 3) return "";
+  return side === "prefix" ? words.slice(0, 3).join(" ") : words.slice(-3).join(" ");
+}
+
+function assertVariedOutputs() {
+  for (const [mode, texts] of modeTexts) {
+    for (const side of ["prefix", "suffix"]) {
+      const counts = new Map();
+      for (const text of texts) {
+        const key = edge(text, side);
+        if (!key) continue;
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      for (const [key, count] of counts) {
+        if (count / texts.length > 0.03) {
+          throw new Error(`${mode} ${side} "${key}" appears in ${count}/${texts.length} outputs`);
+        }
+      }
+    }
+  }
+}
+
 async function runCases() {
   const modeOutputs = new Map();
   for (const testCase of cases) {
@@ -708,9 +747,10 @@ async function runCases() {
     if (/^(they said:|what they mean:|lowkey:)/i.test(text.trim()) && echoesInput(testCase.message, text.replace(/^(they said:|what they mean:|lowkey:)\s*/i, ""))) {
       throw new Error(`Prefixed the original input: "${testCase.message}" => ${text}`);
     }
-    if (banned.some((pattern) => pattern.test(text))) {
+    if (banned.some((pattern) => pattern.test(text)) || wrappers.some((pattern) => pattern.test(text))) {
       throw new Error(`Banned tag in custom rewrite: ${text}`);
     }
+    modeTexts.set(testCase.mode, [...(modeTexts.get(testCase.mode) ?? []), text]);
     if (typeof data.cringeScore !== "number" || !data.cringeVerdict) {
       throw new Error(`Missing meter fields for "${testCase.message}"`);
     }
@@ -884,6 +924,10 @@ async function runCases() {
       if (message.startsWith("text me") && (/\bcall\b/i.test(text) || /school/i.test(text))) {
         throw new Error(`${message}/${mode} changed the text or invented a place: ${text}`);
       }
+      if (wrappers.some((pattern) => pattern.test(text))) {
+        throw new Error(`${message}/${mode} used a canned wrapper: ${text}`);
+      }
+      modeTexts.set(mode, [...(modeTexts.get(mode) ?? []), text]);
       outputs.push(text);
       console.log(`${mode}: ${text}`);
     }
@@ -894,4 +938,5 @@ async function runCases() {
 }
 
 await runCases();
+assertVariedOutputs();
 console.log(`Library verification passed: ${parent.length} + ${teen.length} unique entries and expanded slang rewrites.`);

@@ -1,5 +1,6 @@
 import type { RewriteResult } from "./cringe";
 import type { Direction, ModeId } from "./modes";
+import { teenVoice } from "./voice";
 
 export type SlangEntry = {
   term: string;
@@ -695,6 +696,25 @@ function translateTokens(text: string, direction: Direction): string {
   return plain;
 }
 
+function slangPlain(input: string, fallback: string): string {
+  const text = input.toLowerCase();
+  if (/\bdelulu\b/.test(text)) return "They think that idea is pure fantasy.";
+  if (/\bmid\b/.test(text)) return "They think that was mediocre.";
+  if (/\bate\b/.test(text) && !/\b(food|lunch|dinner|breakfast)\b/.test(text)) return "They think that was done extremely well.";
+  if (/\bglazing\b/.test(text)) return "They think someone is overpraising.";
+  if (/\bnpc\b/.test(text)) return "They think someone is acting robotic.";
+  if (/\bcooked\b/.test(text)) return /\b(i'm|im|i am)\b/.test(text) ? "They are in trouble." : "They think the situation is going badly.";
+  if (/\bcrashout\b/.test(text)) {
+    if (/\b(don't|dont|do not|never)\b/.test(text)) return "They are asking you not to freak out.";
+    return /\b(i'm|im|i am)\b/.test(text) ? "They are about to freak out." : "They think someone is about to freak out.";
+  }
+  if (/\bick\b/.test(text)) return "They got an instant turn-off.";
+  if (/\bunspoken rizz\b/.test(text)) return "They mean charm without saying a word.";
+  if (/\bno rizz\b/.test(text)) return "They think someone has no charm.";
+  if (/\brizz\b/.test(text)) return "They think someone has charm.";
+  return fallback;
+}
+
 function modeScore(mode: ModeId): { cringeScore: number; cringeVerdict: string } {
   if (mode === "landit") return { cringeScore: 14, cringeVerdict: "Unbothered dad aura" };
   if (mode === "lowkey") return { cringeScore: 22, cringeVerdict: "Dad side-eye" };
@@ -706,6 +726,7 @@ export function renderResolvedMeaning(
   meaning: ResolvedMeaning,
   mode: ModeId,
   direction: Direction,
+  input = "",
 ): RewriteResult {
   const meter = modeScore(mode);
   let text = meaning.plain;
@@ -741,14 +762,8 @@ export function renderResolvedMeaning(
           text = "The outfit looks sharp. The clothes showed up pressed and employed.";
         } else text = "They're saying the outfit looks sharp.";
       }
-    } else if (mode === "landit") {
-      text = meaning.plain;
-    } else if (mode === "lowkey") {
-      text = `${meaning.plain.replace(/^They are saying /i, "").replace(/\.$/, "").toLowerCase()}, basically`;
-    } else if (mode === "broiler") {
-      text = `${meaning.plain.replace(/\.$/, "")}. Say the plain meaning and drop the slang.`;
     } else {
-      text = `They are telling you this. ${meaning.plain}`;
+      text = teenVoice(slangPlain(input, meaning.plain), input || meaning.plain, mode);
     }
   } else if (meaning.topic === "music-compliment") {
     if (mode === "landit") text = "Okay, this song actually slaps.";

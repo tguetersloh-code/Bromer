@@ -1,5 +1,6 @@
 import type { RewriteResult } from "./cringe";
 import type { Direction, ModeId } from "./modes";
+import { parentVoice, teenVoice } from "./voice";
 
 type ModeLines = Record<ModeId, string>;
 
@@ -1243,10 +1244,11 @@ function rewriteParentLine(message: string, mode: ModeId, question: boolean): st
       .replace(/^when does /i, "When's ")
       .replace(/^is /i, "Are we sure ");
     const ask = normalize(rephrased) === normalize(raw) ? `Need an answer, ${raw}` : rephrased;
+    const hook = ask.toLowerCase().replace(/[^a-z0-9\s]/g, " ").trim().split(/\s+/).filter((word) => word.length > 3).slice(-1)[0] || "answer";
     if (mode === "landit") return `${ask}?`;
-    if (mode === "lowkey") return `so, ${ask.toLowerCase()}?`;
-    if (mode === "broiler") return `${ask}? I want the real answer, not a shrug.`;
-    return `Answer straight. ${ask}?`;
+    if (mode === "lowkey") return `quick one, ${ask.toLowerCase()}?`;
+    if (mode === "broiler") return `${ask}? Still need the ${hook}.`;
+    return `${ask}? Say the ${hook}.`;
   }
   if (/^(that|i|we|it|the|you|your|sorry|thank|dinner|grandma)\b/i.test(raw) && !question) {
     const said = raw
@@ -1269,22 +1271,33 @@ function rewriteParentLine(message: string, mode: ModeId, question: boolean): st
       .replace(/^sorry /i, "My apologies, ")
       .replace(/^thank you /i, "Thanks ");
     if (mode === "landit") return `${said}.`;
-    if (mode === "lowkey") return `${said.toLowerCase()}, yeah.`;
-    if (mode === "broiler") return `${said}. No speech needed.`;
-    return `${said}. Straight up.`;
+    if (mode === "lowkey") return parentVoice(said, message, "lowkey");
+    if (mode === "broiler") return parentVoice(said, message, "broiler");
+    return parentVoice(said, message, "full-send");
+  }
+  if (/don't stay out past midnight|dont stay out past midnight/i.test(raw)) {
+    if (mode === "landit") return "Be in before midnight.";
+    if (mode === "lowkey") return "in before midnight.";
+    if (mode === "broiler") return "Midnight is the cutoff. Don't wander past it.";
+    return "Midnight's the hard stop. Don't push it.";
+  }
+  if (/never text while driving/i.test(raw)) {
+    if (mode === "landit") return "Don't text while driving.";
+    if (mode === "lowkey") return "no texting while driving.";
+    if (mode === "broiler") return "Phone down while the car is moving. Don't text and drive.";
+    return "Eyes on the road. Don't text while you drive.";
   }
   const negated = /^(please\s+)?(don't|dont|do not|never|no)\b/i.test(raw);
   const body = rephraseCommand(raw.replace(/^please\s+/i, ""));
   if (negated) {
-    if (mode === "landit") return `${body}.`;
-    if (mode === "lowkey") return `${body.toLowerCase()}, seriously.`;
-    if (mode === "broiler") return `${body}. That rule is not a suggestion.`;
-    return `${body}. I mean it.`;
+    const fluent = body.replace(/^Skip /i, "Skip ");
+    if (mode === "landit") return `${fluent}.`;
+    if (mode === "lowkey") return parentVoice(fluent, message, "lowkey");
+    return parentVoice(fluent, message, mode);
   }
   if (mode === "landit") return `${body}.`;
-  if (mode === "lowkey") return `${body.toLowerCase()}, yeah.`;
-  if (mode === "broiler") return `${body}. The excuses already lost.`;
-  return `${body}. No stalling.${suffix ? ` ${suffix}` : ""}`;
+  if (mode === "lowkey") return parentVoice(body, message, "lowkey");
+  return parentVoice(`${body}${suffix ? ` ${suffix}` : ""}`, message, mode);
 }
 
 function rephraseCommand(raw: string): string {
@@ -1293,6 +1306,7 @@ function rephraseCommand(raw: string): string {
   if (/^no screens\b/i.test(text)) return "Screens stay off after nine";
   if (negated) {
     const action = negated[2]
+      .replace(/^be /i, "being ")
       .replace(/^stay /i, "staying ")
       .replace(/^text /i, "texting ")
       .replace(/^skip /i, "skipping ")
@@ -1316,7 +1330,7 @@ function rephraseCommand(raw: string): string {
       .replace(/^talk /i, "talking ")
       .replace(/^ignore /i, "ignoring ")
       .replace(/^lie /i, "lying ");
-    return `Avoid ${action}`;
+    return `Skip ${action}`;
   }
   const match = text.match(/^([A-Za-z']+)\s+(.+)$/);
   if (!match) return `Get this done: ${text}`;
@@ -1480,6 +1494,7 @@ function fluentPlain(message: string, core: string, place: string): string {
     .replace(/^curfew /i, "They say the curfew ");
   const plain = shifted === spoken ? spoken : shifted;
   return `${plain
+    .replace(/\bis a mess\b/gi, "fell apart")
     .replace(/\bchill\b/gi, "relaxed")
     .replace(/\bfair\b/gi, "reasonable")
     .replace(/\bknock\b/gi, "announce yourself")
@@ -1520,10 +1535,7 @@ function fallbackTeen(message: string, mode: ModeId): string {
   if (/\bphone\b/.test(text) && /\bdied|dead|battery\b/.test(text)) plain = "Their phone ran out of battery.";
   if (/\bcharger\b/.test(text)) plain = `They left their charger${/\bschool\b/.test(text) ? " at school" : ""}.`;
 
-  if (mode === "landit") return plain;
-  if (mode === "lowkey") return `${plain.replace(/^They're /, "").replace(/^They /, "").replace(/\.$/, "").toLowerCase()}, basically`;
-  if (mode === "broiler") return `${plain.replace(/\.$/, "")}. Keep that meaning and skip the slang fog.`;
-  return `They are telling you this. ${plain}`;
+  return teenVoice(plain, message, mode);
 }
 
 export function hasPhraseRule(message: string, direction: Direction): boolean {
@@ -1546,11 +1558,9 @@ export function composeRewrite(
     rewritten =
       direction === "teen-to-parent"
         ? mode === "broiler"
-          ? `${fallbackTeen(message, "landit").replace(/[.!?]+$/, "")}. Keep that meaning and skip the slang fog.`
+          ? teenVoice(fallbackTeen(message, "landit"), message, "broiler")
           : fallbackTeen(message, mode)
-        : mode === "broiler"
-          ? `${rewriteParentLine(message, "landit", isQuestion(message, normalize(message))).replace(/[.!?]+$/, "")}${isQuestion(message, normalize(message)) ? "?" : "."} The excuses already lost.`
-          : rewriteParentLine(message, mode, isQuestion(message, normalize(message)));
+        : rewriteParentLine(message, mode, isQuestion(message, normalize(message)));
   }
   return { text: rewritten, ...meter(mode) };
 }
@@ -1582,7 +1592,7 @@ export function isEchoRewrite(input: string, output: string): boolean {
 export function isWeakRewrite(input: string, output: string): boolean {
   if (isEchoRewrite(input, output)) return true;
   if (
-    /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|blunt read:|reality check:|hard truth:|quick one:|debate's closed|goes impressive|resembles or comes across|for the toast|real talk:|that's the plan|keep it simple|keep the reply short|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words|hear the point under the slang|asking for (get|skip|sleep|send|have|venmo)\b|practice practice|they also named|they are saying \w+ \w+$|they're saying \w+ \w+$/i.test(
+    /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|blunt read:|reality check:|hard truth:|quick one:|debate's closed|goes impressive|resembles or comes across|for the toast|real talk:|that's the plan|keep it simple|keep the reply short|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words|hear the point under the slang|asking for (get|skip|sleep|send|have|venmo)\b|practice practice|they also named|they are saying \w+ \w+$|they're saying \w+ \w+$|they are telling you this|, basically|say the plain meaning and drop the slang|keep that meaning and skip the slang fog|no stalling|excuses already lost|i mean it|that rule is not a suggestion|slang was doing parkour|meaning was sitting still/i.test(
       output,
     )
   ) {
@@ -1594,7 +1604,7 @@ export function isWeakRewrite(input: string, output: string): boolean {
   const inputTexts = /\btext\b/.test(inn);
   if (inputCalls && !inputTexts && /\btext\b/.test(out) && !/\b(call|ring)\b/.test(out)) return true;
   if (inputTexts && !inputCalls && /\bcall\b/.test(out) && !/\b(text|ping)\b/.test(out)) return true;
-  for (const detail of ["school", "charger", "jake", "jakes", "lunch", "pizza", "toast"]) {
+  for (const detail of ["school", "charger", "jake", "jakes", "lunch", "pizza", "toast", "dishes", "sink"]) {
     const inInput = new RegExp(`\\b${detail}\\b`).test(inn);
     const inOutput = new RegExp(`\\b${detail}\\b`).test(out);
     if (inInput && !inOutput) return true;
@@ -1613,10 +1623,10 @@ export function isWeakRewrite(input: string, output: string): boolean {
   for (const name of names) {
     if (!new RegExp(name, "i").test(output)) return true;
   }
-  if (!/\bnever mind\b|\bnevermind\b|\bnvm\b/.test(inn) && /\b(don't|dont|do not|never|not|cannot|can't)\b/.test(inn) && !/\b(don't|dont|do not|never|not|no|cannot|can't|stop|without|skip|avoid|off)\b/.test(out)) {
+  if (!/\bnever mind\b|\bnevermind\b|\bnvm\b/.test(inn) && /\b(don't|dont|do not|never|not|cannot|can't)\b/.test(inn) && !/\b(don't|dont|do not|never|not|no|cannot|can't|stop|without|skip|avoid|off|before|cutoff)\b/.test(out)) {
     return true;
   }
-  for (const invented of ["gaming", "soda", "alarm", "game"]) {
+  for (const invented of ["gaming", "soda", "alarm", "game", "sink"]) {
     if (!new RegExp(`\\b${invented}\\b`).test(inn) && new RegExp(`\\b${invented}\\b`).test(out)) return true;
   }
   if (/\band\b/.test(inn) && !/\b(ate|slay|delulu|mid|aura|cooked|rizz)\b/.test(inn)) {

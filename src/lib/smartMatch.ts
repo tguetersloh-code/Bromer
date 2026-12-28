@@ -348,9 +348,9 @@ export function smartMatch(
       cringeVerdict: chosen?.cringeVerdict ?? "Lethal dad swagger",
     };
   } else if (resolved?.confident) {
-    result = renderResolvedMeaning(resolved, mode, direction);
+    result = renderResolvedMeaning(resolved, mode, direction, message);
   } else if (resolved && !resolved.confident) {
-    result = renderResolvedMeaning(resolved, mode, direction);
+    result = renderResolvedMeaning(resolved, mode, direction, message);
   } else if (nearExact && best) {
     const chosen = best.entry.modes[mode] ?? best.entry.modes["full-send"];
     result = {
@@ -359,14 +359,14 @@ export function smartMatch(
       cringeVerdict: chosen?.cringeVerdict ?? "Lethal dad swagger",
     };
   } else if (resolved) {
-    result = renderResolvedMeaning(resolved, mode, direction);
+    result = renderResolvedMeaning(resolved, mode, direction, message);
   } else {
     result = composeRewrite(message, mode, direction);
   }
 
   let text = preserveDetails(message, unwrapRewrite(result.text));
   if ((isEchoRewrite(message, text) || isWeakRewrite(message, text)) && resolved && !hasPhraseRule(message, direction)) {
-    result = renderResolvedMeaning(resolved, mode, direction);
+    result = renderResolvedMeaning(resolved, mode, direction, message);
     text = preserveDetails(message, unwrapRewrite(result.text));
   }
   if (isEchoRewrite(message, text) || isWeakRewrite(message, text)) {
@@ -391,16 +391,18 @@ function flavorLibrary(entry: { modes: Record<string, { text: string }> }, mode:
     unwrapRewrite(entry.modes[item]?.text ?? "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim(),
   );
   if (new Set(trio).size === 3) return text;
-  if (mode === "lowkey") return `${text.replace(/\.$/, "").toLowerCase()}, yeah.`;
-  if (mode === "full-send") return `${text.replace(/\.$/, "")}. No stalling.`;
-  if (mode === "broiler") return `${text.replace(/\.$/, "")}. The excuses already lost.`;
+  const hook = unwrapRewrite(text).toLowerCase().replace(/[^a-z0-9\s]/g, " ").trim().split(/\s+/).filter(Boolean).slice(-1)[0] || "point";
+  if (mode === "lowkey") return `${text.replace(/\.$/, "").toLowerCase().replace(/^they /, "")}, ${hook}`;
+  if (mode === "full-send") return `${text.replace(/\.$/, "")}. Handle ${hook}.`;
+  if (mode === "broiler") return `${text.replace(/\.$/, "")}. The ${hook} comes first.`;
   return text;
 }
 
 function unwrapRewrite(text: string): string {
   return text
     .replace(/^(real talk|short version|what they mean|straight version|blunt read|reality check|hard truth|quick one):\s*/i, "")
-    .replace(/\s*(that's the plan|keep it simple|keep the reply short|debate's closed|whenever you're ready|that's the move)\.?$/i, "")
+    .replace(/\s*(that's the plan|keep it simple|keep the reply short|debate's closed|whenever you're ready|that's the move|the excuses already lost)\.?$/i, "")
+    .replace(/\s*The slang was doing parkour\.\s*The meaning was sitting still\.?/gi, "")
     .replace(/\.\s*debate's closed\.?$/i, ".")
     .trim();
 }
