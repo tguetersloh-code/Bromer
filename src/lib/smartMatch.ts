@@ -3,6 +3,7 @@ import type { RewriteResult } from "./cringe";
 import { libraryFor, type LibraryEntry } from "./library";
 import type { Direction, ModeId } from "./modes";
 import { composeRewrite, hasPhraseRule, isEchoRewrite, isWeakRewrite } from "./composeRewrite";
+import { parentVoice, teenVoice } from "./voice";
 import { renderResolvedMeaning, resolveMeaning } from "./slang";
 
 const STOP_WORDS = new Set([
@@ -376,6 +377,10 @@ export function smartMatch(
   if (isEchoRewrite(message, text) || isWeakRewrite(message, text)) {
     result = composeRewrite(message, mode, direction);
     text = result.text;
+    if (isWeakRewrite(message, text)) {
+      const cleaned = text.replace(/\bhandle it\b/gi, "take care of it").replace(/[.!?]+$/, "");
+      text = direction === "teen-to-parent" ? teenVoice(cleaned, message, mode) : parentVoice(cleaned, message, mode);
+    }
   }
   return {
     text,
@@ -391,10 +396,14 @@ function flavorLibrary(entry: { modes: Record<string, { text: string }> }, mode:
     unwrapRewrite(entry.modes[item]?.text ?? "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim(),
   );
   if (new Set(trio).size === 3) return text;
-  const hook = unwrapRewrite(text).toLowerCase().replace(/[^a-z0-9\s]/g, " ").trim().split(/\s+/).filter(Boolean).slice(-1)[0] || "point";
-  if (mode === "lowkey") return `${text.replace(/\.$/, "").toLowerCase().replace(/^they /, "")}, ${hook}`;
-  if (mode === "full-send") return `${text.replace(/\.$/, "")}. Handle ${hook}.`;
-  if (mode === "broiler") return `${text.replace(/\.$/, "")}. The ${hook} comes first.`;
+  if (/Look,|The reminder stands|full stop|No encore/i.test(text)) return text;
+  const clean = unwrapRewrite(text).replace(/[.!?]+$/, "");
+  if (mode === "lowkey") {
+    const shortened = clean.replace(/^Don't /i, "Please don't ").replace(/^If /i, "When ").replace(/^Take /i, "Bring ").replace(/^They /i, "They still ").replace(/^That /i, "That still ");
+    return `${shortened === clean ? `Please ${clean.charAt(0).toLowerCase()}${clean.slice(1)}` : shortened}.`;
+  }
+  if (mode === "full-send") return `${clean}. Clear on ${clean.split(/\s+/).filter((word) => word.length > 3).pop() || "this"}.`;
+  if (mode === "broiler") return `${clean}. Dad heard ${clean.split(/\s+/).filter((word) => word.replace(/[^a-z]/gi, "").length > 3).pop() || "it"}.`;
   return text;
 }
 

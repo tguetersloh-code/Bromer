@@ -19,6 +19,15 @@ const wrappers = [
   /slang was doing parkour/i,
   /meaning was sitting still/i,
 ];
+const canned = [
+  /The point is/i,
+  /Dad caught the/i,
+  /\bHandle \w+/i,
+  /comes first/i,
+  /\bSay the \w+/i,
+  /Still need the/i,
+  /^quick one[,:]/i,
+];
 
 function load(name) {
   return JSON.parse(readFileSync(join(root, "src", "data", name), "utf8"));
@@ -684,6 +693,14 @@ function edge(text, side) {
   return side === "prefix" ? words.slice(0, 3).join(" ") : words.slice(-3).join(" ");
 }
 
+function repeatsAfterComma(text) {
+  const match = text.trim().match(/,\s*([A-Za-z']+)\s*[.!?]*$/);
+  if (!match) return false;
+  const word = match[1].toLowerCase();
+  const before = text.slice(0, match.index).toLowerCase();
+  return new RegExp(`\\b${word}\\b`).test(before);
+}
+
 function assertVariedOutputs() {
   for (const [mode, texts] of modeTexts) {
     for (const side of ["prefix", "suffix"]) {
@@ -747,8 +764,11 @@ async function runCases() {
     if (/^(they said:|what they mean:|lowkey:)/i.test(text.trim()) && echoesInput(testCase.message, text.replace(/^(they said:|what they mean:|lowkey:)\s*/i, ""))) {
       throw new Error(`Prefixed the original input: "${testCase.message}" => ${text}`);
     }
-    if (banned.some((pattern) => pattern.test(text)) || wrappers.some((pattern) => pattern.test(text))) {
+    if (banned.some((pattern) => pattern.test(text)) || wrappers.some((pattern) => pattern.test(text)) || canned.some((pattern) => pattern.test(text))) {
       throw new Error(`Banned tag in custom rewrite: ${text}`);
+    }
+    if (testCase.mode === "lowkey" && repeatsAfterComma(text)) {
+      throw new Error(`Lowkey repeated a keyword: ${text}`);
     }
     modeTexts.set(testCase.mode, [...(modeTexts.get(testCase.mode) ?? []), text]);
     if (typeof data.cringeScore !== "number" || !data.cringeVerdict) {
@@ -924,8 +944,11 @@ async function runCases() {
       if (message.startsWith("text me") && (/\bcall\b/i.test(text) || /school/i.test(text))) {
         throw new Error(`${message}/${mode} changed the text or invented a place: ${text}`);
       }
-      if (wrappers.some((pattern) => pattern.test(text))) {
+      if (wrappers.some((pattern) => pattern.test(text)) || canned.some((pattern) => pattern.test(text))) {
         throw new Error(`${message}/${mode} used a canned wrapper: ${text}`);
+      }
+      if (mode === "lowkey" && repeatsAfterComma(text)) {
+        throw new Error(`${message}/${mode} repeated a keyword: ${text}`);
       }
       modeTexts.set(mode, [...(modeTexts.get(mode) ?? []), text]);
       outputs.push(text);

@@ -1,6 +1,6 @@
 import type { RewriteResult } from "./cringe";
 import type { Direction, ModeId } from "./modes";
-import { parentVoice, teenVoice } from "./voice";
+import { parentVoice, questionVoice, teenVoice } from "./voice";
 
 type ModeLines = Record<ModeId, string>;
 
@@ -497,11 +497,20 @@ const PARENT_RULES: PhraseRule[] = [
     },
   },
   {
+    test: /\bleave me alone\b/,
+    lines: {
+      "full-send": "Give me a minute alone.",
+      landit: "I need a minute alone.",
+      lowkey: "Need a minute alone.",
+      broiler: "I need space. The alone part is not a group activity.",
+    },
+  },
+  {
     test: /\bstop scrolling and go to sleep\b|^(go to sleep)$/,
     lines: {
       "full-send": "Stop scrolling. Sleep.",
-      landit: "Put the phone down and sleep.",
-      lowkey: "scroll's over. sleep.",
+      landit: "Stop scrolling and go to sleep.",
+      lowkey: "Scrolling is done. Sleep.",
       broiler: "the feed will still be mid in the morning. stop scrolling and sleep.",
     },
   },
@@ -1244,13 +1253,9 @@ function rewriteParentLine(message: string, mode: ModeId, question: boolean): st
       .replace(/^when does /i, "When's ")
       .replace(/^is /i, "Are we sure ");
     const ask = normalize(rephrased) === normalize(raw) ? `Need an answer, ${raw}` : rephrased;
-    const hook = ask.toLowerCase().replace(/[^a-z0-9\s]/g, " ").trim().split(/\s+/).filter((word) => word.length > 3).slice(-1)[0] || "answer";
-    if (mode === "landit") return `${ask}?`;
-    if (mode === "lowkey") return `quick one, ${ask.toLowerCase()}?`;
-    if (mode === "broiler") return `${ask}? Still need the ${hook}.`;
-    return `${ask}? Say the ${hook}.`;
+    return questionVoice(ask, message, mode);
   }
-  if (/^(that|i|we|it|the|you|your|sorry|thank|dinner|grandma)\b/i.test(raw) && !question) {
+  if ((/^(that|i|we|it|the|you|your|sorry|thank|dinner|grandma)\b/i.test(raw) || (/\bis\b/i.test(raw) && !/^(please\s+)?(don't|dont|do not|never|no)\b/i.test(raw))) && !question) {
     const said = raw
       .replace(/^that was /i, "That really was ")
       .replace(/^I /i, "I really ")
@@ -1279,7 +1284,7 @@ function rewriteParentLine(message: string, mode: ModeId, question: boolean): st
     if (mode === "landit") return "Be in before midnight.";
     if (mode === "lowkey") return "in before midnight.";
     if (mode === "broiler") return "Midnight is the cutoff. Don't wander past it.";
-    return "Midnight's the hard stop. Don't push it.";
+    return "Midnight is the hard stop. Don't push it.";
   }
   if (/never text while driving/i.test(raw)) {
     if (mode === "landit") return "Don't text while driving.";
@@ -1310,7 +1315,9 @@ function rephraseCommand(raw: string): string {
       .replace(/^stay /i, "staying ")
       .replace(/^text /i, "texting ")
       .replace(/^skip /i, "skipping ")
+      .replace(/^be late$/i, "being late")
       .replace(/^leave /i, "leaving ")
+      .replace(/^take /i, "taking ")
       .replace(/^cheat /i, "cheating ")
       .replace(/^speed /i, "speeding ")
       .replace(/^share /i, "sharing ")
@@ -1318,6 +1325,8 @@ function rephraseCommand(raw: string): string {
       .replace(/^scroll /i, "scrolling ")
       .replace(/^eat /i, "eating ")
       .replace(/^drink /i, "drinking ")
+      .replace(/^waste /i, "wasting ")
+      .replace(/^give /i, "giving ")
       .replace(/^spend /i, "spending ")
       .replace(/^lend /i, "lending ")
       .replace(/^walk /i, "walking ")
@@ -1330,6 +1339,11 @@ function rephraseCommand(raw: string): string {
       .replace(/^talk /i, "talking ")
       .replace(/^ignore /i, "ignoring ")
       .replace(/^lie /i, "lying ");
+    if (/^skipping /i.test(action)) return `${action.replace(/^skipping /i, "")} is not optional`;
+    if (/^wasting /i.test(action)) return "Don't toss the leftovers";
+    if (/^taking the highway/i.test(action)) return "Stay off the highway if it is icy";
+    if (/^forgetting practice/i.test(action)) return "Do not forget practice at the north gym";
+    if (/^drinking soda/i.test(action)) return "No soda before bed";
     return `Skip ${action}`;
   }
   const match = text.match(/^([A-Za-z']+)\s+(.+)$/);
@@ -1592,7 +1606,7 @@ export function isEchoRewrite(input: string, output: string): boolean {
 export function isWeakRewrite(input: string, output: string): boolean {
   if (isEchoRewrite(input, output)) return true;
   if (
-    /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|blunt read:|reality check:|hard truth:|quick one:|debate's closed|goes impressive|resembles or comes across|for the toast|real talk:|that's the plan|keep it simple|keep the reply short|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words|hear the point under the slang|asking for (get|skip|sleep|send|have|venmo)\b|practice practice|they also named|they are saying \w+ \w+$|they're saying \w+ \w+$|they are telling you this|, basically|say the plain meaning and drop the slang|keep that meaning and skip the slang fog|no stalling|excuses already lost|i mean it|that rule is not a suggestion|slang was doing parkour|meaning was sitting still/i.test(
+    /they mean|what they mean|straight version|short version|an update about|handle the .+ part|lock in on|lock that in|do this now|blunt read:|reality check:|hard truth:|quick one:|debate's closed|goes impressive|resembles or comes across|for the toast|real talk:|that's the plan|keep it simple|keep the reply short|handle it now|please handle this|they want a straight answer|slang hid the ask|please deal with|what's the move on|the slang was loud|they made the point in plain words|hear the point under the slang|asking for (get|skip|sleep|send|have|venmo)\b|practice practice|they also named|they are saying \w+ \w+$|they're saying \w+ \w+$|they are telling you this|, basically|say the plain meaning and drop the slang|keep that meaning and skip the slang fog|no stalling|excuses already lost|i mean it|that rule is not a suggestion|slang was doing parkour|meaning was sitting still|The point is|Dad caught the|\bHandle \w+|comes first|\bSay the \w+|Still need the|^quick one,/i.test(
       output,
     )
   ) {

@@ -51,7 +51,7 @@ function failuresFor(direction, message, outputs) {
     if (question && !/[?]/.test(text) && !/\b(asking|want|what|who|where|when|why|how|question|done|finished)\b/i.test(text)) {
       reasons.push(`${mode}: question lost`);
     }
-    if (negated && !/\b(don't|dont|do not|never|not|no|cannot|can't|stop|without|avoid|off|skip|before|cutoff|isn't|aren't|won't|didn't)\b/i.test(text)) {
+    if (negated && !/\b(don't|dont|do not|never|not|no|cannot|can't|stop|without|avoid|off|skip|before|cutoff|don't|do not|isn't|aren't|won't|didn't)\b/i.test(text)) {
       reasons.push(`${mode}: lost negation`);
     }
   }
