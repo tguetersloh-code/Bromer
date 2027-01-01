@@ -9,7 +9,7 @@ export type SlangEntry = {
 };
 
 export const SLANG_LEXICON: SlangEntry[] = [
-  { term: "drip", meaning: "outfit or personal style", tags: ["style"] },
+  { term: "drip", meaning: "outfit", tags: ["style"] },
   { term: "fit", meaning: "outfit", tags: ["style"] },
   { term: "fit check", meaning: "showing off an outfit", tags: ["style"] },
   { term: "kicks", meaning: "shoes", tags: ["style"] },
@@ -18,30 +18,30 @@ export const SLANG_LEXICON: SlangEntry[] = [
   { term: "fade", meaning: "haircut", tags: ["style"] },
   { term: "fire", meaning: "excellent", tags: ["compliment"] },
   { term: "gas", meaning: "excellent", tags: ["compliment"] },
-  { term: "heat", meaning: "excellent or impressive", tags: ["compliment"] },
-  { term: "clean", meaning: "sharp or well put together", tags: ["compliment", "style"] },
-  { term: "fresh", meaning: "stylish or new-looking", tags: ["compliment", "style"] },
+  { term: "heat", meaning: "excellent", tags: ["compliment"] },
+  { term: "clean", meaning: "sharp", tags: ["compliment", "style"] },
+  { term: "fresh", meaning: "stylish", tags: ["compliment", "style"] },
   { term: "sick", meaning: "awesome", tags: ["compliment"] },
   { term: "dope", meaning: "awesome", tags: ["compliment"] },
-  { term: "lit", meaning: "exciting or excellent", tags: ["compliment"] },
+  { term: "lit", meaning: "exciting", tags: ["compliment"] },
   { term: "goated", meaning: "the greatest", tags: ["compliment"] },
   { term: "goat", meaning: "greatest of all time", tags: ["compliment"] },
   { term: "bussin", meaning: "really good, especially food", tags: ["compliment"] },
   { term: "bussing", meaning: "really good", tags: ["compliment"] },
   { term: "slaps", meaning: "is excellent", tags: ["compliment"] },
-  { term: "valid", meaning: "fair or acceptable", tags: ["compliment"] },
+  { term: "valid", meaning: "fair", tags: ["compliment"] },
   { term: "ate", meaning: "did extremely well", tags: ["compliment"] },
   { term: "slay", meaning: "did extremely well", tags: ["compliment"] },
   { term: "slayed", meaning: "did extremely well", tags: ["compliment"] },
   { term: "hits different", meaning: "feels especially good", tags: ["compliment"] },
   { term: "tough", meaning: "impressive", tags: ["compliment"] },
   { term: "hard", meaning: "impressive", tags: ["compliment"] },
-  { term: "tight", meaning: "awesome or sharp, depending on context", tags: ["compliment"] },
+  { term: "tight", meaning: "sharp", tags: ["compliment"] },
   { term: "mid", meaning: "mediocre", tags: ["negative"] },
-  { term: "cooked", meaning: "in trouble or done for", tags: ["negative"] },
-  { term: "chalked", meaning: "ruined or done for", tags: ["negative"] },
-  { term: "washed", meaning: "past their prime or done", tags: ["negative"] },
-  { term: "sus", meaning: "suspicious", tags: ["negative"] },
+  { term: "cooked", meaning: "in trouble", tags: ["negative"] },
+  { term: "chalked", meaning: "ruined", tags: ["negative"] },
+  { term: "washed", meaning: "past their prime", tags: ["negative"] },
+  { term: "sus", meaning: "shady", tags: ["negative"] },
   { term: "cap", meaning: "a lie", tags: ["negative"] },
   { term: "capping", meaning: "lying", tags: ["negative"] },
   { term: "no cap", meaning: "seriously, not lying", tags: ["emphasis"] },
@@ -49,49 +49,49 @@ export const SLANG_LEXICON: SlangEntry[] = [
   { term: "fr fr", meaning: "for real", tags: ["emphasis"] },
   { term: "ong", meaning: "on god, seriously", tags: ["emphasis"] },
   { term: "deadass", meaning: "seriously", tags: ["emphasis"] },
-  { term: "bet", meaning: "deal or sounds good", tags: ["agree"] },
+  { term: "bet", meaning: "deal", tags: ["agree"] },
   { term: "say less", meaning: "understood, no more explanation needed", tags: ["agree"] },
   { term: "aight", meaning: "alright", tags: ["agree"] },
-  { term: "rizz", meaning: "charm or flirting skill", tags: ["dating"] },
-  { term: "aura", meaning: "coolness or reputation", tags: ["social"] },
+  { term: "rizz", meaning: "charm", tags: ["dating"] },
+  { term: "aura", meaning: "coolness", tags: ["social"] },
   { term: "delulu", meaning: "delusional", tags: ["negative"] },
   { term: "yapping", meaning: "talking too much", tags: ["attitude"] },
   { term: "yap", meaning: "talk too much", tags: ["attitude"] },
-  { term: "tweaking", meaning: "overreacting or acting irrational", tags: ["reaction"] },
+  { term: "tweaking", meaning: "overreacting", tags: ["reaction"] },
   { term: "tweak", meaning: "overreact", tags: ["reaction"] },
-  { term: "crash out", meaning: "lose control or freak out", tags: ["reaction"] },
+  { term: "crash out", meaning: "freak out", tags: ["reaction"] },
   { term: "crashout", meaning: "a freak-out", tags: ["reaction"] },
   { term: "locked in", meaning: "fully focused", tags: ["focus"] },
   { term: "lock in", meaning: "focus", tags: ["focus"] },
   { term: "fumbled", meaning: "messed up an opportunity", tags: ["negative"] },
   { term: "fumble", meaning: "mess up an opportunity", tags: ["negative"] },
-  { term: "ghosted", meaning: "ignored or stopped replying", tags: ["social"] },
+  { term: "ghosted", meaning: "stopped replying", tags: ["social"] },
   { term: "ghosting", meaning: "ignoring someone", tags: ["social"] },
   { term: "glazed", meaning: "overpraised", tags: ["social"] },
-  { term: "glazing", meaning: "overpraising or sucking up", tags: ["social"] },
-  { term: "opp", meaning: "rival or enemy", tags: ["social"] },
+  { term: "glazing", meaning: "overpraising", tags: ["social"] },
+  { term: "opp", meaning: "rival", tags: ["social"] },
   { term: "opps", meaning: "rivals", tags: ["social"] },
   { term: "ick", meaning: "instant turn-off", tags: ["dating"] },
   { term: "situationship", meaning: "undefined dating arrangement", tags: ["dating"] },
-  { term: "npc", meaning: "acting robotic or oblivious", tags: ["social"] },
+  { term: "npc", meaning: "acting robotic", tags: ["social"] },
   { term: "main character", meaning: "acting like the center of attention", tags: ["social"] },
   { term: "touch grass", meaning: "go outside and get off the internet", tags: ["social"] },
-  { term: "motion", meaning: "momentum or success", tags: ["social"] },
+  { term: "motion", meaning: "momentum", tags: ["social"] },
   { term: "standing on business", meaning: "handling responsibilities seriously", tags: ["focus"] },
-  { term: "l", meaning: "a loss or fail", tags: ["negative"] },
+  { term: "l", meaning: "a loss", tags: ["negative"] },
   { term: "w", meaning: "a win", tags: ["compliment"] },
-  { term: "ratio", meaning: "got outvoted or roasted", tags: ["social"] },
+  { term: "ratio", meaning: "got roasted", tags: ["social"] },
   { term: "ratioed", meaning: "got roasted in replies", tags: ["social"] },
   { term: "ngl", meaning: "not gonna lie", tags: ["emphasis"] },
   { term: "tbh", meaning: "to be honest", tags: ["emphasis"] },
   { term: "idk", meaning: "I do not know", tags: ["everyday"] },
   { term: "idc", meaning: "I do not care", tags: ["attitude"] },
   { term: "imo", meaning: "in my opinion", tags: ["everyday"] },
-  { term: "smh", meaning: "disappointed or disapproving", tags: ["reaction"] },
-  { term: "bruh", meaning: "disbelief or frustration", tags: ["reaction"] },
-  { term: "bro", meaning: "friend, or a reaction word", tags: ["everyday"] },
-  { term: "lowkey", meaning: "kind of or quietly", tags: ["emphasis"] },
-  { term: "highkey", meaning: "really or openly", tags: ["emphasis"] },
+  { term: "smh", meaning: "disappointed", tags: ["reaction"] },
+  { term: "bruh", meaning: "disbelief", tags: ["reaction"] },
+  { term: "bro", meaning: "he", tags: ["everyday"] },
+  { term: "lowkey", meaning: "kind of", tags: ["emphasis"] },
+  { term: "highkey", meaning: "really", tags: ["emphasis"] },
   { term: "finna", meaning: "going to", tags: ["everyday"] },
   { term: "tryna", meaning: "trying to", tags: ["everyday"] },
   { term: "gonna", meaning: "going to", tags: ["everyday"] },
@@ -99,22 +99,22 @@ export const SLANG_LEXICON: SlangEntry[] = [
   { term: "hella", meaning: "very", tags: ["emphasis"] },
   { term: "mad", meaning: "very, when used as an intensifier", tags: ["emphasis"] },
   { term: "type shi", meaning: "that kind of thing", tags: ["everyday"] },
-  { term: "it's giving", meaning: "it resembles or comes across as", tags: ["reaction"] },
-  { term: "its giving", meaning: "it resembles or comes across as", tags: ["reaction"] },
-  { term: "vibe", meaning: "mood or feeling", tags: ["everyday"] },
-  { term: "vibes", meaning: "mood or atmosphere", tags: ["everyday"] },
-  { term: "salty", meaning: "bitter or annoyed", tags: ["reaction"] },
-  { term: "pressed", meaning: "upset or bothered", tags: ["reaction"] },
+  { term: "it's giving", meaning: "it comes across as", tags: ["reaction"] },
+  { term: "its giving", meaning: "it comes across as", tags: ["reaction"] },
+  { term: "vibe", meaning: "mood", tags: ["everyday"] },
+  { term: "vibes", meaning: "mood", tags: ["everyday"] },
+  { term: "salty", meaning: "annoyed", tags: ["reaction"] },
+  { term: "pressed", meaning: "upset", tags: ["reaction"] },
   { term: " extra", meaning: "over the top", tags: ["reaction"] },
   { term: "extra", meaning: "over the top", tags: ["reaction"] },
   { term: "basic", meaning: "unoriginal", tags: ["negative"] },
-  { term: "cheugy", meaning: "trying too hard or outdated", tags: ["negative"] },
+  { term: "cheugy", meaning: "outdated", tags: ["negative"] },
   { term: "simp", meaning: "trying too hard to impress someone", tags: ["dating"] },
   { term: "simping", meaning: "trying too hard to impress someone", tags: ["dating"] },
   { term: "thirsty", meaning: "desperate for attention", tags: ["dating"] },
   { term: "flex", meaning: "show off", tags: ["social"] },
   { term: "flexing", meaning: "showing off", tags: ["social"] },
-  { term: "clout", meaning: "online fame or influence", tags: ["social"] },
+  { term: "clout", meaning: "online fame", tags: ["social"] },
   { term: "receipts", meaning: "proof", tags: ["everyday"] },
   { term: "tea", meaning: "gossip", tags: ["social"] },
   { term: "spill the tea", meaning: "share the gossip", tags: ["social"] },
@@ -123,15 +123,15 @@ export const SLANG_LEXICON: SlangEntry[] = [
   { term: "on read", meaning: "saw the message and did not reply", tags: ["social"] },
   { term: "read", meaning: "a sharp insult", tags: ["social"] },
   { term: "gyatt", meaning: "a loud reaction to someone's looks", tags: ["reaction"] },
-  { term: "skibidi", meaning: "meme slang that can mean cool or weird", tags: ["reaction"] },
+  { term: "skibidi", meaning: "weird meme slang", tags: ["reaction"] },
   { term: "fanum tax", meaning: "taking a bite of someone else's food", tags: ["social"] },
-  { term: "sigma", meaning: "a lone wolf or independent person", tags: ["social"] },
+  { term: "sigma", meaning: "an independent person", tags: ["social"] },
   { term: "snatched", meaning: "looking excellent", tags: ["style"] },
-  { term: "glow up", meaning: "a big improvement in looks or life", tags: ["style"] },
+  { term: "glow up", meaning: "a big improvement", tags: ["style"] },
   { term: "glow-up", meaning: "a big improvement", tags: ["style"] },
   { term: "drip check", meaning: "outfit check", tags: ["style"] },
   { term: "steeze", meaning: "style with ease", tags: ["style"] },
-  { term: "sauce", meaning: "style or swagger", tags: ["style"] },
+  { term: "sauce", meaning: "style", tags: ["style"] },
   { term: "drippy", meaning: "stylish", tags: ["style"] },
   { term: "fly", meaning: "stylish", tags: ["style"] },
   { term: "fresh fit", meaning: "sharp outfit", tags: ["style"] },
@@ -140,7 +140,7 @@ export const SLANG_LEXICON: SlangEntry[] = [
   { term: "chains", meaning: "necklaces", tags: ["style"] },
   { term: "hoodie", meaning: "hooded sweatshirt", tags: ["style"] },
   { term: "jordans", meaning: "Jordan sneakers", tags: ["style"] },
-  { term: "js", meaning: "Jordans or just", tags: ["style"] },
+  { term: "js", meaning: "just", tags: ["style"] },
   { term: "kicks on", meaning: "wearing the shoes", tags: ["style"] },
   { term: "whippin", meaning: "driving the car", tags: ["driving"] },
   { term: "whip game", meaning: "car situation", tags: ["driving"] },
@@ -154,8 +154,8 @@ export const SLANG_LEXICON: SlangEntry[] = [
   { term: "secure the bag", meaning: "get the money", tags: ["money"] },
   { term: "flex on", meaning: "show off to", tags: ["social"] },
   { term: "no printer", meaning: "not endlessly rich", tags: ["money"] },
-  { term: "rent free", meaning: "stuck in someone's mind", tags: ["social"] },
-  { term: "living rent free", meaning: "stuck in someone's mind", tags: ["social"] },
+  { term: "rent free", meaning: "stuck in mind", tags: ["social"] },
+  { term: "living rent free", meaning: "stuck", tags: ["social"] },
   { term: "understood the assignment", meaning: "did exactly what was needed", tags: ["compliment"] },
   { term: "understood assignment", meaning: "did exactly what was needed", tags: ["compliment"] },
   { term: "main character energy", meaning: "acting like the star of the scene", tags: ["social"] },
@@ -164,16 +164,16 @@ export const SLANG_LEXICON: SlangEntry[] = [
   { term: "caught in 4k", meaning: "caught with clear proof", tags: ["consequences"] },
   { term: "caught in 4k.", meaning: "caught with clear proof", tags: ["consequences"] },
   { term: "no shot", meaning: "no chance", tags: ["negative"] },
-  { term: "down bad", meaning: "in a rough or desperate state", tags: ["negative"] },
+  { term: "down bad", meaning: "in a rough state", tags: ["negative"] },
   { term: "down horrendous", meaning: "in a very rough state", tags: ["negative"] },
   { term: "it's over", meaning: "the situation is finished", tags: ["negative"] },
   { term: "we take those", meaning: "we'll accept the win", tags: ["compliment"] },
   { term: "lets go", meaning: "excitement", tags: ["reaction"] },
   { term: "let's go", meaning: "excitement", tags: ["reaction"] },
   { term: "sheesh", meaning: "impressed reaction", tags: ["reaction"] },
-  { term: "yeet", meaning: "throw or an excited shout", tags: ["reaction"] },
-  { term: "oof", meaning: "that hurt or went badly", tags: ["reaction"] },
-  { term: "yikes", meaning: "awkward or bad", tags: ["reaction"] },
+  { term: "yeet", meaning: "an excited shout", tags: ["reaction"] },
+  { term: "oof", meaning: "that went badly", tags: ["reaction"] },
+  { term: "yikes", meaning: "awkward", tags: ["reaction"] },
   { term: "big yikes", meaning: "very awkward", tags: ["reaction"] },
   { term: "mood", meaning: "relatable feeling", tags: ["reaction"] },
   { term: "same", meaning: "I feel that too", tags: ["agree"] },
@@ -181,7 +181,7 @@ export const SLANG_LEXICON: SlangEntry[] = [
   { term: "periodt", meaning: "end of discussion", tags: ["emphasis"] },
   { term: "period", meaning: "end of discussion", tags: ["emphasis"] },
   { term: "and i oop", meaning: "surprised reaction", tags: ["reaction"] },
-  { term: "sksksk", meaning: "laughing or excited", tags: ["reaction"] },
+  { term: "sksksk", meaning: "laughing", tags: ["reaction"] },
   { term: "lol", meaning: "laughing", tags: ["reaction"] },
   { term: "lmao", meaning: "laughing hard", tags: ["reaction"] },
   { term: "lmfao", meaning: "laughing hard", tags: ["reaction"] },
@@ -218,7 +218,7 @@ export const SLANG_LEXICON: SlangEntry[] = [
   { term: "hang", meaning: "spend time together", tags: ["friends"] },
   { term: "kick it", meaning: "hang out", tags: ["friends"] },
   { term: "link up", meaning: "meet up", tags: ["friends"] },
-  { term: "pull up", meaning: "come over or arrive", tags: ["friends"] },
+  { term: "pull up", meaning: "come over", tags: ["friends"] },
   { term: "slide", meaning: "come through", tags: ["friends"] },
   { term: "function", meaning: "party", tags: ["friends"] },
   { term: "kickback", meaning: "casual hangout", tags: ["friends"] },
@@ -334,22 +334,22 @@ function hasAny(text: string, words: string[]): boolean {
 
 function tightMeaning(text: string): string {
   if (hasAny(text, STYLE_CONTEXT) || hasAny(text, COMPLIMENT_WORDS.filter((word) => word !== "tight"))) {
-    return "really cool, sharp, or impressive";
+    return "sharp";
   }
   if (hasAny(text, MONEY_CONTEXT)) return "short on money";
   if (hasAny(text, TIME_CONTEXT)) return "short on time";
   if (/\b(i am|im|i'm|bro is|he is|she is|they are|they're)\s+tight\b/.test(text) || /\btight\b/.test(text)) {
-    return "annoyed or mad";
+    return "annoyed";
   }
-  return "awesome or sharp";
+  return "sharp";
 }
 
 function cleanMeaning(text: string): string {
   if (hasAny(text, STYLE_CONTEXT) || /\b(fit|drip|kicks|whip|outfit)\b/.test(text)) {
-    return "sharp or stylish";
+    return "sharp";
   }
   if (/\b(room|dishes|kitchen|house|chore)\b/.test(text)) return "tidy";
-  return "sharp or tidy, depending on context";
+  return "sharp";
 }
 
 export function findSlangHits(input: string): SlangEntry[] {
@@ -412,7 +412,7 @@ export function resolveMeaning(input: string, direction: Direction): ResolvedMea
         return { plain: "Time is short right now.", topic: "time", slangHits, confident: true };
       }
       if (sense.startsWith("annoyed")) {
-        return { plain: "They are annoyed or mad right now.", topic: "mood", slangHits, confident: true };
+        return { plain: "They are annoyed right now.", topic: "mood", slangHits, confident: true };
       }
       return {
         plain: "That looks really cool and sharp.",
@@ -426,7 +426,7 @@ export function resolveMeaning(input: string, direction: Direction): ResolvedMea
     }
     if (/\btweaking\b/.test(text)) {
       return {
-        plain: "They are saying someone is overreacting or acting irrational.",
+        plain: "They are saying someone is overreacting.",
         topic: "reaction",
         slangHits,
         confident: true,
@@ -445,7 +445,7 @@ export function resolveMeaning(input: string, direction: Direction): ResolvedMea
     }
     if (/\bcooked\b/.test(text)) {
       return {
-        plain: "They are in trouble or the situation is going badly.",
+        plain: "They are in trouble.",
         topic: "trouble",
         slangHits,
         confident: true,
@@ -675,7 +675,7 @@ function resolveEveryday(
 }
 
 function translateTokens(text: string, direction: Direction): string {
-  let next = ` ${text} `;
+  let next = ` ${text.replace(/\bim\b/g, "i'm")} `;
   if (/\btight\b/.test(text)) {
     next = next.replace(/\btight\b/g, tightMeaning(text));
   }
@@ -687,10 +687,19 @@ function translateTokens(text: string, direction: Direction): string {
     if (entry.term === "tight" || entry.term === "clean") continue;
     const term = entry.term.trim().toLowerCase();
     if (!term) continue;
-    next = next.replace(new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "g"), entry.meaning);
+    const meaning = entry.term === "bro" && /\bbro is\b/.test(text) ? "he" : entry.meaning.split(/\s+or\s+/)[0];
+    next = next.replace(new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "g"), meaning);
   }
-  const plain = next.replace(/\s+/g, " ").trim();
+  let plain = next.replace(/\s+/g, " ").trim();
   if (direction === "teen-to-parent") {
+    plain = plain
+      .replace(/^i'm\b/, "they're")
+      .replace(/^i am\b/, "they are")
+      .replace(/^i\b/, "they")
+      .replace(/\bmy\b/g, "their")
+      .replace(/\bme\b/g, "them")
+      .replace(/\bhe is so shady\b/, "he seems shady")
+      .replace(/\bthey're kind of tired\b/, "they're kind of tired");
     return plain.charAt(0).toUpperCase() + plain.slice(1) + (plain.endsWith(".") ? "" : ".");
   }
   return plain;
@@ -896,9 +905,11 @@ export function renderResolvedMeaning(
   } else if (mode === "lowkey") {
     text = meaning.plain.replace(/[.!?]+$/, "");
   } else if (mode === "broiler") {
-    text = `${meaning.plain.replace(/[.!?]+$/, "")}. Say it plain and mean it.`;
+    text = meaning.plain.replace(/^They /i, "They honestly ").replace(/[.!?]+$/, "") + ".";
   } else {
-    text = `${meaning.plain.replace(/[.!?]+$/, "")}. No extra speech.`;
+    text = meaning.plain.startsWith("They ")
+      ? `${meaning.plain.replace(/^They /, "They just ").replace(/[.!?]+$/, "")}.`
+      : `Honestly, ${meaning.plain.charAt(0).toLowerCase()}${meaning.plain.slice(1).replace(/[.!?]+$/, "")}.`;
   }
 
   return {

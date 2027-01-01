@@ -6,7 +6,7 @@ type ProviderConfig = {
   apiKey: string;
   baseUrl: string;
   model: string;
-  name: "xai" | "openai";
+  name: "xai" | "groq" | "openai";
 };
 
 function readHttpsBaseUrl(value: string | undefined, fallback: string): string {
@@ -31,6 +31,16 @@ export function getProviderConfig(): ProviderConfig | null {
       baseUrl: readHttpsBaseUrl(process.env.XAI_BASE_URL, "https://api.x.ai/v1"),
       model: process.env.LLM_MODEL?.trim() || "grok-4.7",
       name: "xai",
+    };
+  }
+
+  const groqKey = process.env.GROQ_API_KEY?.trim();
+  if (groqKey) {
+    return {
+      apiKey: groqKey,
+      baseUrl: "https://api.groq.com/openai/v1",
+      model: process.env.LLM_MODEL?.trim() || "openai/gpt-oss-120b",
+      name: "groq",
     };
   }
 

@@ -69,12 +69,13 @@ Set **one** of these server environment variables. Do not prefix them with `NEXT
 | Variable | Purpose |
 | --- | --- |
 | `XAI_API_KEY` | Preferred. Calls `https://api.x.ai/v1/chat/completions`. |
-| `OPENAI_API_KEY` | Used if `XAI_API_KEY` is unset. Calls OpenAI chat completions. |
-| `LLM_MODEL` | Optional model override. Defaults: `grok-4.7` for xAI, `gpt-4o-mini` for OpenAI. |
+| `GROQ_API_KEY` | Used if `XAI_API_KEY` is unset. Calls `https://api.groq.com/openai/v1/chat/completions`. |
+| `OPENAI_API_KEY` | Used if `XAI_API_KEY` and `GROQ_API_KEY` are unset. Calls OpenAI chat completions. |
+| `LLM_MODEL` | Optional model override. Defaults: `grok-4.7` for xAI, `openai/gpt-oss-120b` for Groq, `gpt-4o-mini` for OpenAI. |
 | `XAI_BASE_URL` | Optional xAI base URL override. |
 | `OPENAI_BASE_URL` | Optional OpenAI-compatible base URL override. |
 
-If neither key is set, `/api/rewrite` uses the server-side library in [`src/data`](src/data) and [`src/lib/smartMatch.ts`](src/lib/smartMatch.ts). If a live model call fails, the same library is the fallback. The UI still shows a demo-mode note when no key is set.
+If none of those keys is set, `/api/rewrite` uses the server-side library in [`src/data`](src/data) and [`src/lib/smartMatch.ts`](src/lib/smartMatch.ts). If a live model call fails, times out, or returns a weak or echo rewrite, the same library is the fallback. The UI still shows a demo-mode note when no key is set.
 
 ## Paywall plug-in
 

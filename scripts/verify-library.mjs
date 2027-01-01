@@ -27,7 +27,31 @@ const canned = [
   /\bSay the \w+/i,
   /Still need the/i,
   /^quick one[,:]/i,
+  /Clear on/i,
+  /Dad heard/i,
+  /\bin short\b/i,
+  /Still open:/i,
+  /\bDo \w+ now\b/i,
+  /Skip forgetting/i,
+  /\bIm /,
+  /\$\{hook\}/,
+  /\bDon't forgetting\b/i,
 ];
+
+function shortEndingRepeats(input, output) {
+  const sentences = output.trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+  const last = sentences[sentences.length - 1] || "";
+  const words = last.replace(/[^A-Za-z0-9'\s]/g, " ").trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0 || words.length > 4) return false;
+  const stop = new Set(["the", "and", "for", "you", "your", "that", "this", "with", "from", "they", "them", "have", "just"]);
+  const content = input.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((word) => word.length > 3 && !stop.has(word));
+  const earlier = sentences.slice(0, -1).join(" ");
+  return content.some((word) => new RegExp(`\\b${word}\\b`, "i").test(last) && new RegExp(`\\b${word}\\b`, "i").test(earlier));
+}
+
+function glossAlternative(input, output) {
+  return /\bor\b/i.test(output) && !/\bor\b/i.test(input);
+}
 
 function load(name) {
   return JSON.parse(readFileSync(join(root, "src", "data", name), "utf8"));
@@ -767,6 +791,9 @@ async function runCases() {
     if (banned.some((pattern) => pattern.test(text)) || wrappers.some((pattern) => pattern.test(text)) || canned.some((pattern) => pattern.test(text))) {
       throw new Error(`Banned tag in custom rewrite: ${text}`);
     }
+    if (shortEndingRepeats(testCase.message, text) || glossAlternative(testCase.message, text)) {
+      throw new Error(`Canned fallback in custom rewrite: ${text}`);
+    }
     if (testCase.mode === "lowkey" && repeatsAfterComma(text)) {
       throw new Error(`Lowkey repeated a keyword: ${text}`);
     }
@@ -944,7 +971,7 @@ async function runCases() {
       if (message.startsWith("text me") && (/\bcall\b/i.test(text) || /school/i.test(text))) {
         throw new Error(`${message}/${mode} changed the text or invented a place: ${text}`);
       }
-      if (wrappers.some((pattern) => pattern.test(text)) || canned.some((pattern) => pattern.test(text))) {
+      if (wrappers.some((pattern) => pattern.test(text)) || canned.some((pattern) => pattern.test(text)) || shortEndingRepeats(message, text) || glossAlternative(message, text)) {
         throw new Error(`${message}/${mode} used a canned wrapper: ${text}`);
       }
       if (mode === "lowkey" && repeatsAfterComma(text)) {

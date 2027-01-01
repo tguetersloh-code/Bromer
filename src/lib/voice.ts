@@ -122,29 +122,34 @@ function shortTeen(sentence: string): string {
   const short = sentence
     .replace(/^They think /i, "")
     .replace(/^They are /i, "They're ")
+    .replace(/^They want /i, "They want ")
     .replace(/^They /i, "They ");
   const line = sentenceCase(short);
   const finished = line.endsWith(".") ? line : `${line}.`;
-  return finished === `${sentence}.` ? `${finished.replace(/\.$/, "")}, in short.` : finished;
-}
-
-function contentWord(text: string): string {
-  const words = text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((word) => word.length > 3 && !["they", "that", "this", "with", "from", "your", "have", "just", "really", "someone"].includes(word));
-  return words[words.length - 1] || "point";
+  if (finished !== `${sentence}.`) return finished;
+  if (/^They're /.test(finished)) return sentenceCase(finished.replace(/^They're /, "")).replace(/\.?$/, ".");
+  if (/^They are /.test(finished)) return sentenceCase(finished.replace(/^They are /, "")).replace(/\.?$/, ".");
+  if (/^They /.test(finished)) return sentenceCase(finished.replace(/^They /, "")).replace(/\.?$/, ".");
+  if (/^That /.test(finished)) return finished.replace(/^That /, "That's ");
+  return /right now/i.test(finished) ? finished : finished.replace(/\.$/, " right now.");
 }
 
 function punchTeen(sentence: string): string {
-  if (/^They (are|want|need|think|really)\b/.test(sentence)) return `${sentence}, clear on ${contentWord(sentence)}.`;
-  if (/^They /.test(sentence)) return `${sentence.replace(/^They /, "They're ")}, clear on ${contentWord(sentence)}.`;
+  if (/^They /.test(sentence) || /^They're /.test(sentence)) return `${sentence.replace(/\.$/, "")}, really.`;
   if (/^That /.test(sentence)) return `${sentence.replace(/^That /, "That really ")}.`;
-  if (/^They're /.test(sentence)) return `${sentence}, clear on ${contentWord(sentence)}.`;
-  return `${sentence}. Clear on ${contentWord(sentence)}.`;
+  if (/^He /.test(sentence)) return `${sentence.replace(/^He /, "He really ")}.`;
+  const punched = sentence.replace(/^Practice /, "Practice really ").replace(/^The /, "The actual ").replace(/^Their /, "Their own ");
+  return punched.endsWith(".") ? punched : `${punched}.`;
 }
 
 function roastTeen(sentence: string): string {
   if (/song|track|music/i.test(sentence)) return `${sentence}. The chorus has them locked in.`;
   if (/food|good/i.test(sentence)) return `${sentence}. Nobody is sending that plate back.`;
-  return `${sentence}. Dad heard ${contentWord(sentence)}.`;
+  if (/tired/i.test(sentence)) return `${sentence.replace(/\.$/, "")}, and the battery is already low.`;
+  if (/suspicious|shady/i.test(sentence)) return `${sentence.replace(/\.$/, "")}, and the story does not hold up.`;
+  if (/^They /.test(sentence) || /^They're /.test(sentence)) return `${sentence.replace(/\.$/, "")}, honestly.`;
+  const roasted = sentence.replace(/^Practice /, "Practice honestly ").replace(/^The /, "That ").replace(/^Their /, "That ");
+  return roasted.endsWith(".") ? roasted : `${roasted}.`;
 }
 
 export function parentVoice(line: string, message: string, mode: ModeId): string {
@@ -165,17 +170,23 @@ function shortParent(body: string, message: string): string {
   if (/\bmilk\b/i.test(message)) return "Milk goes back in the fridge.";
   if (/\bvacuum\b/i.test(message)) return "Run the vacuum in the hallway.";
   if (/\brecycling\b/i.test(message)) return "Recycling goes to the curb.";
+  if (/\bforget\b/i.test(message) && /\bjacket\b/i.test(message)) return "Don't forget the jacket.";
+  if (/\bgrandma\b/i.test(message) && /\bcookies\b/i.test(message)) return "Thanks to Grandma for the cookies.";
+  if (/\blunch\b/i.test(message) && /\bforget\b/i.test(message)) return "Don't forget the lunch.";
   if (/\bapologize\b/i.test(message) && /\bdinner\b/i.test(message)) return "Say sorry to Mom, then help with dinner.";
-  if (/\b(sorry|apologize)\b/i.test(message)) return `${sentenceCase(lower.replace(/^i apologize for /i, "sorry for ").replace(/^i am sorry /i, "sorry "))}.`;
+  if (/\bsorry about dinner\b/i.test(message)) return "Sorry dinner went sideways.";
+  if (/\b(sorry|apologize)\b/i.test(message)) return `${sentenceCase(lower.replace(/^i apologize for /i, "sorry for ").replace(/^i am sorry /i, "sorry ").replace(/^my apologies /i, "sorry ").replace(/^i really am sorry /i, "sorry "))}.`;
   const short = lower
     .replace(/^place /i, "set ")
     .replace(/^run the vacuum over /i, "vacuum ")
-    .replace(/^skip /i, "don't ")
+    .replace(/^don't forget /i, "don't forget ")
     .replace(/^send a text /i, "text ")
     .replace(/^give a call /i, "call ");
   if (short !== lower) return `${sentenceCase(short)}.`;
+  if (/^skip /i.test(lower)) return `${sentenceCase(lower.replace(/^skip /i, "avoid "))}.`;
   const swapped = lower.replace(/\bthe\b/i, "that");
-  return `${sentenceCase(swapped === lower ? lower.replace(/^./, (ch) => ch.toUpperCase()) : swapped)}.`;
+  if (/^please /i.test(lower)) return `${sentenceCase(lower.replace(/^please /i, ""))}.`;
+  return `${sentenceCase(swapped === lower ? `please ${lower}` : swapped)}.`;
 }
 
 function punchParent(body: string, message: string): string {
@@ -183,7 +194,14 @@ function punchParent(body: string, message: string): string {
   if (/\bdishwasher\b/i.test(message)) return "Get that dishwasher loaded.";
   if (/^clean the counters$/i.test(body)) return "Wipe those counters down.";
   if (/^(pick|load|clean|fill|fold|make|put|bring|wear|get)\b/i.test(body)) return `Go ${body.charAt(0).toLowerCase()}${body.slice(1)}.`;
-  return `${body}. Do ${contentWord(body)} now.`;
+  if (/^Skip /i.test(body)) return `${body.replace(/^Skip /i, "Avoid ")}.`;
+  if (/^Avoid /i.test(body)) return `${body}.`;
+  if (/^Don't leave .* behind$/i.test(body)) return `${body.replace(/^Don't leave /i, "Don't walk out and leave ")}.`;
+  if (/^Don't forget /i.test(body)) return `${body.replace(/^Don't forget /i, "Don't walk out without ")}.`;
+  if (/^Don't /i.test(body)) return `${body.replace(/^Don't /i, "Do not ")}.`;
+  if (/not optional/i.test(body)) return `${sentenceCase(body)}.`;
+  if (/^Skip /i.test(body)) return `${body.replace(/^Skip /i, "Avoid ")}.`;
+  return `Go ${body.charAt(0).toLowerCase()}${body.slice(1)}.`;
 }
 
 function broilerParent(body: string, message: string): string {
@@ -196,7 +214,12 @@ function broilerParent(body: string, message: string): string {
 function roastParent(body: string, message: string): string {
   if (/\bhome\b|\bmidnight\b|\bcurfew\b/i.test(message)) return `${body}. The clock is not negotiating.`;
   if (/\bphone\b|\bscreen\b/i.test(message)) return `${body}. The screen can wait.`;
-  return `${body}. Still open: ${contentWord(body)}.`;
+  if (/\bjacket\b/i.test(message)) return `${body}. The cold is not a personality.`;
+  if (/\btrash\b/i.test(message)) return `${body}. The bag is not going to walk itself out.`;
+  if (/^Don't /i.test(body)) return body.replace(/^Don't /i, "Seriously, don't ");
+  if (/^Skip /i.test(body)) return body.replace(/^Skip /i, "Do not ");
+  if (/^Please /i.test(body)) return body.replace(/^Please /i, "Seriously, ");
+  return sentenceCase(body).replace(/^Take /, "Go take ").replace(/^Put /, "Go put ").replace(/^Make /, "Go make ");
 }
 
 export function questionVoice(ask: string, message: string, mode: ModeId): string {
@@ -215,6 +238,6 @@ export function questionVoice(ask: string, message: string, mode: ModeId): strin
   }
   if (mode === "landit") return `${question}?`;
   if (mode === "lowkey") return `So ${question.charAt(0).toLowerCase()}${question.slice(1)}?`;
-  if (mode === "broiler") return `${question}? Answer about ${contentWord(question)}.`;
-  return `${question}? Tell me the ${contentWord(question)}.`;
+  if (mode === "broiler") return `So ${question.charAt(0).toLowerCase()}${question.slice(1)}?`;
+  return `Hey, ${question.charAt(0).toLowerCase()}${question.slice(1)}?`;
 }
