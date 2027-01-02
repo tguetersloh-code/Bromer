@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { parentProbes, teenProbes } from "./stress-phrases.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const modes = ["full-send", "landit", "lowkey", "broiler"];
+const modes = ["full-send", "lowkey", "broiler"];
 const banned = [/no ted talk/i, /that's the ask/i, /saying it once/i, /lock in\. we're good/i];
 const wrappers = [
   /they are telling you this/i,
@@ -132,24 +132,13 @@ const qualityPhrases = new Set([
 
 const cases = [
   { direction: "parent-to-teen", mode: "full-send", message: "Be home by 10 tonight and text me." },
-  { direction: "parent-to-teen", mode: "landit", message: "Your algebra grade dropped agian." },
   { direction: "parent-to-teen", mode: "lowkey", message: "pls do the dishes rn" },
   { direction: "parent-to-teen", mode: "broiler", message: "Put the phone down and go to sleep already." },
   { direction: "parent-to-teen", mode: "full-send", message: "Can you Venmo me is not happening. Make a budget." },
-  { direction: "parent-to-teen", mode: "landit", message: "Fill the tank before you bring the car bak." },
   { direction: "teen-to-parent", mode: "full-send", message: "omw home rn dont freak out" },
-  { direction: "teen-to-parent", mode: "landit", message: "the test cooked me ngl" },
   { direction: "teen-to-parent", mode: "lowkey", message: "idc im not doing dishes rn" },
   { direction: "teen-to-parent", mode: "broiler", message: "can i get $40 for doordash fr" },
   { direction: "teen-to-parent", mode: "full-send", message: "wyd later can u pick me up" },
-  { direction: "teen-to-parent", mode: "landit", message: "coach benched me for no reson" },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "that drip is tight",
-    mustInclude: [/outfit|style|sharp|clothes/i],
-    mustNotInclude: [/money/i],
-  },
   {
     direction: "teen-to-parent",
     mode: "full-send",
@@ -166,19 +155,6 @@ const cases = [
   },
   {
     direction: "teen-to-parent",
-    mode: "landit",
-    message: "I'm tight rn",
-    mustInclude: [/annoyed|mad|angry/i],
-    mustNotInclude: [/money/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "money is tight rn",
-    mustInclude: [/money|short/i],
-  },
-  {
-    direction: "teen-to-parent",
     mode: "full-send",
     message: "no cap this food is bussin",
     mustInclude: [/food|good/i],
@@ -191,12 +167,6 @@ const cases = [
   },
   {
     direction: "teen-to-parent",
-    mode: "landit",
-    message: "he fumbled so hard",
-    mustInclude: [/messed up|opportunity|fumble/i],
-  },
-  {
-    direction: "teen-to-parent",
     mode: "lowkey",
     message: "stop yapping",
     mustInclude: [/talk/i],
@@ -206,19 +176,6 @@ const cases = [
     mode: "full-send",
     message: "I'm cooked on this math test",
     mustInclude: [/trouble|badly|cooked|test/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "she ghosted me",
-    mustInclude: [/ignor|reply|ghost/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "bet I'll be home at 10",
-    mustInclude: [/home/i, /10/],
-    mustNotInclude: [/like 20|in like 20/i],
   },
   {
     direction: "parent-to-teen",
@@ -241,22 +198,9 @@ const cases = [
   },
   {
     direction: "parent-to-teen",
-    mode: "landit",
-    message: "nice outfit",
-    mustInclude: [/fit|outfit|drip|clean/i],
-  },
-  {
-    direction: "parent-to-teen",
     mode: "full-send",
     message: "where are you right now",
     mustInclude: [/where/i],
-  },
-  {
-    direction: "parent-to-teen",
-    mode: "landit",
-    message: "clean your room",
-    mustInclude: [/room|clean/i],
-    mustNotInclude: [/dinner/i],
   },
   {
     direction: "parent-to-teen",
@@ -273,13 +217,6 @@ const cases = [
   },
   {
     direction: "parent-to-teen",
-    mode: "landit",
-    message: "That movie was really good",
-    mustInclude: [/movie|film|show/i],
-    mustNotInclude: [/money|chore|curfew/i],
-  },
-  {
-    direction: "parent-to-teen",
     mode: "full-send",
     message: "This dinner is delicious",
     mustInclude: [/food|dinner|bussin|hits/i],
@@ -287,23 +224,9 @@ const cases = [
   },
   {
     direction: "parent-to-teen",
-    mode: "landit",
-    message: "You look great",
-    mustInclude: [/fit|outfit|drip|look/i],
-    mustNotInclude: [/money|chore|curfew/i],
-  },
-  {
-    direction: "parent-to-teen",
     mode: "full-send",
     message: "Good job today",
     mustInclude: [/good job|locked|W|proud|business/i],
-    mustNotInclude: [/money|chore|curfew/i],
-  },
-  {
-    direction: "parent-to-teen",
-    mode: "landit",
-    message: "I'm proud of you",
-    mustInclude: [/proud|good job|W/i],
     mustNotInclude: [/money|chore|curfew/i],
   },
   {
@@ -327,146 +250,6 @@ const cases = [
     mustInclude: [/tired|cooked|sleep|battery|energy/i],
     mustNotInclude: [/money|chore|curfew/i],
   },
-  {
-    direction: "parent-to-teen",
-    mode: "landit",
-    message: "I don't understand what you mean",
-    mustInclude: [/understand|confused|mean/i],
-    mustNotInclude: [/money|chore|curfew/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "lowkey obsessed with this song",
-    mustInclude: [/song|track|music/i],
-    mustNotInclude: [/outside|bus|money/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "your whip is clean",
-    mustInclude: [/car|whip|sharp/i],
-    mustNotInclude: [/chore|have the car/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "she ate that",
-    mustInclude: [/well|good|great/i],
-    mustNotInclude: [/slice|dinner|\beat\b/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "that's so fire",
-    mustInclude: [/good|great|fire/i],
-    mustNotInclude: [/pull up|weird/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "no cap that was crazy",
-    mustInclude: [/wild|crazy|mean/i],
-    mustNotInclude: [/home soon|curfew/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "bet",
-    mustInclude: [/deal|sounds good|agree/i],
-    mustNotInclude: [/30 more minutes|curfew/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "sorry I'm late",
-    mustInclude: [/late|sorry/i],
-    mustNotInclude: [/bus|lying/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "I failed the quiz",
-    mustInclude: [/fail/i],
-    mustNotInclude: [/forgot/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "nothing to do",
-    mustInclude: [/bored|nothing to do/i],
-    mustNotInclude: [/eat|hungry|food/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "love you",
-    mustInclude: [/love/i],
-    mustNotInclude: [/short message|guessing/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "thanks dad",
-    mustInclude: [/thank/i],
-    mustNotInclude: [/short message|guessing/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "I'm bored",
-    mustInclude: [/bored/i],
-    mustNotInclude: [/short message|guessing|eat/i],
-  },
-  {
-    direction: "teen-to-parent",
-    mode: "landit",
-    message: "ok boomer",
-    mustInclude: [/teas|old-fashioned|boomer/i],
-    mustNotInclude: [/short message|guessing/i],
-  },
-  {
-    direction: "parent-to-teen",
-    mode: "landit",
-    message: "happy birthday",
-    mustInclude: [/birthday/i],
-    mustNotInclude: [/money|spent/i],
-  },
-  {
-    direction: "parent-to-teen",
-    mode: "landit",
-    message: "I love you",
-    mustInclude: [/love/i],
-    mustNotInclude: [/grounded|consequence/i],
-  },
-  {
-    direction: "parent-to-teen",
-    mode: "landit",
-    message: "I miss you",
-    mustInclude: [/miss/i],
-    mustNotInclude: [/bus|morning/i],
-  },
-  {
-    direction: "parent-to-teen",
-    mode: "landit",
-    message: "how was school",
-    mustInclude: [/school/i],
-    mustNotInclude: [/on time|late/i],
-  },
-  {
-    direction: "parent-to-teen",
-    mode: "landit",
-    message: "this song is great",
-    mustInclude: [/song|track|slaps|hits|fire/i],
-    mustNotInclude: [/friends|plan|secret/i],
-  },
-  {
-    direction: "parent-to-teen",
-    mode: "landit",
-    message: "you did great",
-    mustInclude: [/great|good|W/i],
-    mustNotInclude: [/friends|plan|secret/i],
-  },
   ...everydayCases(),
   ...probeCases(),
 ];
@@ -479,7 +262,7 @@ function probeCases() {
     ["teen-to-parent", teenProbes],
   ]) {
     for (const message of probes) {
-      for (const mode of ["full-send", "landit", "lowkey", "broiler"]) {
+      for (const mode of ["full-send", "lowkey", "broiler"]) {
         cases.push({
           direction,
           mode,
@@ -606,7 +389,7 @@ function everydayCases() {
   for (const [message, must, mustNot, question] of parent) {
     built.push({
       direction: "parent-to-teen",
-      mode: "landit",
+      mode: "full-send",
       message,
       mustInclude: [must],
       mustNotInclude: [
@@ -638,7 +421,7 @@ function everydayCases() {
   for (const [message, must, mustNot, question] of teen) {
     built.push({
       direction: "teen-to-parent",
-      mode: "landit",
+      mode: "full-send",
       message,
       mustInclude: message.includes("charger") && message.includes("school") ? [must, /school/i] : [must],
       mustNotInclude: [
@@ -822,7 +605,7 @@ async function runCases() {
 
   for (const [key, outputs] of modeOutputs) {
     const unique = new Set(outputs.map((item) => item.trim().toLowerCase()));
-    if (outputs.length >= 3 && unique.size < 3) {
+    if (outputs.length >= 2 && unique.size < 2) {
       throw new Error(`Modes were not distinct for ${key}: ${outputs.join(" | ")}`);
     }
   }
@@ -860,7 +643,7 @@ async function runCases() {
     dripOutputs.push(text);
     console.log(`${mode}: ${text}`);
   }
-  if (new Set(dripOutputs).size < 4) {
+  if (new Set(dripOutputs).size < 3) {
     throw new Error("drip translations were not mode-distinct");
   }
 
@@ -897,7 +680,7 @@ async function runCases() {
     songOutputs.push(text);
     console.log(`${mode}: ${text}`);
   }
-  if (new Set(songOutputs).size < 4) {
+  if (new Set(songOutputs).size < 3) {
     throw new Error("song translations were not mode-distinct");
   }
 
@@ -981,12 +764,40 @@ async function runCases() {
       outputs.push(text);
       console.log(`${mode}: ${text}`);
     }
-    if (new Set(outputs).size < 4) {
+    if (new Set(outputs).size < 3) {
       throw new Error(`${message} translations were not mode-distinct`);
     }
   }
 }
 
+async function assertLanditFallsBack() {
+  const payload = {
+    message: "clean your room before dinner",
+    direction: "parent-to-teen",
+  };
+  const [landitResponse, fullSendResponse] = await Promise.all([
+    fetch(`${base}/api/rewrite`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, mode: "landit" }),
+    }),
+    fetch(`${base}/api/rewrite`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, mode: "full-send" }),
+    }),
+  ]);
+  const landit = await landitResponse.json();
+  const fullSend = await fullSendResponse.json();
+  if (landitResponse.status !== 200 || landit.mode !== "full-send") {
+    throw new Error(`landit did not fall back to full-send: ${landitResponse.status} ${JSON.stringify(landit)}`);
+  }
+  if (!landit.text || landit.text !== fullSend.text) {
+    throw new Error(`landit fallback text differed from full-send: ${landit.text} | ${fullSend.text}`);
+  }
+}
+
+await assertLanditFallsBack();
 await runCases();
 assertVariedOutputs();
 console.log(`Library verification passed: ${parent.length} + ${teen.length} unique entries and expanded slang rewrites.`);

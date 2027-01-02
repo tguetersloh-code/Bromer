@@ -33,10 +33,6 @@ const MODE_META = {
     scores: [42, 58],
     verdicts: ["Zero F's given", "Lethal dad swagger", "No debate left"],
   },
-  landit: {
-    scores: [10, 22],
-    verdicts: ["Unbothered dad aura", "Deadpan and done", "No notes"],
-  },
   lowkey: {
     scores: [18, 32],
     verdicts: ["Dad side-eye", "Sly little needle", "Barely tried"],
@@ -2277,12 +2273,6 @@ function parentRewrite(category, input, mode, index) {
       `hard truth: ${sendable}. debate's closed.${detailBit}`,
       `${sendable}. that's the move.${detailBit}`,
     ],
-    landit: [
-      `${capitalize(ask)}.${detailBit}`,
-      `${capitalize(voice.ask)}. ${capitalize(ask)}.${detailBit}`,
-      `${capitalize(ask)}. Keep it simple.${detailBit}`,
-      `${capitalize(ask)}. That's the plan.${detailBit}`,
-    ],
     lowkey: [
       `${sendable}.`,
       `hey. ${sendable}.`,
@@ -2300,9 +2290,7 @@ function parentRewrite(category, input, mode, index) {
   const bare = (value) => value.trim().toLowerCase().replace(/[.!?]+$/, "");
   if (bare(text) === bare(input)) {
     text =
-      mode === "landit"
-        ? `${capitalize(ask)}. That's the plan.`
-        : mode === "lowkey"
+      mode === "lowkey"
           ? `quick one: ${sendable}.`
           : `${sendable}. no cap.`;
   }
@@ -2359,11 +2347,6 @@ function teenRewrite(category, input, mode, index) {
       `Blunt read: ${plain}${detailBit}`,
       `${plain}${detailBit}`,
     ],
-    landit: [
-      `${plain}${detailBit}`,
-      `What they mean: ${plain}${detailBit}`,
-      `${plain} Keep the reply short.${detailBit}`,
-    ],
     lowkey: [
       `${plain}${detailBit}`,
       `Short version: ${plain}${detailBit}`,
@@ -2380,11 +2363,6 @@ function teenRewrite(category, input, mode, index) {
     text = mode === "broiler" ? `Reality check: ${text}` : `What they mean: ${text}`;
   }
   return text;
-}
-
-function capitalize(text) {
-  if (!text) return text;
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function scoreFor(mode, seed, teenChaos) {

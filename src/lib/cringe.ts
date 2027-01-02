@@ -113,11 +113,6 @@ const DEMO_BANDS: Record<
   ModeId,
   { min: number; max: number; verdicts: string[] }
 > = {
-  landit: {
-    min: 8,
-    max: 18,
-    verdicts: ["Unbothered dad aura", "Deadpan and done", "No notes"],
-  },
   lowkey: {
     min: 16,
     max: 30,

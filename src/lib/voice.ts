@@ -18,73 +18,61 @@ function sentenceCase(text: string): string {
 const SLANG_LINES: Array<[RegExp, Record<ModeId, string>]> = [
   [/\bdelulu\b/i, {
     "full-send": "They think that idea is pure fantasy.",
-    landit: "That idea is delusional.",
     lowkey: "That idea is fantasy.",
     broiler: "They're calling it delusional. Reality called and nobody picked up.",
   }],
   [/\bmid\b/i, {
     "full-send": "They think that was mediocre.",
-    landit: "That was mediocre.",
     lowkey: "That was mid, not great.",
     broiler: "They're calling it mid. The bar was on the floor and it still limboed under.",
   }],
   [/\bbussin\b/i, {
     "full-send": "That food is seriously good.",
-    landit: "That is really good.",
     lowkey: "That food is good.",
     broiler: "That food is bussin. The plate earned a standing ovation.",
   }],
   [/^no cap$/i, {
     "full-send": "They are telling the truth.",
-    landit: "They mean it for real.",
     lowkey: "They are not lying.",
     broiler: "No cap. They said it straight and dared you to doubt it.",
   }],
   [/\b(you|she|he|they) ate\b|\bate that\b|\bslay(ed)?\b/i, {
     "full-send": "They crushed that.",
-    landit: "They did that extremely well.",
     lowkey: "They did great.",
     broiler: "They ate. The performance left no crumbs and no witnesses.",
   }],
   [/\bcooked\b/i, {
     "full-send": "They are in trouble, and they know it.",
-    landit: "They are in trouble.",
     lowkey: "They're in trouble.",
     broiler: "They are cooked. The situation already sent the invoice.",
   }],
   [/\bcrashout\b/i, {
     "full-send": "They are about to freak out.",
-    landit: "They need a minute before they freak out.",
     lowkey: "They are about to lose it.",
     broiler: "They are about to crash out. Somebody hide the group chat.",
   }],
   [/\bhappy birthday\b/i, {
     "full-send": "Happy birthday. Hope the day is actually fun.",
-    landit: "Happy birthday.",
     lowkey: "Happy birthday to you.",
     broiler: "Happy birthday. The cake is not optional.",
   }],
   [/\bunspoken rizz\b/i, {
     "full-send": "Charm without saying a word.",
-    landit: "Charm without saying anything.",
     lowkey: "Quiet charm.",
     broiler: "Unspoken rizz. The charm showed up and never needed a microphone.",
   }],
   [/\bick\b/i, {
     "full-send": "They got an instant turn-off.",
-    landit: "That was an instant turn-off.",
     lowkey: "That was a turn-off.",
     broiler: "They got the ick. The vibe left the chat.",
   }],
   [/\bglazing\b/i, {
     "full-send": "They think someone is overpraising.",
-    landit: "Someone is overpraising.",
     lowkey: "That's overpraising.",
     broiler: "They're calling out the glazing. The compliment already filed for overtime.",
   }],
   [/\bnpc\b/i, {
     "full-send": "They think someone is acting robotic.",
-    landit: "Someone is acting robotic.",
     lowkey: "That's robotic.",
     broiler: "NPC behavior. The personality loaded, then froze.",
   }],
@@ -98,7 +86,6 @@ export function teenVoice(plain: string, message: string, mode: ModeId): string 
       if (/\bcrashout\b/i.test(message) && /\b(don't|dont|do not|never)\b/i.test(message)) {
         if (mode === "broiler") return "They want you not to freak out. Keep the volume down.";
         if (mode === "lowkey") return "They asked you not to freak out.";
-        if (mode === "landit") return "They are asking you not to freak out.";
         return "They want you calm, not crashing out.";
       }
       if (/\bcrashout\b/i.test(message) && !/\b(i'm|im|i am|about to|crashout)\b/i.test(message)) break;
@@ -106,7 +93,6 @@ export function teenVoice(plain: string, message: string, mode: ModeId): string 
     }
   }
   const sentence = sentenceCase(cleanPlain(plain));
-  if (mode === "landit") return `${sentence}.`;
   if (mode === "lowkey") return shortTeen(sentence);
   if (mode === "broiler") return broilerTeen(sentence);
   return punchTeen(sentence);
@@ -154,7 +140,6 @@ function roastTeen(sentence: string): string {
 
 export function parentVoice(line: string, message: string, mode: ModeId): string {
   const body = sentenceCase(line);
-  if (mode === "landit") return `${body}.`;
   if (mode === "lowkey") return shortParent(body, message);
   if (mode === "broiler") return broilerParent(body, message);
   return punchParent(body, message);
@@ -201,6 +186,7 @@ function punchParent(body: string, message: string): string {
   if (/^Don't /i.test(body)) return `${body.replace(/^Don't /i, "Do not ")}.`;
   if (/not optional/i.test(body)) return `${sentenceCase(body)}.`;
   if (/^Skip /i.test(body)) return `${body.replace(/^Skip /i, "Avoid ")}.`;
+  if (/^Go /i.test(body)) return `${sentenceCase(body)}.`;
   return `Go ${body.charAt(0).toLowerCase()}${body.slice(1)}.`;
 }
 
@@ -225,18 +211,15 @@ function roastParent(body: string, message: string): string {
 export function questionVoice(ask: string, message: string, mode: ModeId): string {
   const question = ask.replace(/[?]+$/, "").trim();
   if (/\bLeo\b/.test(message) && /\bdriving\b/i.test(message)) {
-    if (mode === "landit") return "Who's driving you to Leo's?";
     if (mode === "lowkey") return "Who's driving to Leo's?";
     if (mode === "broiler") return "Who's driving you to Leo's? Don't make me guess.";
     return "Who's driving you to Leo's? Give me the name.";
   }
   if (/\bSam\b/.test(message) && /\bmeeting\b/i.test(message)) {
-    if (mode === "landit") return "Where is the meetup with Sam?";
     if (mode === "lowkey") return "Where's the meetup with Sam?";
     if (mode === "broiler") return "Meeting Sam where? I need the place, not a mystery pin.";
     return "Meeting Sam where? Text me the spot.";
   }
-  if (mode === "landit") return `${question}?`;
   if (mode === "lowkey") return `So ${question.charAt(0).toLowerCase()}${question.slice(1)}?`;
   if (mode === "broiler") return `So ${question.charAt(0).toLowerCase()}${question.slice(1)}?`;
   return `Hey, ${question.charAt(0).toLowerCase()}${question.slice(1)}?`;

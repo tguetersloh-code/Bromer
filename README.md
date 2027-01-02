@@ -33,7 +33,7 @@ src/components/BromerApp.tsx  Main UI, copy/share card, paywall
 src/components/OutputCard.tsx Result card with the Cringe Meter
 src/components/AdBanner.tsx   Free-user banner
 src/components/PaywallModal.tsx
-src/lib/prompts.ts            System prompts for all four modes
+src/lib/prompts.ts            System prompts for all three modes
 src/lib/cringe.ts             Cringe score parsing and demo bands
 src/lib/demo.ts               Offline/demo generator
 src/lib/llm.ts                OpenAI-compatible LLM client
@@ -43,14 +43,13 @@ src/lib/modes.ts              Mode metadata and examples
 
 ## Modes and prompts
 
-The four system prompts live in [`src/lib/prompts.ts`](src/lib/prompts.ts):
+The three system prompts live in [`src/lib/prompts.ts`](src/lib/prompts.ts):
 
 A direction toggle at the top of the composer switches **Parent → Teen** and **Teen → Parent**. Mode is a dropdown in both directions. Intensity is baked into the selected mode.
 
 | Mode | Access | Parent → Teen | Teen → Parent |
 | --- | --- | --- | --- |
 | Full Send | Free, default | Blunt, unapologetic dad-swagger accountability. | Cuts through the excuses and hands the parent the blunt truth. |
-| LandIt | Free | Dry, direct, zero-speech authority. | Dry, grounded read. No panic, no fluff. |
 | Lowkey | Free | Chill, understated side-eye. | Chill translation with a little dad side-eye. |
 | Broiler | Pro, or 1 rewarded pass | Full off-the-rails roast with receipts. | Savage dad commentary on the teen meltdown. |
 
@@ -60,7 +59,7 @@ Pro hides ads. Free users can watch a rewarded-ad preview for **1 Broiler Pass**
 
 Every rewrite can also export an Instagram-ready **Share Card** PNG. Parent → Teen uses `PARENT SAID` → `BROMER TRANSLATED`. Teen → Parent uses `TEEN SAID` → `PLAIN ENGLISH`. Both keep the meter, mode pill, and a `bromer · bro + boomer` footer.
 
-Every rewrite also returns a meter score: `cringeScore` (0–100) and a short `cringeVerdict`. In Parent → Teen, LandIt usually scores low, Lowkey stays subtle, Full Send sits in the fun middle, and Broiler scores bold/chaotic. In Teen → Parent, the score tracks how chaotic or dramatic the teen text is. Demo mode invents direction-appropriate scores when no API key is set.
+Every rewrite also returns a meter score: `cringeScore` (0–100) and a short `cringeVerdict`. In Parent → Teen, Lowkey stays subtle, Full Send sits in the fun middle, and Broiler scores bold/chaotic. In Teen → Parent, the score tracks how chaotic or dramatic the teen text is. Demo mode invents direction-appropriate scores when no API key is set.
 
 ## LLM key
 

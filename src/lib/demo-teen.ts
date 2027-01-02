@@ -16,10 +16,6 @@ const LINES: Record<Exclude<TeenIntent, "generic">, ModeLines> = {
       "Straight version: a friend is icing your teen out and acting brand new with a new group. Your teen is hurt and spiraling. That's the whole text.",
       "No fog: your teen thinks a friend ghosted them and jumped to a new crowd. They're taking it personally and they're wrecked.",
     ],
-    landit: [
-      "A friend is pulling away and hanging with a new group. Your teen is upset. Hurt, not an emergency.",
-      "The friendship feels colder. Your teen is taking it hard. They want to be heard, not talked out of it.",
-    ],
     lowkey: [
       "Friend went quiet and found a new group. Your teen noticed, and they are not taking it well.",
       "Your teen feels left out. The text is loud because the feeling is.",
@@ -33,10 +29,6 @@ const LINES: Record<Exclude<TeenIntent, "generic">, ModeLines> = {
     "full-send": [
       "Mr. Davis marked the grade down. Your teen thinks it was unfair, they're mad, and they want you to hear that before anyone asks if they studied.",
       "Your teen is heated about a grade from Mr. Davis. Their official position: the teacher wrecked it for no reason.",
-    ],
-    landit: [
-      "Your teen is mad about a grade from Mr. Davis and thinks it was unfair. They want to be heard.",
-      "A grade from Mr. Davis landed badly. Your teen thinks it was undeserved. They're irritated.",
     ],
     lowkey: [
       "Mr. Davis's grade did not go the way your teen hoped. They're annoyed and want you on their side for a minute.",
@@ -52,10 +44,6 @@ const LINES: Record<Exclude<TeenIntent, "generic">, ModeLines> = {
       "Your teen wants to go to Maya's tonight because everyone is going. They're calling it not a party, and they do not want to be the one left out.",
       "FOMO, plain: friends will be at Maya's, your teen wants in, and they're pre-arguing the party question.",
     ],
-    landit: [
-      "Your teen wants to go to Maya's tonight because friends will be there. They're saying it's a hangout, not a party.",
-      "The ask is simple: go to Maya's with the group. They want a yes.",
-    ],
     lowkey: [
       "Your teen wants to go to Maya's because everyone is going. They're calling it not a party. Classic.",
       "Friends are gathering at Maya's. Your teen hopes they can go too.",
@@ -70,10 +58,6 @@ const LINES: Record<Exclude<TeenIntent, "generic">, ModeLines> = {
       "Your teen is saying they do not care and they are not doing the dishes right now. Blunt no. The sink is still sitting there.",
       "Dishes just got declined. Your teen is digging in. That's the message.",
     ],
-    landit: [
-      "Your teen is refusing the dishes for now. The chore is still there.",
-      "This is a no on dishes right now. They're pushing back, not confused.",
-    ],
     lowkey: [
       "Dishes are a no at the moment. Your teen is brushing it off.",
       "Your teen does not want to do the dishes right now. Short answer. Same sink.",
@@ -87,10 +71,6 @@ const LINES: Record<Exclude<TeenIntent, "generic">, ModeLines> = {
     "full-send": [
       "Your teen wants to know what you're doing later and is asking you to pick them up. Ride request. Casual opener. Same ask.",
       "They're checking your plans, then asking for a pickup. Practical ask, teen packaging.",
-    ],
-    landit: [
-      "Your teen wants to know if you can pick them up later.",
-      "This is a ride request. They want you to come get them.",
     ],
     lowkey: [
       "Your teen is checking in and hoping you can pick them up later.",
@@ -107,10 +87,6 @@ const GENERIC: ModeLines = {
   "full-send": [
     "Blunt version: {gloss} That's what your teen actually said, minus the fog.",
     "No sugar: {gloss} The slang was packaging. That's the point.",
-  ],
-  landit: [
-    "What they mean: {gloss}",
-    "Grounded read: {gloss}",
   ],
   lowkey: [
     "Short version: {gloss} That's the text, unimpressed.",

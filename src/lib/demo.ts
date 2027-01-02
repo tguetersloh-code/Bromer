@@ -26,11 +26,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "the floor lost. clean the room before dinner. I'm not negotiating with a laundry pile.",
       "the mess already had its turn. clean the room before dinner. I'm not asking twice.",
     ],
-    landit: [
-      "Clean the room before dinner. That's the whole message.",
-      "Room gets cleaned before we eat. No speech attached.",
-      "Clean your room before dinner. Done talking.",
-    ],
     lowkey: [
       "wild how the floor went missing. find it before dinner.",
       "the laundry is winning. I'd like the room back before dinner.",
@@ -47,11 +42,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "phone down. sleep. the algorithm will still be mid in the morning, and so will you if you keep scrolling.",
       "it's late. the phone is not a personality. put it down and go to sleep.",
       "scroll time is over. phone down, lights out. argue with the algorithm tomorrow.",
-    ],
-    landit: [
-      "Phone down. Sleep. We're done negotiating with the screen.",
-      "Put the phone down and go to sleep.",
-      "Phone down. Lights out. That's it.",
     ],
     lowkey: [
       "the phone will survive one night without you. sleep.",
@@ -70,11 +60,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "the couch is not a drying rack. whoever owns these towels, come collect the swamp.",
       "wet towels on the couch is a no. hang them up. the furniture is done hosting.",
     ],
-    landit: [
-      "Wet towels are on the couch. Hang them up.",
-      "Couch has wet towels on it. Put them where they belong.",
-      "Hang up the wet towels. Couch is not the hook.",
-    ],
     lowkey: [
       "the couch filed a complaint. wet towels, relocate yourselves.",
       "funny how the towels found the one dry couch. hang them up.",
@@ -91,11 +76,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "dinner's ready. downstairs. the plate is not delivering itself and I am not sending a search party.",
       "food's up. come eat before I start treating your portion like a rumor.",
       "dinner is ready. downstairs. now. I am not sending a search party up those stairs.",
-    ],
-    landit: [
-      "Dinner's ready. Come down and eat.",
-      "Food's on the table. Come eat.",
-      "Dinner is ready. Come down.",
     ],
     lowkey: [
       "dinner's ready. the plate is starting to take it personally.",
@@ -114,11 +94,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "game after homework. that's the order. lock in.",
       "finish the work, then disappear into the lobby. not the other way around.",
     ],
-    landit: [
-      "Homework first. Then you can game.",
-      "Finish the homework before you play.",
-      "Work first. Game after.",
-    ],
     lowkey: [
       "funny how the game loaded faster than the homework. work first.",
       "the lobby can wait one assignment. then you're free.",
@@ -135,11 +110,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "those dishes are not washing themselves. sink. soap. now.",
       "the sink is crowded and I'm not running a ceramic museum. do the dishes.",
       "the dishes are not a rumor. sink. soap. now. I'm not running a ceramic museum.",
-    ],
-    landit: [
-      "Do the dishes.",
-      "Dishes need doing. Handle them.",
-      "Wash the dishes.",
     ],
     lowkey: [
       "the sink is getting confident. dishes.",
@@ -158,11 +128,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "bag's ready. trash run. the bin is not a roommate.",
       "take the trash out. we're not living with a monument.",
     ],
-    landit: [
-      "Take the trash out.",
-      "Trash is full. Take it out.",
-      "Trash needs to go out.",
-    ],
     lowkey: [
       "the trash bag is getting ambitious. take it out.",
       "bin's full. wild. trash run.",
@@ -179,11 +144,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "volume down. the whole house does not need the concert.",
       "love the song, hate the earthquake. turn it down.",
       "music's loud enough to file a noise complaint. bring it down.",
-    ],
-    landit: [
-      "Turn the volume down.",
-      "Music's too loud. Lower it.",
-      "Volume down. The house needs to think.",
     ],
     lowkey: [
       "great playlist. the walls disagree. volume down a notch.",
@@ -202,11 +162,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "clothes need a cycle, not a chair. handle the laundry.",
       "washer's free. laundry. the pile does not get a vote.",
     ],
-    landit: [
-      "Do your laundry.",
-      "Laundry needs doing. Handle it.",
-      "Move the laundry along.",
-    ],
     lowkey: [
       "the chair is not a dresser. laundry.",
       "clothes have been 'about to be washed' for a while. cycle time.",
@@ -223,11 +178,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "be home on time. text if anything shifts. that's the whole deal.",
       "curfew still exists. be home when you said, and ping me if you're late.",
       "have fun, then come home on time. 'omw' is not a timestamp.",
-    ],
-    landit: [
-      "Be home on time. Text if plans change.",
-      "Have a good time. Be home by curfew.",
-      "Home on time. A text if you're late is enough.",
     ],
     lowkey: [
       "have fun. the clock still works. home on time.",
@@ -246,11 +196,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "go shower. the day is over and so is the excuse.",
       "shower, then the night is yours. not the other way around.",
     ],
-    landit: [
-      "Take a shower.",
-      "Shower. Then you're free.",
-      "Time to shower.",
-    ],
     lowkey: [
       "the towel is waiting. shower.",
       "bold of 'later' to still be the plan. shower.",
@@ -267,11 +212,6 @@ const LINES: Record<Exclude<Intent, "generic">, ModeLines> = {
       "pause the game. I need you for a minute. the lobby will survive.",
       "hit pause. real life is pinging you.",
       "game can wait one beat. pause it and come here.",
-    ],
-    landit: [
-      "Pause the game. I need you for a minute.",
-      "Pause and come here.",
-      "Pause. Then you can jump back in.",
     ],
     lowkey: [
       "the match can wait one minute. pause.",
@@ -291,11 +231,6 @@ const GENERIC: ModeLines = {
     "{ask}. that's the ask. no debate, no TED talk.",
     "full send: {ask}. lock in. we're good.",
     "{ask}. saying it once, in a font you'll actually open.",
-  ],
-  landit: [
-    "{ask}. That's it.",
-    "{ask}. No speech.",
-    "{ask}. Done.",
   ],
   lowkey: [
     "anyway. {ask}.",

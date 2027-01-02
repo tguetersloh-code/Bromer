@@ -70,14 +70,15 @@ export async function POST(request: Request) {
       { status: 400, headers: PRIVATE_HEADERS },
     );
   }
-  if (!isModeId(mode)) {
+  const requestedMode = mode === "landit" ? "full-send" : mode;
+  if (!isModeId(requestedMode)) {
     return Response.json({ error: "Pick a valid mode." }, { status: 400, headers: PRIVATE_HEADERS });
   }
   if (direction !== undefined && !isDirection(direction)) {
     return Response.json({ error: "Pick a valid direction." }, { status: 400, headers: PRIVATE_HEADERS });
   }
 
-  const selectedMode: ModeId = mode;
+  const selectedMode: ModeId = requestedMode;
   const selectedDirection: Direction = isDirection(direction)
     ? direction
     : "parent-to-teen";

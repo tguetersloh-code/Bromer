@@ -1,4 +1,4 @@
-export const MODE_IDS = ["full-send", "landit", "lowkey", "broiler"] as const;
+export const MODE_IDS = ["full-send", "lowkey", "broiler"] as const;
 
 export type ModeId = (typeof MODE_IDS)[number];
 
@@ -18,12 +18,6 @@ export const MODES: ModeDefinition[] = [
     id: "full-send",
     name: "Full Send",
     description: "Blunt, unapologetic dad-swagger accountability.",
-    premium: false,
-  },
-  {
-    id: "landit",
-    name: "LandIt",
-    description: "Dry, direct, zero-speech authority.",
     premium: false,
   },
   {
@@ -50,9 +44,6 @@ export const MODE_COPY: Record<
     "full-send": {
       description: "Blunt, unapologetic dad-swagger accountability.",
     },
-    landit: {
-      description: "Dry, direct, zero-speech authority.",
-    },
     lowkey: {
       description: "Chill, understated side-eye.",
     },
@@ -63,9 +54,6 @@ export const MODE_COPY: Record<
   "teen-to-parent": {
     "full-send": {
       description: "Cuts through the excuses and hands you the blunt truth.",
-    },
-    landit: {
-      description: "Dry, grounded read. No panic, no fluff.",
     },
     lowkey: {
       description: "Chill translation with a little dad side-eye.",

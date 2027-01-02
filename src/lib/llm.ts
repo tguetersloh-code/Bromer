@@ -94,7 +94,7 @@ export async function rewriteWithLlm(
     throw new Error("No LLM provider configured");
   }
 
-  const temperature = mode === "broiler" ? 0.95 : mode === "landit" ? 0.55 : 0.8;
+  const temperature = mode === "broiler" ? 0.95 : 0.8;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20_000);
 

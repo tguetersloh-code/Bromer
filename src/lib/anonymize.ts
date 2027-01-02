@@ -105,7 +105,6 @@ const PROTECTED_WORDS = new Set(
     "december",
     "full",
     "send",
-    "landit",
     "lowkey",
     "broiler",
     "ok",

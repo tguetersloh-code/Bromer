@@ -5,7 +5,7 @@ register("./ts-alias-loader.mjs", import.meta.url);
 
 const { smartMatch } = await import("../src/lib/smartMatch.ts");
 
-const modes = ["full-send", "landit", "lowkey", "broiler"];
+const modes = ["full-send", "lowkey", "broiler"];
 const wrapper = /lock that in|do this now|hard truth:|short version:|real talk:|debate's closed|quick one:|what they mean|straight version|they mean|an update about|the slang was loud|they made the point in plain words|handle it now|please handle this|keep it simple|that's the plan|keep the reply short/i;
 
 function normalize(value) {
@@ -55,8 +55,8 @@ function failuresFor(direction, message, outputs) {
       reasons.push(`${mode}: lost negation`);
     }
   }
-  const distinct = new Set(["full-send", "landit", "lowkey"].map((mode) => normalize(outputs[mode] ?? "")));
-  if (distinct.size < 3) reasons.push("modes identical");
+  const distinct = new Set(["full-send", "lowkey"].map((mode) => normalize(outputs[mode] ?? "")));
+  if (distinct.size < 2) reasons.push("modes identical");
   return reasons;
 }
 

@@ -394,10 +394,10 @@ export function smartMatch(
 }
 
 function flavorLibrary(entry: { modes: Record<string, { text: string }> }, mode: ModeId, text: string): string {
-  const trio = ["full-send", "landit", "lowkey"].map((item) =>
+  const trio = ["full-send", "lowkey"].map((item) =>
     unwrapRewrite(entry.modes[item]?.text ?? "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim(),
   );
-  if (new Set(trio).size === 3) return text;
+  if (new Set(trio).size === 2) return text;
   if (/whole thing|without a costume|Look,|The reminder stands|full stop|No encore/i.test(text)) return text;
   const clean = unwrapRewrite(text).replace(/[.!?]+$/, "");
   if (mode === "lowkey") {
