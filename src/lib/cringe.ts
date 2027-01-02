@@ -1,4 +1,4 @@
-import type { Direction, ModeId, SpiceLevel } from "./modes";
+import type { Direction, ModeId } from "./modes";
 
 export type RewriteResult = {
   text: string;
@@ -113,11 +113,6 @@ const DEMO_BANDS: Record<
   ModeId,
   { min: number; max: number; verdicts: string[] }
 > = {
-  landit: {
-    min: 8,
-    max: 18,
-    verdicts: ["Unbothered dad aura", "Deadpan and done", "No notes"],
-  },
   lowkey: {
     min: 16,
     max: 30,
@@ -134,12 +129,6 @@ const DEMO_BANDS: Record<
     verdicts: ["Emotionally evicted", "Call CPS (joking)", "Roast with receipts"],
   },
 };
-
-function spiceAdjust(score: number, spice: SpiceLevel, mode: ModeId): number {
-  if (spice === "mild") return Math.max(0, score - (mode === "landit" ? 2 : 6));
-  if (spice === "extra") return Math.min(100, score + (mode === "broiler" ? 6 : 8));
-  return score;
-}
 
 const TEEN_CHAOS_TOKENS = [
   "ngl",
@@ -193,7 +182,6 @@ function teenVerdictForScore(score: number): string {
 
 export function demoCringe(
   mode: ModeId,
-  spice: SpiceLevel,
   direction: Direction = "parent-to-teen",
   message = "",
 ): Pick<RewriteResult, "cringeScore" | "cringeVerdict"> {
@@ -204,9 +192,8 @@ export function demoCringe(
   }
 
   const band = DEMO_BANDS[mode];
-  const raw =
+  const cringeScore =
     band.min + Math.floor(Math.random() * (band.max - band.min + 1));
-  const cringeScore = spiceAdjust(raw, spice, mode);
   const verdicts = band.verdicts;
   const cringeVerdict =
     verdicts[Math.floor(Math.random() * verdicts.length)] ??

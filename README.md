@@ -1,6 +1,6 @@
 # Bromer
 
-Bromer is a generational translator: Bro + Boomer. It works both ways: **Parent → Teen** rewrites a parent draft in current slang, and **Teen → Parent** turns chaotic teen texts into plain English. The product is personality and shareability: four flavor modes, one tap to copy or share, a free tier with a banner ad, and a $1.99 one-time **Bromer Pro** unlock.
+Bromer is a generational translator: Bro + Boomer. It works both ways: **Parent → Teen** rewrites a parent draft in current slang, and **Teen → Parent** turns chaotic teen texts into plain English. The product is personality and shareability: four flavor modes in a dropdown, copy or an anonymized share card, a free tier with a banner ad, and a $1.99 one-time **Bromer Pro** unlock.
 
 This is a mobile-first Next.js PWA. It can be wrapped later with Capacitor for iOS and Android. LLM keys stay on the server.
 
@@ -8,7 +8,7 @@ This is a mobile-first Next.js PWA. It can be wrapped later with Capacitor for i
 
 - Next.js App Router, TypeScript, Tailwind CSS
 - `POST /api/rewrite` for generation
-- Built-in demo rewrites when no API key is set
+- Built-in 2,000-entry smart-match library when no API key is set
 
 ## Run locally
 
@@ -29,11 +29,11 @@ npm start
 ```
 src/app/page.tsx              Home screen
 src/app/api/rewrite/route.ts  Server rewrite endpoint
-src/components/BromerApp.tsx  Main UI, copy/share, paywall, preview toggle
+src/components/BromerApp.tsx  Main UI, copy/share card, paywall
 src/components/OutputCard.tsx Result card with the Cringe Meter
 src/components/AdBanner.tsx   Free-user banner
 src/components/PaywallModal.tsx
-src/lib/prompts.ts            System prompts for all four modes
+src/lib/prompts.ts            System prompts for all three modes
 src/lib/cringe.ts             Cringe score parsing and demo bands
 src/lib/demo.ts               Offline/demo generator
 src/lib/llm.ts                OpenAI-compatible LLM client
@@ -43,24 +43,23 @@ src/lib/modes.ts              Mode metadata and examples
 
 ## Modes and prompts
 
-The four system prompts live in [`src/lib/prompts.ts`](src/lib/prompts.ts):
+The three system prompts live in [`src/lib/prompts.ts`](src/lib/prompts.ts):
 
-A direction toggle at the top of the composer switches **Parent → Teen** and **Teen → Parent**. The four modes stay the flavor selector in both directions.
+A direction toggle at the top of the composer switches **Parent → Teen** and **Teen → Parent**. Mode is a dropdown in both directions. Intensity is baked into the selected mode.
 
 | Mode | Access | Parent → Teen | Teen → Parent |
 | --- | --- | --- | --- |
-| Full Send | Free | Blunt parent reality in sharp teen slang. Zero room to argue. | Cuts through the excuses and hands the parent the blunt truth. |
-| LandIt | Free | Short, dry, unbothered. Lands without the try-hard. | Dry, grounded read. No panic, no fluff. |
-| Lowkey | Free | Sly dad needle. Barely tries. Still lands. | Sly, short translation with a little dad side-eye. |
-| Broiler | Pro, or 1 rewarded pass | Ruthless off-the-rails roast that still nails the ask. | Savage dad commentary on the teen meltdown. |
+| Full Send | Free, default | Blunt, unapologetic dad-swagger accountability. | Cuts through the excuses and hands the parent the blunt truth. |
+| Lowkey | Free | Chill, understated side-eye. | Chill translation with a little dad side-eye. |
+| Broiler | Pro, or 1 rewarded pass | Full off-the-rails roast with receipts. | Savage dad commentary on the teen meltdown. |
 
-`POST /api/rewrite` accepts `direction: "parent-to-teen" | "teen-to-parent"`.
+`POST /api/rewrite` accepts `direction: "parent-to-teen" | "teen-to-parent"`. Extra `spice` fields are ignored.
 
-Pro also hides ads and unlocks the Spice toggle (`mild` / `standard` / `extra`). Free users can watch a rewarded-ad preview for **1 Broiler Pass**, which unlocks one Broiler roast and is consumed when that roast lands.
+Pro hides ads. Free users can watch a rewarded-ad preview for **1 Broiler Pass**, which unlocks one Broiler roast and is consumed when that roast lands.
 
 Every rewrite can also export an Instagram-ready **Share Card** PNG. Parent → Teen uses `PARENT SAID` → `BROMER TRANSLATED`. Teen → Parent uses `TEEN SAID` → `PLAIN ENGLISH`. Both keep the meter, mode pill, and a `bromer · bro + boomer` footer.
 
-Every rewrite also returns a meter score: `cringeScore` (0–100) and a short `cringeVerdict`. In Parent → Teen, LandIt usually scores low, Lowkey stays subtle, Full Send sits in the fun middle, and Broiler scores bold/chaotic. In Teen → Parent, the score tracks how chaotic or dramatic the teen text is. Demo mode invents direction-appropriate scores when no API key is set.
+Every rewrite also returns a meter score: `cringeScore` (0–100) and a short `cringeVerdict`. In Parent → Teen, Lowkey stays subtle, Full Send sits in the fun middle, and Broiler scores bold/chaotic. In Teen → Parent, the score tracks how chaotic or dramatic the teen text is. Demo mode invents direction-appropriate scores when no API key is set.
 
 ## LLM key
 
@@ -69,12 +68,13 @@ Set **one** of these server environment variables. Do not prefix them with `NEXT
 | Variable | Purpose |
 | --- | --- |
 | `XAI_API_KEY` | Preferred. Calls `https://api.x.ai/v1/chat/completions`. |
-| `OPENAI_API_KEY` | Used if `XAI_API_KEY` is unset. Calls OpenAI chat completions. |
-| `LLM_MODEL` | Optional model override. Defaults: `grok-4.7` for xAI, `gpt-4o-mini` for OpenAI. |
+| `GROQ_API_KEY` | Used if `XAI_API_KEY` is unset. Calls `https://api.groq.com/openai/v1/chat/completions`. |
+| `OPENAI_API_KEY` | Used if `XAI_API_KEY` and `GROQ_API_KEY` are unset. Calls OpenAI chat completions. |
+| `LLM_MODEL` | Optional model override. Defaults: `grok-4.7` for xAI, `openai/gpt-oss-120b` for Groq, `gpt-4o-mini` for OpenAI. |
 | `XAI_BASE_URL` | Optional xAI base URL override. |
 | `OPENAI_BASE_URL` | Optional OpenAI-compatible base URL override. |
 
-If neither key is set, `/api/rewrite` uses [`src/lib/demo.ts`](src/lib/demo.ts) and the UI shows a demo-mode note.
+If none of those keys is set, `/api/rewrite` uses the server-side library in [`src/data`](src/data) and [`src/lib/smartMatch.ts`](src/lib/smartMatch.ts). If a live model call fails, times out, or returns a weak or echo rewrite, the same library is the fallback. The UI still shows a demo-mode note when no key is set.
 
 ## Paywall plug-in
 
@@ -87,7 +87,7 @@ Look for `PAYWALL_HOOK`. Replace `purchasePro()` and `restorePurchases()` with:
 - Google Play Billing on Android
 - Stripe Checkout on the web
 
-The footer **Preview Free / Preview Unlocked** switch is for the owner. Remove it before a store build. A real store should also verify Pro on the server before spending tokens on Broiler.
+A real store should also verify Pro on the server before spending tokens on Broiler.
 
 ## Ads plug-in
 

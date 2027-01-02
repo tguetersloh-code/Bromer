@@ -55,8 +55,13 @@ body {
 }
 
 button,
-textarea {
+textarea,
+select {
   font: inherit;
+}
+
+.mode-select {
+  background-image: none;
 }
 
 .sticker {
@@ -112,6 +117,99 @@ textarea {
   transition: background-color 0.25s ease, transform 0.25s ease;
 }
 
+.comic-bubble {
+  position: relative;
+  border: 2.5px solid #111318;
+  border-radius: 28px;
+  box-shadow: 3px 3px 0 #111318;
+}
+
+.comic-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  width: 18px;
+  height: 18px;
+  background: inherit;
+  border-right: 2.5px solid #111318;
+  border-bottom: 2.5px solid #111318;
+}
+
+.input-bubble-dad {
+  margin-right: 1.5rem;
+  transform: rotate(-0.6deg);
+}
+
+.input-bubble-dad::after {
+  left: 22px;
+  transform: rotate(45deg);
+}
+
+.input-bubble-teen {
+  margin-left: 1.5rem;
+  transform: rotate(0.6deg);
+}
+
+.input-bubble-teen::after {
+  right: 22px;
+  transform: rotate(45deg);
+}
+
+.reply-bubble-teen::after {
+  right: 22px;
+  transform: rotate(45deg);
+}
+
+.reply-bubble-dad::after {
+  left: 22px;
+  transform: rotate(45deg);
+}
+
+.bubble-from-dad {
+  animation: bubble-slide-left 250ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.bubble-from-teen {
+  animation: bubble-slide-right 250ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.reply-pop {
+  animation: bubble-pop 250ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+@keyframes bubble-slide-left {
+  from {
+    transform: translateX(28px) rotate(2deg);
+    opacity: 0.35;
+  }
+  to {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes bubble-slide-right {
+  from {
+    transform: translateX(-28px) rotate(-2deg);
+    opacity: 0.35;
+  }
+  to {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes bubble-pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-translate {
     animation: none;
@@ -119,7 +217,16 @@ textarea {
   }
 
   .pressable,
-  .cringe-seg {
+  .cringe-seg,
+  .bubble-from-dad,
+  .bubble-from-teen,
+  .reply-pop {
     transition: none;
+    animation: none;
+  }
+
+  .input-bubble-dad,
+  .input-bubble-teen {
+    transform: none;
   }
 }
