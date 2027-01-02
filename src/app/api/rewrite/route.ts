@@ -2,8 +2,7 @@ import { connection } from "next/server";
 import { requireIdentity } from "../../../../cursor/identity";
 import { anonymizeText } from "@/lib/anonymize";
 import type { RewriteResult } from "@/lib/cringe";
-import { isEchoRewrite, isWeakRewrite } from "@/lib/composeRewrite";
-import { isDemoMode, rewriteWithLlm } from "@/lib/llm";
+import { isDemoMode, llmRewriteFails, rewriteWithLlm } from "@/lib/llm";
 import { smartMatch } from "@/lib/smartMatch";
 import {
   MAX_MESSAGE_LENGTH,
@@ -94,7 +93,7 @@ export async function POST(request: Request) {
         selectedMode,
         selectedDirection,
       );
-      if (!isEchoRewrite(trimmed, result.text) && !isWeakRewrite(trimmed, result.text)) {
+      if (!llmRewriteFails(trimmed, result.text, selectedMode)) {
         return Response.json(
           publicRewrite(trimmed, result, false, selectedMode, selectedDirection),
           { headers: PRIVATE_HEADERS },
