@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AdBanner } from "@/components/AdBanner";
+import { DadAvatar, TeenAvatar } from "@/components/ChatAvatars";
 import { OutputCard } from "@/components/OutputCard";
 import { PaywallModal } from "@/components/PaywallModal";
 import { RewardedAdOverlay } from "@/components/RewardedAdOverlay";
@@ -286,7 +287,7 @@ export function BromerApp() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-[max(0.85rem,env(safe-area-inset-top))] pb-8 sm:max-w-xl sm:px-6 lg:max-w-5xl lg:px-8">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(0.85rem,env(safe-area-inset-top))] pb-8 sm:max-w-lg sm:px-6">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {/* Official Bromer app icon, served from /public. */}
@@ -319,47 +320,61 @@ export function BromerApp() {
           ) : null}
         </header>
 
-        <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-8">
-          <div>
-            <section className="sticker rounded-[28px] bg-paper-2 p-3.5">
-              <div
-                className="grid grid-cols-2 gap-1 rounded-[20px] border-2 border-ink bg-paper-tint p-1"
-                role="group"
-                aria-label="Translation direction"
-              >
-                <button
-                  type="button"
-                  onClick={() => applyDirection("parent-to-teen")}
-                  aria-pressed={!teenToParent}
-                  className={`pressable rounded-2xl px-2 py-2 font-display text-xs font-extrabold tracking-[-0.02em] ${
-                    teenToParent ? "text-ink-soft" : "bg-blue text-white"
-                  }`}
-                >
-                  Parent → Teen
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyDirection("teen-to-parent")}
-                  aria-pressed={teenToParent}
-                  className={`pressable rounded-2xl px-2 py-2 font-display text-xs font-extrabold tracking-[-0.02em] ${
-                    teenToParent ? "bg-purple text-white" : "text-ink-soft"
-                  }`}
-                >
-                  Teen → Parent
-                </button>
-              </div>
+        <section className="mt-4" aria-label="Chat scene">
+          <div className="flex items-end justify-between gap-2 px-1">
+            <button
+              type="button"
+              onClick={() => applyDirection("parent-to-teen")}
+              aria-pressed={!teenToParent}
+              aria-label="Dad speaking, parent to teen"
+              className="pressable rounded-[22px] p-1"
+            >
+              <DadAvatar active={!teenToParent} />
+              <span className="mt-0.5 block text-center font-display text-[11px] font-extrabold text-ink">
+                Dad
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                applyDirection(teenToParent ? "parent-to-teen" : "teen-to-parent")
+              }
+              aria-label={
+                teenToParent
+                  ? "Switch to parent to teen"
+                  : "Switch to teen to parent"
+              }
+              className="pressable mb-6 flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink bg-white font-display text-lg font-extrabold text-ink shadow-[3px_3px_0_#111318]"
+            >
+              ⇄
+            </button>
+            <button
+              type="button"
+              onClick={() => applyDirection("teen-to-parent")}
+              aria-pressed={teenToParent}
+              aria-label="Teen speaking, teen to parent"
+              className="pressable rounded-[22px] p-1"
+            >
+              <TeenAvatar active={teenToParent} />
+              <span className="mt-0.5 block text-center font-display text-[11px] font-extrabold text-ink">
+                Bro
+              </span>
+            </button>
+          </div>
 
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <label
-                  htmlFor="parent-message"
-                  className="font-display text-sm font-extrabold uppercase tracking-[0.12em] text-ink"
-                >
-                  {teenToParent ? "Teen text" : "Your draft"}
-                </label>
-                <span className="text-[11px] font-semibold text-ink-soft" aria-live="polite">
-                  {remaining} left
-                </span>
-              </div>
+          <div
+            key={direction}
+            className={`mt-3 ${teenToParent ? "bubble-from-teen" : "bubble-from-dad"}`}
+          >
+            <div
+              className={`comic-bubble px-3.5 pb-3 pt-3 ${
+                teenToParent ? "input-bubble-teen" : "input-bubble-dad"
+              }`}
+              style={{ backgroundColor: teenToParent ? "#FFEDD5" : "#DBEAFE" }}
+            >
+              <label htmlFor="parent-message" className="sr-only">
+                {teenToParent ? "Paste what they texted" : "Say it like a dad"}
+              </label>
               <textarea
                 id="parent-message"
                 ref={inputRef}
@@ -367,77 +382,69 @@ export function BromerApp() {
                 maxLength={MAX_MESSAGE_LENGTH}
                 onChange={(event) => updateMessage(event.target.value)}
                 placeholder={
-                  teenToParent
-                    ? "Paste the teen text."
-                    : "Type what you want to say."
+                  teenToParent ? "Paste what they texted..." : "Say it like a dad..."
                 }
-                rows={2}
-                className="mt-2 min-h-[4.25rem] w-full resize-none overflow-y-auto rounded-[20px] border-2 border-ink bg-paper-tint px-3 py-2.5 text-base leading-6 text-ink outline-none placeholder:text-ink-soft/80 focus:bg-white"
+                rows={3}
+                className="min-h-[5.5rem] w-full resize-none overflow-y-auto bg-transparent text-base leading-6 text-ink outline-none placeholder:text-ink-soft/75"
               />
-
-              <label
-                htmlFor="mode"
-                className="mt-3 block font-display text-sm font-extrabold uppercase tracking-[0.12em] text-ink"
-              >
-                Mode
-              </label>
-              <div className="relative mt-2">
-                <select
-                  id="mode"
-                  value={mode}
-                  onChange={(event) => selectMode(event.target.value as ModeId)}
-                  className="mode-select sticker-sm w-full appearance-none rounded-[20px] bg-paper-tint px-3 py-3 pr-10 font-display text-base font-extrabold tracking-[-0.03em] text-ink outline-none"
-                  style={{ borderColor: selectedTheme.solid }}
-                >
-                  {MODES.map((item) => {
-                    const locked = item.premium && !canUseBroiler;
-                    const label =
-                      item.id === "broiler"
-                        ? locked
-                          ? "Broiler (Pro) · Locked"
-                          : "Broiler (Pro)"
-                        : item.name;
-                    return (
-                      <option key={item.id} value={item.id}>
-                        {label}
-                      </option>
-                    );
-                  })}
-                </select>
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-display text-lg font-extrabold text-ink"
-                >
-                  ▾
+              <div className="mt-1 flex items-center justify-between gap-3">
+                <span className="text-[11px] font-semibold text-ink-soft" aria-live="polite">
+                  {remaining} left
                 </span>
+                <button
+                  type="button"
+                  onClick={generate}
+                  disabled={loading}
+                  aria-label={loading ? "Translating" : "Bromer It"}
+                  className="cta-gradient pressable relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-ink text-lg font-extrabold text-white shadow-[3px_3px_0_#111318] disabled:opacity-70"
+                >
+                  {loading ? (
+                    <span className="translate-bar animate-translate absolute inset-y-0 w-10" />
+                  ) : (
+                    <span aria-hidden="true">↑</span>
+                  )}
+                </button>
               </div>
-              <p className="mt-2 text-xs font-semibold leading-5" style={{ color: selectedTheme.solid }}>
-                {selectedCopy.description}
-              </p>
-            </section>
-
-            <button
-              type="button"
-              onClick={generate}
-              disabled={loading}
-              className="cta-gradient sticker pressable relative mt-3 flex h-12 w-full items-center justify-center overflow-hidden rounded-[22px] font-display text-xl font-extrabold tracking-[-0.04em] text-white disabled:opacity-70"
-            >
-              {loading ? (
-                <span className="translate-bar animate-translate absolute inset-y-0 w-24" />
-              ) : null}
-              <span className="relative drop-shadow-[0_1px_0_rgba(0,0,0,0.35)]">
-                {loading ? "Translating…" : "Bromer It"}
-              </span>
-            </button>
-
-            {error ? (
-              <p className="mt-3 text-sm font-semibold text-[var(--danger)]" role="alert">
-                {error}
-              </p>
-            ) : null}
+            </div>
           </div>
 
-          <div ref={outputRef} className="scroll-mt-4 lg:sticky lg:top-6">
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Mode">
+            {MODES.map((item) => {
+              const locked = item.premium && !canUseBroiler;
+              const selected = mode === item.id;
+              const label =
+                item.id === "broiler"
+                  ? locked
+                    ? "Broiler Pro"
+                    : "Broiler Pro"
+                  : item.name;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => selectMode(item.id)}
+                  aria-pressed={selected}
+                  className={`pressable min-h-11 rounded-full border-2 border-ink px-3 py-2 font-display text-xs font-extrabold ${
+                    selected ? "text-white" : "bg-white text-ink"
+                  }`}
+                  style={selected ? { backgroundColor: MODE_THEME[item.id].solid } : undefined}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-xs font-semibold leading-5" style={{ color: selectedTheme.solid }}>
+            {selectedCopy.description}
+          </p>
+
+          {error ? (
+            <p className="mt-3 text-sm font-semibold text-[var(--danger)]" role="alert">
+              {error}
+            </p>
+          ) : null}
+
+          <div ref={outputRef} className="scroll-mt-4">
             <OutputCard
               modeName={output ? outputDefinition.name : selectedMode.name}
               modeColor={output ? outputTheme.solid : selectedTheme.solid}
@@ -460,13 +467,14 @@ export function BromerApp() {
               }
               emptyHint={
                 teenToParent
-                  ? "Hit Bromer It. The blunt truth lands here."
-                  : "Hit Bromer It. The swagger lands here."
+                  ? "Send it. The plain version lands here."
+                  : "Send it. The teen version lands here."
               }
               meterLabel={meterLabel}
+              teenSide={!(output ? outputTeenToParent : teenToParent)}
             />
           </div>
-        </div>
+        </section>
 
         <p className="mt-5 text-xs leading-5 text-ink-soft">
           Texts aren&apos;t saved · Share cards auto-anonymize
